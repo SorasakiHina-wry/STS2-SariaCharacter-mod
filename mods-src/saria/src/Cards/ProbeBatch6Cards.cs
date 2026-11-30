@@ -223,8 +223,8 @@ public sealed class ProbeRushPunch : SariaCardModel
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new DamageVar(3m, ValueProp.Move),
-        new RepeatVar(4),
+        new DamageVar(5m, ValueProp.Move),
+        new RepeatVar(2),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)

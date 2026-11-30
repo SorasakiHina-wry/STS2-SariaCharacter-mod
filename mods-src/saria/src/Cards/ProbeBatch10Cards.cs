@@ -99,16 +99,13 @@ public sealed class ProbeLowStance : SariaCardModel
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new DamageVar(6m, ValueProp.Move),
+        new DamageVar(5m, ValueProp.Move),
         new RepeatVar(6),
-        new PowerVar<VulnerablePower>(1m),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         ArgumentNullException.ThrowIfNull(play.Target, "cardPlay.Target");
-
-        await PowerCmd.Apply<VulnerablePower>(ctx, play.Target, DynamicVars.Vulnerable.BaseValue, Owner.Creature, this);
 
         int hits = Math.Max(0, (int)DynamicVars.Repeat.BaseValue);
         if (hits > 0)
@@ -140,16 +137,12 @@ public sealed class ProbeLowStance : SariaCardModel
         return Task.CompletedTask;
     }
 
-    protected override void OnUpgrade() => DynamicVars.Repeat.UpgradeValueBy(2m);
+    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(2m);
 
-    protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
-    {
-        HoverTipFactory.FromPower<VulnerablePower>(),
-    };
     public override List<(string, string)>? Localization => new()
     {
         ("title", "低姿搏斗"),
-        ("description", "给予{VulnerablePower:diff()}层[gold]易伤[/gold]。\n造成{Damage:diff()}点伤害{Repeat:diff()}次。\n每当这张牌被[gold]保留[/gold]时，其在被打出之前的耗能减少1且造成的伤害减少2次。"),
+        ("description", "造成{Damage:diff()}点伤害{Repeat:diff()}次。\n每当这张牌被[gold]保留[/gold]时，其在被打出之前的耗能减少1且造成的伤害减少2次。"),
     };
 }
 
@@ -200,7 +193,7 @@ public sealed class ProbeDecomposition : SariaCardModel
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new CardsVar(1),
+        new CardsVar(2),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
@@ -210,26 +203,20 @@ public sealed class ProbeDecomposition : SariaCardModel
             context: ctx, player: Owner, filter: null, source: this);
 
         foreach (var card in picked.ToList())
-            await CardCmd.TransformToRandom(card, Owner.RunState.Rng.CombatCardSelection);
-    }
-
-    protected override void OnUpgrade() => DynamicVars.Cards.UpgradeValueBy(1m);
-
-    /// <summary>打出后放到抽牌堆顶部。</summary>
-    protected override CardLocation GetResultLocationForCardPlay()
-    {
-        var location = base.GetResultLocationForCardPlay();
-        if (location.pileType == PileType.Discard)
         {
-            location.pileType = PileType.Draw;
-            location.position = CardPilePosition.Top;
+            var result = await CardCmd.TransformToRandom(card, Owner.RunState.Rng.CombatCardSelection);
+            // 升级版：变化出来的牌额外升级
+            if (IsUpgraded && result.cardAdded != null)
+                CardCmd.Upgrade(result.cardAdded);
         }
-        return location;
     }
+
+    protected override void OnUpgrade() { }
+
     public override List<(string, string)>? Localization => new()
     {
         ("title", "复分解"),
-        ("description", "从[gold]手牌[/gold]中选择最多{Cards:diff()}张牌变化。\n将这张牌放置于你的[gold]抽牌堆[/gold]顶部。"),
+        ("description", "从[gold]手牌[/gold]中选择最多{Cards:diff()}张牌{IfUpgraded:show:变化并升级。|变化。}"),
     };
 }
 

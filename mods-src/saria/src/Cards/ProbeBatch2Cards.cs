@@ -188,7 +188,7 @@ public sealed class ProbeDistract : SariaCardModel
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
         // 施加的层数 = 回合开始时要失去的格挡量（分神 3，分神+ 2）
-        new PowerVar<ProbeDistractPower>(3m),
+        new PowerVar<ProbeDistractPower>(5m),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
@@ -197,10 +197,10 @@ public sealed class ProbeDistract : SariaCardModel
         await CreatureCmd.TriggerAnim(Owner.Creature, "PowerUp", Owner.Character.PowerUpAnimDelay);
         var power = await PowerCmd.Apply<ProbeDistractPower>(
             ctx, Owner.Creature, DynamicVars["ProbeDistractPower"].BaseValue, Owner.Creature, this);
-        power?.IncrementArmorGain();   // 每打出一次 +1 层钙铠（内部计数器，不显示在图标上）
+        power?.IncrementArmorGain(2);   // 每打出一次 +2 层钙铠（内部计数器，不显示在图标上）
     }
 
-    protected override void OnUpgrade() => DynamicVars["ProbeDistractPower"].UpgradeValueBy(-1m);
+    protected override void OnUpgrade() => DynamicVars["ProbeDistractPower"].UpgradeValueBy(-2m);
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
@@ -210,7 +210,7 @@ public sealed class ProbeDistract : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "分神"),
-        ("description", "在你的回合开始时，失去{IfUpgraded:show:2|3}点[gold]格挡[/gold]并获得1层[gold]钙铠[/gold]。"),
+        ("description", "在你的回合开始时，失去{IfUpgraded:show:3|5}点[gold]格挡[/gold]并获得2层[gold]钙铠[/gold]。"),
     };
 }
 
@@ -220,10 +220,12 @@ public sealed class ProbeFocusMind : SariaCardModel
 {
     public ProbeFocusMind() : base(1, CardType.Power, CardRarity.Uncommon, TargetType.Self) { }
 
+    public override IEnumerable<CardKeyword> CanonicalKeywords => new[] { CardKeyword.Innate };
+
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        // 每张「凝神」让每次攻击牌多给 2 点格挡；叠层时 Amount 相加
-        new PowerVar<ProbeFocusMindPower>(2m),
+        // 每张「凝神」让每次能力牌多给 3 点格挡；叠层时 Amount 相加
+        new PowerVar<ProbeFocusMindPower>(3m),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
@@ -233,7 +235,7 @@ public sealed class ProbeFocusMind : SariaCardModel
             ctx, Owner.Creature, DynamicVars["ProbeFocusMindPower"].BaseValue, Owner.Creature, this);
     }
 
-    protected override void OnUpgrade() => AddKeyword(CardKeyword.Innate);
+    protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
@@ -243,6 +245,6 @@ public sealed class ProbeFocusMind : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "凝神"),
-        ("description", "你每打出一张攻击牌，获得2点[gold]格挡[/gold]。"),
+        ("description", "[固有]你每打出一张[gold]能力牌[/gold]，获得3点[gold]格挡[/gold]。"),
     };
 }

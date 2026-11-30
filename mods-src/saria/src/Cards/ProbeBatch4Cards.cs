@@ -26,8 +26,8 @@ public sealed class ProbeBrawl : SariaCardModel
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new DamageVar(6m, ValueProp.Move),
-        new RepeatVar(3),
+        new DamageVar(8m, ValueProp.Move),
+        new RepeatVar(2),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
@@ -44,7 +44,7 @@ public sealed class ProbeBrawl : SariaCardModel
             .Execute(ctx);
     }
 
-    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(2m);
+    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(4m);
     public override List<(string, string)>? Localization => new()
     {
         ("title", "格斗"),
@@ -213,13 +213,15 @@ public sealed class ProbeTechniqueOverload : SariaCardModel
 
     public override IEnumerable<CardKeyword> CanonicalKeywords => new[] { CardKeyword.Exhaust };
 
+    protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
+    {
+        new CardsVar(4),
+    };
+
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
 
-        var hand = PileType.Hand.GetPile(Owner);
-        int missing = Math.Max(0, CardPile.MaxCardsInHand - hand.Cards.Count);
-        if (missing > 0)
-            await CardPileCmd.Draw(ctx, missing, Owner);
+        await CardPileCmd.Draw(ctx, DynamicVars.Cards.BaseValue, Owner);
 
         await PowerCmd.Apply<ProbeTechniqueOverloadPower>(ctx, Owner.Creature, ARMOR_LOSS, Owner.Creature, this);
     }
@@ -233,7 +235,7 @@ public sealed class ProbeTechniqueOverload : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "技艺超载"),
-        ("description", "抽牌直到抽满[gold]手牌[/gold]。\n在下个回合开始时，失去6层[gold]钙铠[/gold]。"),
+        ("description", "抽{Cards:diff()}张牌。\n在下个回合开始时，失去6层[gold]钙铠[/gold]。"),
     };
 }
 

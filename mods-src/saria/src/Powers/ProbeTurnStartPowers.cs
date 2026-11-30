@@ -43,11 +43,11 @@ public sealed class ProbeDistractPower : CustomPowerModel
         new IntVar("ArmorGain", 0m),
     };
 
-    /// <summary>Called by 分神 / 分神+ after applying: one more play means one more 钙铠 next turn.</summary>
-    public void IncrementArmorGain()
+    /// <summary>Called by 分神 / 分神+ after applying: 每打出一次，下回合多获得 <paramref name="amount"/> 层钙铠。</summary>
+    public void IncrementArmorGain(int amount = 1)
     {
         AssertMutable();
-        DynamicVars["ArmorGain"].BaseValue++;
+        DynamicVars["ArmorGain"].BaseValue += amount;
         DynamicVars["ArmorGain"].PreviewValue = DynamicVars["ArmorGain"].BaseValue;
     }
 
@@ -96,13 +96,13 @@ public sealed class ProbeFocusMindPower : CustomPowerModel
     public override string? CustomBigIconPath => "res://images/powers/thorns_power.png";
 
     /// <summary>
-    /// 每打出一张攻击牌获得 Amount 点格挡。
+    /// 每打出一张能力牌获得 Amount 点格挡。
     /// cardSource 传 null —— 钙铠的"卡牌给格挡扣层"只对卡牌直接给的格挡生效，
     /// 这条由 power 产出的格挡不应该再吃一次衰减。
     /// </summary>
     public override async Task BeforeCardPlayed(CardPlay cardPlay)
     {
-        if (Amount <= 0 || cardPlay.Card.Owner != Owner.Player || cardPlay.Card.Type != CardType.Attack)
+        if (Amount <= 0 || cardPlay.Card.Owner != Owner.Player || cardPlay.Card.Type != CardType.Power)
             return;
 
         Flash();
@@ -112,7 +112,7 @@ public sealed class ProbeFocusMindPower : CustomPowerModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "凝神"),
-        ("description", "你每打出一张[gold]攻击牌[/gold]，获得[gold]格挡[/gold]。"),
-        ("smartDescription", "你每打出一张[gold]攻击牌[/gold]，获得[blue]{Amount}[/blue]点[gold]格挡[/gold]。"),
+        ("description", "你每打出一张[gold]能力牌[/gold]，获得[gold]格挡[/gold]。"),
+        ("smartDescription", "你每打出一张[gold]能力牌[/gold]，获得[blue]{Amount}[/blue]点[gold]格挡[/gold]。"),
     };
 }

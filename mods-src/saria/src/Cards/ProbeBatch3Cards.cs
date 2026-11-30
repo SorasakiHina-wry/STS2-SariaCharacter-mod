@@ -144,8 +144,7 @@ public sealed class ProbeCondense : SariaCardModel
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new EnergyVar(2),
-        new CardsVar(2),
+        new EnergyVar(1),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
@@ -156,7 +155,8 @@ public sealed class ProbeCondense : SariaCardModel
             await PowerCmd.ModifyAmount(ctx, armour, -armour.Amount, Owner.Creature, this);
 
         await PlayerCmd.GainEnergy(DynamicVars.Energy.BaseValue, Owner);
-        await CardPileCmd.Draw(ctx, DynamicVars.Cards.BaseValue, Owner);
+        // 下回合能量：用原版「侧步」同一套 power
+        await PowerCmd.Apply<EnergyNextTurnPower>(ctx, Owner.Creature, 2m, Owner.Creature, this);
     }
 
     protected override void OnUpgrade() => DynamicVars.Energy.UpgradeValueBy(1m);
@@ -168,7 +168,7 @@ public sealed class ProbeCondense : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "凝结"),
-        ("description", "失去所有[gold]钙铠[/gold]。\n获得{Energy:energyIcons()}。\n抽{Cards:diff()}张牌。"),
+        ("description", "失去所有[gold]钙铠[/gold]。\n获得{Energy:energyIcons()}。\n下回合，获得2点能量。"),
     };
 }
 

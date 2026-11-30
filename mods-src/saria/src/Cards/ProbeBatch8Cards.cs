@@ -136,7 +136,7 @@ public sealed class ProbeStrategySummary : SariaCardModel
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new DamageVar(8m, ValueProp.Move),
+        new DamageVar(7m, ValueProp.Move),
         new RepeatVar(1),
     };
 
@@ -165,7 +165,7 @@ public sealed class ProbeStrategySummary : SariaCardModel
 
     private void Grow() => ExtraHits += 1;
 
-    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(4m);
+    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(2m);
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {

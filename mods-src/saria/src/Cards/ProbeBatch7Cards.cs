@@ -210,7 +210,7 @@ public sealed class ProbeTangle : SariaCardModel
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
-        int damage = Owner.Creature.GetPowerAmount<CalciumArmorPower>() + (int)Owner.Creature.Block;
+        int damage = Owner.Creature.GetPowerAmount<CalciumArmorPower>();
         if (damage <= 0)
             return;
 
@@ -239,12 +239,11 @@ public sealed class ProbeTangle : SariaCardModel
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
         HoverTipFactory.FromPower<CalciumArmorPower>(),
-        HoverTipFactory.Static(StaticHoverTip.Block),
     };
     public override List<(string, string)>? Localization => new()
     {
         ("title", "缠斗"),
-        ("description", "造成你当前[gold]钙铠[/gold]层数与[gold]格挡[/gold]值之和的伤害。\n将这张牌放置于你的[gold]抽牌堆[/gold]顶部。"),
+        ("description", "造成等量于你当前[gold]钙铠[/gold]层数的伤害。\n将这张牌放置于你的[gold]抽牌堆[/gold]顶部。"),
     };
 }
 
@@ -256,27 +255,27 @@ public sealed class ProbeArmguard : SariaCardModel
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new PowerVar<StrengthPower>(2m),
+        new PowerVar<VigorPower>(5m),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
-        await PowerCmd.Apply<StrengthPower>(ctx, Owner.Creature, DynamicVars["StrengthPower"].BaseValue, Owner.Creature, this);
+        await PowerCmd.Apply<VigorPower>(ctx, Owner.Creature, DynamicVars["VigorPower"].BaseValue, Owner.Creature, this);
 
         var copy = CreateClone();
         CardCmd.PreviewCardPileAdd(await CardPileCmd.AddGeneratedCardToCombat(copy, PileType.Discard, Owner), 2.2f);
     }
 
-    protected override void OnUpgrade() => DynamicVars["StrengthPower"].UpgradeValueBy(1m);
+    protected override void OnUpgrade() => DynamicVars["VigorPower"].UpgradeValueBy(2m);
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
-        HoverTipFactory.FromPower<StrengthPower>(),
+        HoverTipFactory.FromPower<VigorPower>(),
     };
     public override List<(string, string)>? Localization => new()
     {
         ("title", "臂甲"),
-        ("description", "获得{StrengthPower:diff()}点[gold]力量[/gold]。\n将一张此牌的复制品加入你的[gold]弃牌堆[/gold]。"),
+        ("description", "获得{VigorPower:diff()}点[gold]活力[/gold]。\n将一张此牌的复制品加入你的[gold]弃牌堆[/gold]。"),
     };
 }
 
@@ -309,7 +308,7 @@ public sealed class ProbeOsmosis : SariaCardModel
         }
     }
 
-    protected override void OnUpgrade() => DynamicVars.Repeat.UpgradeValueBy(1m);
+    protected override void OnUpgrade() => DynamicVars.Weak.UpgradeValueBy(1m);
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
