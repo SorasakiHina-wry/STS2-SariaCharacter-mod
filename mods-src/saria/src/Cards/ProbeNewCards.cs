@@ -145,6 +145,9 @@ public sealed class ProbePunch : SariaCardModel
     {
 
         ArgumentNullException.ThrowIfNull(play.Target, "cardPlay.Target");
+        // 条件：拥有 >=3 层钙铠才生效（不足则整张牌不产生伤害）
+        if (Owner.Creature.GetPowerAmount<CalciumArmorPower>() < 3)
+            return;
         await ProbeCardKit.SpendArmor(ctx, this, 3);
 
         await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
@@ -155,11 +158,11 @@ public sealed class ProbePunch : SariaCardModel
             .Execute(ctx);
     }
 
-    protected override void OnUpgrade() => DynamicVars.Repeat.UpgradeValueBy(1m);
+    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(2m);
     public override List<(string, string)>? Localization => new()
     {
         ("title", "拳击"),
-        ("description", "失去3层[gold]钙铠[/gold]。\n造成{Damage:diff()}点伤害{Repeat:diff()}次。"),
+        ("description", "若拥有大于等于3层[gold]钙铠[/gold]，则失去3层[gold]钙铠[/gold]，并造成{Damage:diff()}点伤害{Repeat:diff()}次。"),
     };
 }
 

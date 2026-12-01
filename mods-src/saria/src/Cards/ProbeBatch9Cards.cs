@@ -155,19 +155,22 @@ public sealed class ProbeFullArmament : SariaCardModel
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         await CreatureCmd.TriggerAnim(Owner.Creature, "PowerUp", Owner.Character.PowerUpAnimDelay);
-        await PowerCmd.Apply<ProbeFullArmamentPower>(ctx, Owner.Creature, DynamicVars["ProbeFullArmamentPower"].BaseValue, Owner.Creature, this);
+        var power = await PowerCmd.Apply<ProbeFullArmamentPower>(ctx, Owner.Creature, DynamicVars["ProbeFullArmamentPower"].BaseValue, Owner.Creature, this);
+        if (IsUpgraded)
+            power?.MarkUpgraded();
     }
 
-    protected override void OnUpgrade() => AddKeyword(CardKeyword.Innate);
+    /// <summary>升级：给的是「破阵+」，不再获得固有。</summary>
+    protected override void OnUpgrade() { }
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
-        HoverTipFactory.FromCard<ProbeBreach>(),
+        HoverTipFactory.FromCard<ProbeBreach>(IsUpgraded),
     };
     public override List<(string, string)>? Localization => new()
     {
         ("title", "全身武装"),
-        ("description", "在你的回合开始时，在你的[gold]手牌[/gold]中加入1张[gold]破阵[/gold]。"),
+        ("description", "在你的回合开始时，在你的[gold]手牌[/gold]中加入1张[gold]{IfUpgraded:show:破阵+|破阵}[/gold]。"),
     };
 }
 
@@ -190,7 +193,7 @@ public sealed class ProbeEmergencyOrder : SariaCardModel
         var armour = Owner.Creature.GetPower<CalciumArmorPower>();
         if (armour != null && armour.Amount > 0)
         {
-            decimal loss = Math.Min(2m, armour.Amount);
+            decimal loss = Math.Min(4m, armour.Amount);
             await PowerCmd.ModifyAmount(ctx, armour, -loss, Owner.Creature, this);
         }
 
@@ -211,7 +214,7 @@ public sealed class ProbeEmergencyOrder : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "紧急指令"),
-        ("description", "失去2层[gold]钙铠[/gold]。\n获得{Energy:energyIcons()}。\n抽{Cards:diff()}张牌。"),
+        ("description", "失去4层[gold]钙铠[/gold]。\n获得{Energy:energyIcons()}。\n抽{Cards:diff()}张牌。"),
     };
 }
 
@@ -295,7 +298,7 @@ public sealed class ProbeDragonForm : SariaCardModel
         await PowerCmd.Apply<ProbeDragonFormPower>(ctx, Owner.Creature, DynamicVars["ProbeDragonFormPower"].BaseValue, Owner.Creature, this);
     }
 
-    protected override void OnUpgrade() => DynamicVars["ProbeDragonFormPower"].UpgradeValueBy(1m);
+    protected override void OnUpgrade() => DynamicVars["ProbeDragonFormPower"].UpgradeValueBy(2m);
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {

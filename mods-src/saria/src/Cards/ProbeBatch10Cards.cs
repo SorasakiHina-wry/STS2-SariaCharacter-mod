@@ -46,7 +46,7 @@ public sealed class ProbeCausticize : SariaCardModel
             await CardPileCmd.Draw(ctx, 1m, Owner);
     }
 
-    protected override void OnUpgrade() => DynamicVars.Repeat.UpgradeValueBy(1m);
+    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(1m);
     public override List<(string, string)>? Localization => new()
     {
         ("title", "苛化"),
@@ -236,13 +236,15 @@ public sealed class ProbeSuppression : SariaCardModel
         ArgumentNullException.ThrowIfNull(play.Target, "cardPlay.Target");
 
         var armour = Owner.Creature.GetPower<CalciumArmorPower>();
-        int stacks = armour == null ? 0 : Math.Min(3, armour.Amount);
+        int stacks = armour == null ? 0 : Math.Min(6, armour.Amount);
         if (stacks <= 0)
             return;
 
         await PowerCmd.ModifyAmount(ctx, armour!, -stacks, Owner.Creature, this);
 
-        for (int i = 0; i < stacks; i++)
+        // 每失去 2 层钙铠：造成一次伤害并抽 1 张牌
+        int hits = stacks / 2;
+        for (int i = 0; i < hits; i++)
         {
             await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
                 .FromCard(this, play)
@@ -253,7 +255,7 @@ public sealed class ProbeSuppression : SariaCardModel
         }
     }
 
-    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(1m);
+    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(2m);
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
@@ -262,7 +264,7 @@ public sealed class ProbeSuppression : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "连续压制"),
-        ("description", "失去至多3层[gold]钙铠[/gold]。\n每失去1层[gold]钙铠[/gold]造成{Damage:diff()}点伤害，抽1张牌。"),
+        ("description", "失去6层[gold]钙铠[/gold]。\n每失去2层[gold]钙铠[/gold]造成{Damage:diff()}点伤害，抽1张牌。"),
     };
 }
 
@@ -352,7 +354,7 @@ public sealed class ProbeEdge : SariaCardModel
         await CardPileCmd.AddGeneratedCardToCombat(copy, PileType.Hand, Owner);
     }
 
-    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(2m);
+    protected override void OnUpgrade() => AddKeyword(CardKeyword.Retain);
     public override List<(string, string)>? Localization => new()
     {
         ("title", "锋刃"),
@@ -451,8 +453,8 @@ public sealed class ProbeImpale : SariaCardModel
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new DamageVar(2m, ValueProp.Move),
-        new RepeatVar(6),
+        new DamageVar(3m, ValueProp.Move),
+        new RepeatVar(5),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
@@ -466,7 +468,7 @@ public sealed class ProbeImpale : SariaCardModel
             .Execute(ctx);
     }
 
-    protected override void OnUpgrade() => DynamicVars.Repeat.UpgradeValueBy(2m);
+    protected override void OnUpgrade() => DynamicVars.Repeat.UpgradeValueBy(1m);
     public override List<(string, string)>? Localization => new()
     {
         ("title", "刺穿"),

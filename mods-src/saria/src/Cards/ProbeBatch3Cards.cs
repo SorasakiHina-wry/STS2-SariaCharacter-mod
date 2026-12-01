@@ -350,11 +350,11 @@ public sealed class ProbeCalcify : SariaCardModel
 [Pool(typeof(ProbeCardPool))]
 public sealed class ProbeTraction : SariaCardModel
 {
-    public ProbeTraction() : base(2, CardType.Power, CardRarity.Rare, TargetType.Self) { }
+    public ProbeTraction() : base(1, CardType.Power, CardRarity.Rare, TargetType.Self) { }
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new PowerVar<ProbeTractionPower>(3m),
+        new PowerVar<ProbeTractionPower>(2m),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
@@ -365,7 +365,7 @@ public sealed class ProbeTraction : SariaCardModel
             ctx, Owner.Creature, DynamicVars["ProbeTractionPower"].BaseValue, Owner.Creature, this);
     }
 
-    protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);
+    protected override void OnUpgrade() => DynamicVars["ProbeTractionPower"].UpgradeValueBy(1m);
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
@@ -375,7 +375,7 @@ public sealed class ProbeTraction : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "牵引"),
-        ("description", "每当你失去[gold]钙铠[/gold]时，获得3点[gold]格挡[/gold]。"),
+        ("description", "每当你失去[gold]钙铠[/gold]时，获得{ProbeTractionPower:diff()}点[gold]格挡[/gold]。"),
     };
 }
 

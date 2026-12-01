@@ -98,6 +98,19 @@ public sealed class ProbeFullArmamentPower : CustomPowerModel
     public override string? CustomPackedIconPath => "res://images/atlases/power_atlas.sprites/thorns_power.tres";
     public override string? CustomBigIconPath => "res://images/powers/thorns_power.png";
 
+    protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
+    {
+        new IntVar("UpgradedBreach", 0m),
+    };
+
+    /// <summary>升级版「全身武装」：生成的破阵要是升级过的。</summary>
+    public void MarkUpgraded()
+    {
+        AssertMutable();
+        DynamicVars["UpgradedBreach"].BaseValue = 1m;
+        DynamicVars["UpgradedBreach"].PreviewValue = 1m;
+    }
+
     public override async Task BeforeHandDraw(Player player, PlayerChoiceContext choiceContext, ICombatState combatState)
     {
         if (player != Owner.Player || Amount <= 0)
@@ -105,9 +118,15 @@ public sealed class ProbeFullArmamentPower : CustomPowerModel
 
         Flash();
 
+        bool upgraded = DynamicVars["UpgradedBreach"].IntValue > 0;
         var cards = new List<CardModel>();
         for (int i = 0; i < (int)Amount; i++)
-            cards.Add(combatState.CreateCard<ProbeBreach>(player));
+        {
+            var card = combatState.CreateCard<ProbeBreach>(player);
+            if (upgraded)
+                CardCmd.Upgrade(card);
+            cards.Add(card);
+        }
 
         await CardPileCmd.AddGeneratedCardsToCombat(cards, PileType.Hand, player);
     }

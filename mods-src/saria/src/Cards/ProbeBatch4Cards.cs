@@ -34,6 +34,9 @@ public sealed class ProbeBrawl : SariaCardModel
     {
 
         ArgumentNullException.ThrowIfNull(play.Target, "cardPlay.Target");
+        // 条件：拥有 >=2 层钙铠才生效
+        if (Owner.Creature.GetPowerAmount<CalciumArmorPower>() < 2)
+            return;
         await ProbeCardKit.SpendArmor(ctx, this, 2);
 
         await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
@@ -44,11 +47,11 @@ public sealed class ProbeBrawl : SariaCardModel
             .Execute(ctx);
     }
 
-    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(4m);
+    protected override void OnUpgrade() => DynamicVars.Repeat.UpgradeValueBy(1m);
     public override List<(string, string)>? Localization => new()
     {
         ("title", "格斗"),
-        ("description", "失去2层[gold]钙铠[/gold]。\n造成{Damage:diff()}点伤害{Repeat:diff()}次。"),
+        ("description", "若拥有大于等于2层[gold]钙铠[/gold]，则失去2层[gold]钙铠[/gold]，并造成{Damage:diff()}点伤害{Repeat:diff()}次。"),
     };
 }
 

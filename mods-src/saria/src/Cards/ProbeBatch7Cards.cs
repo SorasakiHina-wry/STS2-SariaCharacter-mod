@@ -362,7 +362,7 @@ public sealed class ProbeResonance : SariaCardModel
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new DamageVar(4m, ValueProp.Move),
+        new DamageVar(2m, ValueProp.Move),
         new CalculationBaseVar(0m),
         new CalculationExtraVar(1m),
         new CalculatedHitCountVar(HitsKey).WithMultiplier((card, _) =>

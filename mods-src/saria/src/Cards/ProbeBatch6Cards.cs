@@ -1,8 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using BaseLib.Abstracts;
 using BaseLib.Utils;
+using MegaCrit.Sts2.Core.Combat;
+using MegaCrit.Sts2.Core.Combat.History.Entries;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -154,7 +157,7 @@ public sealed class ProbeDisorder : SariaCardModel
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
         new DamageVar(8m, ValueProp.Move),
-        new PowerVar<ProbeDisorderPower>(10m),
+        new PowerVar<ProbeDisorderPower>(8m),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
@@ -167,7 +170,7 @@ public sealed class ProbeDisorder : SariaCardModel
             ctx, play.Target, DynamicVars["ProbeDisorderPower"].BaseValue, Owner.Creature, this);
     }
 
-    protected override void OnUpgrade() => DynamicVars["ProbeDisorderPower"].UpgradeValueBy(5m);
+    protected override void OnUpgrade() => DynamicVars["ProbeDisorderPower"].UpgradeValueBy(3m);
     public override List<(string, string)>? Localization => new()
     {
         ("title", "紊乱"),
@@ -221,10 +224,16 @@ public sealed class ProbeRushPunch : SariaCardModel
 {
     public ProbeRushPunch() : base(1, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy) { }
 
+    private const string HitsKey = "CalculatedHits";
+
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new DamageVar(5m, ValueProp.Move),
-        new RepeatVar(2),
+        new DamageVar(3m, ValueProp.Move),
+        new CalculationBaseVar(0m),
+        new CalculationExtraVar(1m),
+        new CalculatedHitCountVar(HitsKey).WithMultiplier((card, _) =>
+            CombatManager.Instance.History.CardPlaysFinished.Count(e =>
+                e.HappenedThisTurn(card.CombatState) && e.CardPlay.Player == card.Owner)),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
@@ -233,19 +242,24 @@ public sealed class ProbeRushPunch : SariaCardModel
         ArgumentNullException.ThrowIfNull(play.Target, "cardPlay.Target");
         await ProbeCardKit.SpendArmor(ctx, this, 2);
 
+        // 参照原版「终结技」：命中次数 = 本回合已打出的牌数（不含本张）
+        int hits = (int)((CalculatedVar)DynamicVars[HitsKey]).Calculate(play.Target);
+        if (hits <= 0)
+            return;
+
         await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
             .FromCard(this, play)
             .Targeting(play.Target)
-            .WithHitCount((int)DynamicVars.Repeat.BaseValue)
+            .WithHitCount(hits)
             .WithHitFx("vfx/vfx_attack_blunt")
             .Execute(ctx);
     }
 
-    protected override void OnUpgrade() => DynamicVars.Repeat.UpgradeValueBy(1m);
+    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(2m);
     public override List<(string, string)>? Localization => new()
     {
         ("title", "冲拳"),
-        ("description", "失去2层[gold]钙铠[/gold]。\n造成{Damage:diff()}点伤害{Repeat:diff()}次。"),
+        ("description", "失去2层[gold]钙铠[/gold]。在这个回合内每打出过一张牌，就造成{Damage:diff()}点伤害一次。"),
     };
 }
 
