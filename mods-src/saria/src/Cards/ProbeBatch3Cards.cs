@@ -145,6 +145,8 @@ public sealed class ProbeCondense : SariaCardModel
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
         new EnergyVar(1),
+        // 下回合获得的能量（不随升级变化，固定 2）
+        new DynamicVar("NextTurnEnergy", 2m),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
@@ -168,7 +170,7 @@ public sealed class ProbeCondense : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "凝结"),
-        ("description", "失去所有[gold]钙铠[/gold]。\n获得{Energy:energyIcons()}。\n下回合，获得2点能量。"),
+        ("description", "失去所有[gold]钙铠[/gold]。\n获得{Energy:energyIcons()}。\n下回合，获得{NextTurnEnergy:energyIcons()}。"),
     };
 }
 
