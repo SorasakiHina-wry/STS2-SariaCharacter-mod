@@ -121,8 +121,8 @@ public sealed class ProbeVulnerableBonusPower : CustomPowerModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "钙质化"),
-        ("description", "目标每有1层[gold]易伤[/gold]，你的攻击就额外造成伤害。"),
-        ("smartDescription", "目标每有1层[gold]易伤[/gold]，你的攻击就额外造成[blue]{Amount}[/blue]点伤害。"),
+        ("description", "目标每有1层[gold]易伤[/gold]，攻击就额外造成伤害。"),
+        ("smartDescription", "目标每有1层[gold]易伤[/gold]，攻击就额外造成[blue]{Amount}[/blue]点伤害。"),
     };
 }
 

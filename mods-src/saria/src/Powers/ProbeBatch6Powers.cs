@@ -168,7 +168,7 @@ public sealed class ProbeDisorderPower : CustomPowerModel
     {
         ("title", "紊乱"),
         ("description", "若生命值小于等于最大生命值的30%，使给予者获得[gold]钙铠[/gold]。"),
-        ("smartDescription", "若生命值小于等于最大生命值的30%，使施加者获得[blue]{Amount}[/blue]层[gold]钙铠[/gold]。"),
+        ("smartDescription", "若生命值小于等于最大生命值的30%，使给予者获得[blue]{Amount}[/blue]层[gold]钙铠[/gold]。"),
     };
 }
 

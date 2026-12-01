@@ -104,8 +104,8 @@ public sealed class ProbeBoneMineralizePower : CustomPowerModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "骨矿化"),
-        ("description", "当你从卡牌中获得[gold]格挡[/gold]时，获得[gold]钙铠[/gold]。"),
-        ("smartDescription", "当你从卡牌中获得[gold]格挡[/gold]时，获得[blue]{Amount}[/blue]层[gold]钙铠[/gold]。"),
+        ("description", "从卡牌中获得[gold]格挡[/gold]时，获得[gold]钙铠[/gold]。"),
+        ("smartDescription", "从卡牌中获得[gold]格挡[/gold]时，获得[blue]{Amount}[/blue]层[gold]钙铠[/gold]。"),
     };
 }
 
@@ -240,8 +240,8 @@ public sealed class ProbeTechNovaPower : CustomPowerModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "“科技新星”"),
-        ("description", "每当你以此卡以外的方式获得[gold]力量[/gold]时，额外获得[gold]力量[/gold]。"),
-        ("smartDescription", "每当你以此卡以外的方式获得[gold]力量[/gold]时，额外获得[blue]{Amount}[/blue]点[gold]力量[/gold]。"),
+        ("description", "每当你以此卡以外的方式获得[gold]力量[/gold]时，获得[gold]力量[/gold]。"),
+        ("smartDescription", "每当你以此卡以外的方式获得[gold]力量[/gold]时，获得[blue]{Amount}[/blue]点[gold]力量[/gold]。"),
     };
 }
 

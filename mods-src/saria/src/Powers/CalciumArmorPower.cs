@@ -128,7 +128,7 @@ public sealed class CalciumArmorPower : CustomPowerModel
     {
         ("title", "钙铠"),
         // 原版范式：description 不带数字，smartDescription 用 [blue]{Amount}[/blue]
-        ("description", "在你的回合开始时，获得[gold]格挡[/gold]。当你从卡牌中获得格挡时，失去获得格挡数值一半的钙铠。"),
-        ("smartDescription", "在你的回合开始时，获得[blue]{Amount}[/blue]点[gold]格挡[/gold]。当你从卡牌中获得格挡时，失去获得格挡数值一半的钙铠。"),
+        ("description", "回合开始时，获得[gold]格挡[/gold]。当你从卡牌中获得格挡时，失去获得格挡数值一半的钙铠。"),
+        ("smartDescription", "回合开始时，获得[blue]{Amount}[/blue]点[gold]格挡[/gold]。当你从卡牌中获得格挡时，失去获得格挡数值一半的钙铠。"),
     };
 }
