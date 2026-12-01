@@ -146,7 +146,8 @@ public sealed class ProbeCondense : SariaCardModel
     {
         new EnergyVar(1),
         // 下回合获得的能量（不随升级变化，固定 2）
-        new DynamicVar("NextTurnEnergy", 2m),
+        // 必须用 EnergyVar：EnergyIconsFormatter 只认 EnergyVar/数值，普通 DynamicVar 会让整段描述退化成原始代码
+        new EnergyVar("NextTurnEnergy", 2),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
