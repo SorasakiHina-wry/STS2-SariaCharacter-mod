@@ -394,8 +394,9 @@ public sealed class ProbeChargeSuit : SariaCardModel
     {
 
         await CreatureCmd.TriggerAnim(Owner.Creature, "PowerUp", Owner.Character.PowerUpAnimDelay);
-        await PowerCmd.Apply<ProbeChargeSuitPower>(
+        var power = await PowerCmd.Apply<ProbeChargeSuitPower>(
             ctx, Owner.Creature, DynamicVars["ProbeChargeSuitPower"].BaseValue, Owner.Creature, this);
+        power?.AddInstance((int)DynamicVars["ProbeChargeSuitPower"].BaseValue);
     }
 
     protected override void OnUpgrade() => AddKeyword(CardKeyword.Innate);

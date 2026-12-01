@@ -98,19 +98,6 @@ public sealed class ProbeFullArmamentPower : CustomPowerModel
     public override string? CustomPackedIconPath => "res://images/atlases/power_atlas.sprites/thorns_power.tres";
     public override string? CustomBigIconPath => "res://images/powers/thorns_power.png";
 
-    protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
-    {
-        new IntVar("UpgradedBreach", 0m),
-    };
-
-    /// <summary>升级版「全身武装」：生成的破阵要是升级过的。</summary>
-    public void MarkUpgraded()
-    {
-        AssertMutable();
-        DynamicVars["UpgradedBreach"].BaseValue = 1m;
-        DynamicVars["UpgradedBreach"].PreviewValue = 1m;
-    }
-
     public override async Task BeforeHandDraw(Player player, PlayerChoiceContext choiceContext, ICombatState combatState)
     {
         if (player != Owner.Player || Amount <= 0)
@@ -118,15 +105,9 @@ public sealed class ProbeFullArmamentPower : CustomPowerModel
 
         Flash();
 
-        bool upgraded = DynamicVars["UpgradedBreach"].IntValue > 0;
         var cards = new List<CardModel>();
         for (int i = 0; i < (int)Amount; i++)
-        {
-            var card = combatState.CreateCard<ProbeBreach>(player);
-            if (upgraded)
-                CardCmd.Upgrade(card);
-            cards.Add(card);
-        }
+            cards.Add(combatState.CreateCard<ProbeBreach>(player));
 
         await CardPileCmd.AddGeneratedCardsToCombat(cards, PileType.Hand, player);
     }
@@ -167,5 +148,41 @@ public sealed class ProbeDragonFormPower : CustomPowerModel
         ("title", "飞龙形态"),
         ("description", "在你的回合结束时，获得[gold]钙铠[/gold]。"),
         ("smartDescription", "在你的回合结束时，获得[blue]{Amount}[/blue]层[gold]钙铠[/gold]。"),
+    };
+}
+
+/// <summary>全身武装+ — 每回合加入升级版破阵。</summary>
+class ProbeFullArmamentPlusPower : CustomPowerModel
+{
+    public override PowerType Type => PowerType.Buff;
+
+    public override PowerStackType StackType => PowerStackType.Counter;
+
+    public override string? CustomPackedIconPath => "res://images/atlases/power_atlas.sprites/thorns_power.tres";
+    public override string? CustomBigIconPath => "res://images/powers/thorns_power.png";
+
+    public override async Task BeforeHandDraw(Player player, PlayerChoiceContext choiceContext, ICombatState combatState)
+    {
+        if (player != Owner.Player || Amount <= 0)
+            return;
+
+        Flash();
+
+        var cards = new List<CardModel>();
+        for (int i = 0; i < (int)Amount; i++)
+        {
+            var card = combatState.CreateCard<ProbeBreach>(player);
+            CardCmd.Upgrade(card);
+            cards.Add(card);
+        }
+
+        await CardPileCmd.AddGeneratedCardsToCombat(cards, PileType.Hand, player);
+    }
+
+    public override List<(string, string)>? Localization => new()
+    {
+        ("title", "全身武装+"),
+        ("description", "在你的回合开始时，在你的[gold]手牌[/gold]中加入1张[gold]破阵+[/gold]。"),
+        ("smartDescription", "在你的回合开始时，在你的[gold]手牌[/gold]中加入[blue]{Amount}[/blue]张[gold]破阵+[/gold]。"),
     };
 }

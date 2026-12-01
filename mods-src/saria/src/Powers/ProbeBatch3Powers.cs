@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using BaseLib.Abstracts;
 using MegaCrit.Sts2.Core.Combat;
@@ -163,15 +164,63 @@ public sealed class ProbeChargeSuitPower : CustomPowerModel
     public override string? CustomPackedIconPath => "res://images/atlases/power_atlas.sprites/thorns_power.tres";
     public override string? CustomBigIconPath => "res://images/powers/thorns_power.png";
 
+    /// <summary>每个打出的「充能护服」各自记自己的剩余回合数。</summary>
+    private class Data
+    {
+        public readonly List<int> Durations = new();
+    }
+
+    protected override object InitInternalData() => new Data();
+
+    /// <summary>由卡牌在施加后调用：新开一个独立实例。</summary>
+    public void AddInstance(int turns)
+    {
+        AssertMutable();
+        var data = GetInternalData<Data>();
+        if (turns <= 0)
+            return;
+
+        data.Durations.Add(turns);
+        SyncDisplay();
+    }
+
+    private void SyncDisplay()
+    {
+        var data = GetInternalData<Data>();
+        int remaining = data.Durations.Count == 0 ? 0 : data.Durations.Max();
+        SetAmount(remaining, silent: true);
+    }
+
     public override async Task AfterPlayerTurnStart(PlayerChoiceContext choiceContext, Player player)
     {
-        if (player != Owner.Player || Amount <= 0)
+        if (player != Owner.Player)
+            return;
+
+        var data = GetInternalData<Data>();
+        if (data.Durations.Count == 0)
             return;
 
         Flash();
-        await PowerCmd.Apply<StrengthPower>(choiceContext, Owner, 1m, Owner, null);
-        await PowerCmd.Apply<DexterityPower>(choiceContext, Owner, 1m, Owner, null);
-        await PowerCmd.Decrement(this);
+
+        // 每个仍未过期的实例各给 1 力量 + 1 敏捷
+        int active = 0;
+        for (int i = 0; i < data.Durations.Count; i++)
+        {
+            if (data.Durations[i] <= 0)
+                continue;
+
+            await PowerCmd.Apply<StrengthPower>(choiceContext, Owner, 1m, Owner, null);
+            await PowerCmd.Apply<DexterityPower>(choiceContext, Owner, 1m, Owner, null);
+            data.Durations[i]--;
+            active++;
+        }
+
+        data.Durations.RemoveAll(d => d <= 0);
+
+        if (data.Durations.Count == 0)
+            await PowerCmd.Remove(this);
+        else
+            SyncDisplay();
     }
 
     public override List<(string, string)>? Localization => new()

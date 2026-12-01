@@ -155,9 +155,11 @@ public sealed class ProbeFullArmament : SariaCardModel
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         await CreatureCmd.TriggerAnim(Owner.Creature, "PowerUp", Owner.Character.PowerUpAnimDelay);
-        var power = await PowerCmd.Apply<ProbeFullArmamentPower>(ctx, Owner.Creature, DynamicVars["ProbeFullArmamentPower"].BaseValue, Owner.Creature, this);
+        decimal amount = DynamicVars["ProbeFullArmamentPower"].BaseValue;
         if (IsUpgraded)
-            power?.MarkUpgraded();
+            await PowerCmd.Apply<ProbeFullArmamentPlusPower>(ctx, Owner.Creature, amount, Owner.Creature, this);
+        else
+            await PowerCmd.Apply<ProbeFullArmamentPower>(ctx, Owner.Creature, amount, Owner.Creature, this);
     }
 
     /// <summary>升级：给的是「破阵+」，不再获得固有。</summary>
