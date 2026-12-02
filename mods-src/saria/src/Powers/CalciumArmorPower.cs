@@ -16,13 +16,11 @@ namespace Saria.Powers;
 /// <summary>
 /// 钙铠 — the character's signature defensive buff.
 ///
-///   At the start of your turn: gain Block equal to the stack count (Early turn-start pass).
-///   Whenever you gain Block FROM A CARD: lose half that Block's value in stacks (rounded down),
-///   then 骨矿化 tops the armour back up.
+///   回合开始时（Early 阶段）：获得与层数相等的格挡，**然后**失去一半层数（四舍五入）。
+///   衰减发生在获得格挡之后、同一个 Early 阶段内；掉层会走正常的「失去钙铠」链路
+///   （覆还 / 防卫经验 / 牵引 / 失甲类遗物都会响应）。
 ///
-/// "From a card" mirrors how Dexterity scopes its bonus: block granted by powers, relics or the
-/// power's own turn-start payout (cardSource == null) never decays the armour.
-/// 紧密防护 (ProbeTightGuardPower) suppresses the decay while it lasts.
+///   旧机制（卡牌获得格挡时扣一半）已移除；「骨矿化」仍按「从卡牌中获得格挡时补层」结算。
 /// </summary>
 public sealed class CalciumArmorPower : CustomPowerModel
 {
@@ -35,12 +33,9 @@ public sealed class CalciumArmorPower : CustomPowerModel
     public override string? CustomBigIconPath => "res://images/powers/thorns_power.png";
 
     /// <summary>
-    /// Early start of the player's turn: block == stacks.
-    ///
-    /// The engine runs every turn-start listener three times in separate passes - Early, normal,
-    /// then Late (see Hook.AfterPlayerTurnStart) - so placing this power in the Early pass makes it
-    /// resolve before any card-side turn-start power that uses the normal pass (分神 / 凝神),
-    /// regardless of icon order.
+    /// Early start of the player's turn: gain block == stacks, then lose half the stacks (rounded
+    /// half away from zero). Kept in the Early pass so it resolves before card-side turn-start
+    /// powers (分神 / 凝神) that use the normal pass.
     /// </summary>
     public override async Task AfterPlayerTurnStartEarly(PlayerChoiceContext choiceContext, Player player)
     {
@@ -53,31 +48,21 @@ public sealed class CalciumArmorPower : CustomPowerModel
             return;
 
         Flash();
-        await CreatureCmd.GainBlock(Owner, Amount, ValueProp.Unpowered, null);
+        int stacks = Amount;
+        await CreatureCmd.GainBlock(Owner, stacks, ValueProp.Unpowered, null);
+
+        // 获得格挡之后立刻衰减：一半，四舍五入（7 -> 4，1 -> 1）
+        int loss = (int)Math.Round(stacks / 2m, MidpointRounding.AwayFromZero);
+        if (loss > 0)
+            await PowerCmd.ModifyAmount(choiceContext, this, -loss, Owner, null);
     }
 
-    /// <summary>Card-gained block costs half its value in stacks, then 骨矿化 pays out.</summary>
+    /// <summary>从卡牌获得格挡时只触发「骨矿化」补层（旧机制的衰减已移除）。</summary>
     public override async Task AfterBlockGained(Creature creature, decimal amount, ValueProp props, CardModel? cardSource)
     {
         if (creature != Owner || cardSource == null)
             return; // not us, or not block from a card
 
-        bool guarded = Owner.GetPower<ProbeTightGuardPower>() != null;
-
-        if (Amount > 0 && !guarded)
-        {
-            int loss = (int)(amount / 2m); // 向下取整
-            if (loss > Amount)
-                loss = Amount;
-
-            if (loss > 0)
-            {
-                Flash();
-                await PowerCmd.ModifyAmount(new ThrowingPlayerChoiceContext(), this, -loss, Owner, cardSource);
-            }
-        }
-
-        // 骨矿化：先掉层，再补层（用户确认的结算顺序）
         var bone = Owner.GetPower<ProbeBoneMineralizePower>();
         if (bone != null && bone.Amount > 0)
             await PowerCmd.Apply<CalciumArmorPower>(new ThrowingPlayerChoiceContext(), Owner, bone.Amount, Owner, cardSource);
@@ -128,7 +113,7 @@ public sealed class CalciumArmorPower : CustomPowerModel
     {
         ("title", "钙铠"),
         // 原版范式：description 不带数字，smartDescription 用 [blue]{Amount}[/blue]
-        ("description", "回合开始时，获得[gold]格挡[/gold]。当你从卡牌中获得格挡时，失去获得格挡数值一半的钙铠。"),
-        ("smartDescription", "回合开始时，获得[blue]{Amount}[/blue]点[gold]格挡[/gold]。当你从卡牌中获得格挡时，失去获得格挡数值一半的钙铠。"),
+        ("description", "回合开始时，获得[gold]格挡[/gold]，然后失去一半的层数。"),
+        ("smartDescription", "回合开始时，获得[blue]{Amount}[/blue]点[gold]格挡[/gold]，然后失去一半的层数。"),
     };
 }
