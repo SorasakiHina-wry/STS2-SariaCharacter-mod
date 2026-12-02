@@ -188,7 +188,7 @@ public sealed class ProbePortableSeal : SariaCardModel
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new PowerVar<CalciumArmorPower>(18m),
+        new PowerVar<CalciumArmorPower>(15m),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)

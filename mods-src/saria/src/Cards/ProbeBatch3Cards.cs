@@ -291,7 +291,7 @@ public sealed class ProbeFirstAid : SariaCardModel
         await PowerCmd.Apply<ProbeFirstAidPower>(ctx, Owner.Creature, 1m, Owner.Creature, this);
     }
 
-    protected override void OnUpgrade() => AddKeyword(CardKeyword.Retain);
+    protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
@@ -300,7 +300,7 @@ public sealed class ProbeFirstAid : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "急救"),
-        ("description", "回合开始时，若生命小于等于25，则仅一次失去至多10层[gold]钙铠[/gold]，并回复等量于其数值两倍的生命。"),
+        ("description", "回合开始时，若生命小于等于25，则仅一次失去至多12层[gold]钙铠[/gold]，并回复等量于其数值1.5倍的生命。"),
     };
 }
 
@@ -344,7 +344,7 @@ public sealed class ProbeTraction : SariaCardModel
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new PowerVar<ProbeTractionPower>(2m),
+        new PowerVar<ProbeTractionPower>(3m),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)

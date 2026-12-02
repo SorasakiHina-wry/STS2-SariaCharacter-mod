@@ -186,18 +186,15 @@ public sealed class ProbeEmergencyOrder : SariaCardModel
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
+        new PowerVar<CalciumArmorPower>(3m),
         new EnergyVar(1),
         new CardsVar(3),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
-        var armour = Owner.Creature.GetPower<CalciumArmorPower>();
-        if (armour != null && armour.Amount > 0)
-        {
-            decimal loss = Math.Min(4m, armour.Amount);
-            await PowerCmd.ModifyAmount(ctx, armour, -loss, Owner.Creature, this);
-        }
+        await PowerCmd.Apply<CalciumArmorPower>(
+            ctx, Owner.Creature, DynamicVars["CalciumArmorPower"].BaseValue, Owner.Creature, this);
 
         await PlayerCmd.GainEnergy(DynamicVars.Energy.BaseValue, Owner);
         await CardPileCmd.Draw(ctx, DynamicVars.Cards.BaseValue, Owner);
@@ -206,7 +203,6 @@ public sealed class ProbeEmergencyOrder : SariaCardModel
     protected override void OnUpgrade()
     {
         DynamicVars.Energy.UpgradeValueBy(1m);
-        DynamicVars.Cards.UpgradeValueBy(1m);
     }
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
@@ -216,7 +212,7 @@ public sealed class ProbeEmergencyOrder : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "紧急指令"),
-        ("description", "失去4层[gold]钙铠[/gold]。\n获得{Energy:energyIcons()}。\n抽{Cards:diff()}张牌。"),
+        ("description", "获得{CalciumArmorPower:diff()}层[gold]钙铠[/gold]。\n获得{Energy:energyIcons()}。\n抽{Cards:diff()}张牌。"),
     };
 }
 
@@ -257,7 +253,7 @@ public sealed class ProbeBreach : SariaCardModel
 [Pool(typeof(ProbeCardPool))]
 public sealed class ProbePractice : SariaCardModel
 {
-    public ProbePractice() : base(2, CardType.Power, CardRarity.Rare, TargetType.Self) { }
+    public ProbePractice() : base(1, CardType.Power, CardRarity.Rare, TargetType.Self) { }
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
@@ -291,7 +287,7 @@ public sealed class ProbeDragonForm : SariaCardModel
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new PowerVar<ProbeDragonFormPower>(4m),
+        new PowerVar<ProbeDragonFormPower>(5m),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
