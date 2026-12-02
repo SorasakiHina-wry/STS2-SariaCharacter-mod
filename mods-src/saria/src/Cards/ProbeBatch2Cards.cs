@@ -25,8 +25,8 @@ public sealed class ProbeSteady : SariaCardModel
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new BlockVar(8m, ValueProp.Move),
-        new PowerVar<CalciumArmorPower>(1m),
+        new BlockVar(4m, ValueProp.Move),
+        new PowerVar<CalciumArmorPower>(3m),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
@@ -39,8 +39,7 @@ public sealed class ProbeSteady : SariaCardModel
 
     protected override void OnUpgrade()
     {
-        DynamicVars.Block.UpgradeValueBy(2m);
-        DynamicVars["CalciumArmorPower"].UpgradeValueBy(1m);
+        DynamicVars["CalciumArmorPower"].UpgradeValueBy(2m);
     }
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
@@ -63,7 +62,7 @@ public sealed class ProbeDetonate : SariaCardModel
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new DamageVar(2m, ValueProp.Move),
+        new DamageVar(3m, ValueProp.Move),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)

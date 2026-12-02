@@ -30,7 +30,7 @@ public sealed class ProbeWeaken : SariaCardModel
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new DamageVar(7m, ValueProp.Move),
+        new DamageVar(6m, ValueProp.Move),
         new PowerVar<WeakPower>(2m),
     };
 
@@ -50,7 +50,7 @@ public sealed class ProbeWeaken : SariaCardModel
 
     protected override void OnUpgrade()
     {
-        DynamicVars.Damage.UpgradeValueBy(3m);
+        DynamicVars.Damage.UpgradeValueBy(2m);
         DynamicVars.Weak.UpgradeValueBy(1m);
     }
 
@@ -73,7 +73,7 @@ public sealed class ProbeLimit : SariaCardModel
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new DamageVar(7m, ValueProp.Move),
+        new DamageVar(4m, ValueProp.Move),
         new PowerVar<ProbeLimitPower>(1m),
     };
 
@@ -91,7 +91,7 @@ public sealed class ProbeLimit : SariaCardModel
         }
     }
 
-    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(3m);
+    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(2m);
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {

@@ -34,9 +34,6 @@ public sealed class ProbeBrawl : SariaCardModel
     {
 
         ArgumentNullException.ThrowIfNull(play.Target, "cardPlay.Target");
-        // 条件：拥有 >=2 层钙铠才生效
-        if (Owner.Creature.GetPowerAmount<CalciumArmorPower>() < 2)
-            return;
         await ProbeCardKit.SpendArmor(ctx, this, 2);
 
         await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
@@ -51,7 +48,7 @@ public sealed class ProbeBrawl : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "格斗"),
-        ("description", "若拥有大于等于2层[gold]钙铠[/gold]，则失去2层[gold]钙铠[/gold]，并造成{Damage:diff()}点伤害{Repeat:diff()}次。"),
+        ("description", "失去2层[gold]钙铠[/gold]。\n造成{Damage:diff()}点伤害{Repeat:diff()}次。"),
     };
 }
 
@@ -63,7 +60,7 @@ public sealed class ProbeArm : SariaCardModel
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new PowerVar<ProbeArmPower>(5m),
+        new PowerVar<ProbeArmPower>(6m),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
@@ -102,8 +99,8 @@ public sealed class ProbeCautious : SariaCardModel
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new DamageVar(5m, ValueProp.Move),
-        new BlockVar(4m, ValueProp.Move),
+        new DamageVar(2m, ValueProp.Move),
+        new BlockVar(2m, ValueProp.Move),
         new PowerVar<CalciumArmorPower>(2m),
     };
 
@@ -117,7 +114,7 @@ public sealed class ProbeCautious : SariaCardModel
 
     protected override void OnUpgrade()
     {
-        DynamicVars.Damage.UpgradeValueBy(1m);
+        DynamicVars.Block.UpgradeValueBy(2m);
         DynamicVars["CalciumArmorPower"].UpgradeValueBy(1m);
     }
 
@@ -143,22 +140,22 @@ public sealed class ProbeLegArmor : SariaCardModel
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new PowerVar<CalciumArmorPower>(8m),
+        new PowerVar<CalciumArmorPower>(6m),
         new PowerVar<ProbeLegArmorPower>(1m),
-        new BlockVar(10m, ValueProp.Move),
+        new BlockVar(8m, ValueProp.Move),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
 
+        await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block, play);
         await PowerCmd.Apply<CalciumArmorPower>(ctx, Owner.Creature, DynamicVars["CalciumArmorPower"].BaseValue, Owner.Creature, this);
         await PowerCmd.Apply<ProbeLegArmorPower>(ctx, Owner.Creature, DynamicVars["ProbeLegArmorPower"].BaseValue, Owner.Creature, this);
-        await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block, play);
     }
 
     protected override void OnUpgrade()
     {
-        DynamicVars["ProbeLegArmorPower"].UpgradeValueBy(1m);
+        DynamicVars["CalciumArmorPower"].UpgradeValueBy(1m);
     }
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
@@ -169,7 +166,7 @@ public sealed class ProbeLegArmor : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "腿甲"),
-        ("description", "获得{CalciumArmorPower:diff()}层[gold]钙铠[/gold]。\n获得{Block:diff()}点[gold]格挡[/gold]。\n{IfUpgraded:show:在下2个回合开始时抽1张牌。|在下个回合开始时抽1张牌。}"),
+        ("description", "获得{Block:diff()}点[gold]格挡[/gold]。\n获得{CalciumArmorPower:diff()}层[gold]钙铠[/gold]。\n{IfUpgraded:show:在下2个回合开始时抽1张牌。|在下个回合开始时抽1张牌。}"),
     };
 }
 

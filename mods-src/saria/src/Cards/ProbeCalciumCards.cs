@@ -25,7 +25,7 @@ public sealed class ProbeHardening : SariaCardModel
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new PowerVar<CalciumArmorPower>(5m),
+        new PowerVar<CalciumArmorPower>(4m),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)

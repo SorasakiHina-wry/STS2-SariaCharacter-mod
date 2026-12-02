@@ -54,9 +54,9 @@ public sealed class ProbeTactics : SariaCardModel
 
     protected override void OnUpgrade()
     {
-        DynamicVars.Block.UpgradeValueBy(3m);
-        DynamicVars["ProbeNextTurnArmorPower"].UpgradeValueBy(2m);
-        DynamicVars["BlockNextTurnPower"].UpgradeValueBy(3m);
+        DynamicVars.Block.UpgradeValueBy(1m);
+        DynamicVars["ProbeNextTurnArmorPower"].UpgradeValueBy(3m);
+        DynamicVars["BlockNextTurnPower"].UpgradeValueBy(1m);
     }
     public override List<(string, string)>? Localization => new()
     {
@@ -81,27 +81,26 @@ public sealed class ProbeForcedWake : SariaCardModel
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new PowerVar<CalciumArmorPower>(8m),
-        new PowerVar<BlockNextTurnPower>(9m),
+        new BlockVar(8m, ValueProp.Move),
+        new PowerVar<ProbeNextTurnArmorPower>(8m),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
-        await PowerCmd.Apply<CalciumArmorPower>(
-            ctx, Owner.Creature, DynamicVars["CalciumArmorPower"].BaseValue, Owner.Creature, this);
-        await PowerCmd.Apply<BlockNextTurnPower>(
-            ctx, Owner.Creature, DynamicVars["BlockNextTurnPower"].BaseValue, Owner.Creature, this);
+        await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block, play);
+        await PowerCmd.Apply<ProbeNextTurnArmorPower>(
+            ctx, Owner.Creature, DynamicVars["ProbeNextTurnArmorPower"].BaseValue, Owner.Creature, this);
     }
 
     protected override void OnUpgrade()
     {
-        DynamicVars["CalciumArmorPower"].UpgradeValueBy(3m);
-        DynamicVars["BlockNextTurnPower"].UpgradeValueBy(2m);
+        DynamicVars.Block.UpgradeValueBy(2m);
+        DynamicVars["ProbeNextTurnArmorPower"].UpgradeValueBy(2m);
     }
     public override List<(string, string)>? Localization => new()
     {
         ("title", "强制唤醒"),
-        ("description", "获得{CalciumArmorPower:diff()}层[gold]钙铠[/gold]。\n在下个回合开始时，获得{BlockNextTurnPower:diff()}点[gold]格挡[/gold]。"),
+        ("description", "获得{Block:diff()}点[gold]格挡[/gold]。\n在下个回合开始时，获得{ProbeNextTurnArmorPower:diff()}层[gold]钙铠[/gold]。"),
     };
 }
 
@@ -228,7 +227,7 @@ public sealed class ProbeRushPunch : SariaCardModel
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new DamageVar(3m, ValueProp.Move),
+        new DamageVar(4m, ValueProp.Move),
         new CalculationBaseVar(0m),
         new CalculationExtraVar(1m),
         new CalculatedHitCountVar(HitsKey).WithMultiplier((card, _) =>
@@ -255,7 +254,7 @@ public sealed class ProbeRushPunch : SariaCardModel
             .Execute(ctx);
     }
 
-    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(2m);
+    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(1m);
     public override List<(string, string)>? Localization => new()
     {
         ("title", "冲拳"),
