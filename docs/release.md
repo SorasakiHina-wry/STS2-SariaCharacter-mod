@@ -24,10 +24,11 @@
 `mods-src/saria/mod_manifest.json`：
 
 ```json
-"version": "0.1.1"     ← 改成新版本，游戏内与 Release 标题都用它
+"version": "X.Y.Z"     ← 改成新版本，游戏内与 Release 标题都用它
 ```
 
-命名习惯：`v` + 语义化版本；小修 → `0.1.x`，机制大改 → `0.2.0`。
+命名习惯：`v` + 语义化版本。**每次任务把最后一位 +1**（`0.10.1` → `0.10.2`）；
+只有明确要求升大版本时才动前两位（`0.10.x` → `0.11.0`）。
 
 ---
 
@@ -68,7 +69,7 @@ D:\STS2\.python312\python.exe ..\..\..\tools\cardspec.py -c saria --pending  # �
 ```powershell
 cd D:\STS2
 git add -A
-git commit -m "v0.1.x: <一句话说明>"
+git commit -m "vX.Y.Z: <一句话说明>"
 git push
 ```
 
@@ -118,10 +119,10 @@ git push "https://x-access-token:<TOKEN>@github.com/SorasakiHina-wry/STS2-SariaC
 ### 方式 A：网页（推荐，最省事）
 
 1. 仓库 → **Releases** → **Draft a new release**
-2. **Choose a tag** 输入 `v0.1.x` → Create new tag on publish（目标分支 `main`）
-3. **Release title**：`v0.1.x — Saria Character (塞雷娅)`
+2. **Choose a tag** 输入 `vX.Y.Z` → Create new tag on publish（目标分支 `main`）
+3. **Release title**：`vX.Y.Z — Saria Character (塞雷娅)`
 4. 描述：贴下面的模板
-5. **Attach binaries**：上传 `dist\saria-0.1.x.zip`
+5. **Attach binaries**：上传 `dist\saria-X.Y.Z.zip`
 6. Publish release
 
 GitHub 会自动附带 **Source code (zip / tar.gz)**，不用手动传。
@@ -132,11 +133,11 @@ GitHub 会自动附带 **Source code (zip / tar.gz)**，不用手动传。
 $token = '<TOKEN>'
 $h = @{ Authorization = "Bearer $token"; Accept = 'application/vnd.github+json'; 'User-Agent' = 'dsh-agent' }
 # 1) 建 release
-$body = @{ tag_name='v0.1.x'; target_commitish='main'; name='v0.1.x — Saria Character (塞雷娅)'; body='见模板'; draft=$false; prerelease=$false } | ConvertTo-Json
+$body = @{ tag_name='vX.Y.Z'; target_commitish='main'; name='vX.Y.Z — Saria Character (塞雷娅)'; body='见模板'; draft=$false; prerelease=$false } | ConvertTo-Json
 $rel = Invoke-RestMethod -Method Post -Uri 'https://api.github.com/repos/SorasakiHina-wry/STS2-SariaCharacter-mod/releases' -Headers $h -Body ([Text.Encoding]::UTF8.GetBytes($body)) -ContentType 'application/json; charset=utf-8'
 # 2) 传附件
-$zip = [IO.File]::ReadAllBytes('D:\STS2\dist\saria-0.1.x.zip')
-Invoke-RestMethod -Method Post -Uri "$($rel.upload_url -replace '\{\?name,label\}','')?name=saria-0.1.x.zip" -Headers $h -Body $zip -ContentType 'application/zip'
+$zip = [IO.File]::ReadAllBytes('D:\STS2\dist\saria-X.Y.Z.zip')
+Invoke-RestMethod -Method Post -Uri "$($rel.upload_url -replace '\{\?name,label\}','')?name=saria-X.Y.Z.zip" -Headers $h -Body $zip -ContentType 'application/zip'
 ```
 
 ### Release 描述模板

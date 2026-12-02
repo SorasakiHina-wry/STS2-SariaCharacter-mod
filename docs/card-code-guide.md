@@ -27,18 +27,21 @@ powershell -ExecutionPolicy Bypass -File D:\STS2\tools\apply.ps1 -Character sari
 ```
 D:\STS2\saria\mods-src\saria\
   src\Cards\                每张卡一个类（改数值主要在这里）
-      ProbeStrike.cs        打击
-      ProbeDefend.cs        防御
-      ProbeCalciumCards.cs  硬化、激发
-      ProbeNewCards.cs      稳定、爆裂、全弹发射、充能、注射、紧密防护 …
-      ProbeBatch2Cards.cs   针剂弹药、部署、粉末化、拳击、持盾打击、分神、凝神 …
-      ProbeFillerCards.cs   稀有牌（Probe 系列）+ 卡牌公共工具 ProbeCardKit
+      ProbeStrike.cs / ProbeDefend.cs     打击、防御
+      ProbeCalciumCards.cs               基础钙铠牌（硬化、激发…）
+      ProbeNewCards.cs / ProbeBatch2..10Cards.cs
+                                         各批卡牌（按加入时间分批，不是按稀有度）
+      ProbeFillerCards.cs                填充/稀有牌 + 卡牌公共工具 ProbeCardKit
   src\Powers\               自定义状态（钙铠、分神、凝神…）
   src\Relics\               遗物
   design\cards.md           ★ 卡牌设计表（你写需求用的表，也应同步数值）
   design\powers.md          状态设计表
+  design\relics.md          遗物设计表
+  design\mechanics.md       跨卡机制/关键字
   ..\..\..\tools\apply.ps1 -Character saria           一键编译+部署
-  ..\..\..\tools\cardspec.py -c saria         设计表校验（可选）
+  ..\..\..\tools\cardspec.py -c saria         设计表校验（变量/数字/能量图标/换行）
+  ..\..\..\tools\design_check.py -c saria     设计表 ↔ 代码 文本一致性
+  ..\..\..\tools\fix_sentence_breaks.py -c saria  非尾句缺 <br> 检查/修复
 ```
 
 游戏安装后 mod 的文件在：`D:\SteamLibrary\steamapps\common\Slay the Spire 2\mods\saria\`
