@@ -258,7 +258,7 @@ public sealed class ProbeRushPunch : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "冲拳"),
-        ("description", "失去2层[gold]钙铠[/gold]。在这个回合内每打出过一张牌，就造成{Damage:diff()}点伤害一次。"),
+        ("description", "失去2层[gold]钙铠[/gold]。\n在这个回合内每打出过一张牌，就造成{Damage:diff()}点伤害一次。"),
     };
 }
 

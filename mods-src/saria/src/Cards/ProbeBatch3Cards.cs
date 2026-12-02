@@ -159,7 +159,7 @@ public sealed class ProbeCondense : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "凝结"),
-        ("description", "失去所有[gold]钙铠[/gold]。抽{Cards:diff()}张牌。\n下回合，获得{NextTurnEnergy:energyIcons()}。"),
+        ("description", "失去所有[gold]钙铠[/gold]。\n抽{Cards:diff()}张牌。\n下回合，获得{NextTurnEnergy:energyIcons()}。"),
     };
 }
 
