@@ -168,7 +168,8 @@ public sealed class ProbeReshape : SariaCardModel
         await CardPileCmd.Draw(ctx, DynamicVars.Cards.BaseValue, Owner);
         await PowerCmd.Apply<DexterityPower>(ctx, Owner.Creature, -DynamicVars["DexterityPower"].BaseValue, Owner.Creature, this);
         await PowerCmd.Apply<ProbeReshapePower>(ctx, Owner.Creature, DynamicVars["DexterityPower"].BaseValue, Owner.Creature, this);
-        await PowerCmd.Apply<StrengthPower>(ctx, Owner.Creature, DynamicVars["StrengthPower"].BaseValue, Owner.Creature, this);
+        // 临时力量：借用原版「预备打击」的 power（回合结束自动移除）
+        await PowerCmd.Apply<SetupStrikePower>(ctx, Owner.Creature, DynamicVars["StrengthPower"].BaseValue, Owner.Creature, this);
     }
 
     protected override void OnUpgrade() => DynamicVars.Cards.UpgradeValueBy(1m);
@@ -181,7 +182,7 @@ public sealed class ProbeReshape : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "再塑型"),
-        ("description", "抽{Cards:diff()}张牌。\n在本回合失去{DexterityPower:diff()}点[gold]敏捷[/gold]，获得{StrengthPower:diff()}点[gold]力量[/gold]。"),
+        ("description", "抽{Cards:diff()}张牌。\n在本回合，失去{DexterityPower:diff()}点[gold]敏捷[/gold]并获得{StrengthPower:diff()}点[gold]力量[/gold]。"),
     };
 }
 
