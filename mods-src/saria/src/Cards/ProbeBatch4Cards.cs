@@ -174,7 +174,7 @@ public sealed class ProbeLegArmor : SariaCardModel
 [Pool(typeof(ProbeCardPool))]
 public sealed class ProbeBoneMineralize : SariaCardModel
 {
-    public ProbeBoneMineralize() : base(2, CardType.Power, CardRarity.Uncommon, TargetType.Self) { }
+    public ProbeBoneMineralize() : base(1, CardType.Power, CardRarity.Uncommon, TargetType.Self) { }
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
@@ -189,7 +189,7 @@ public sealed class ProbeBoneMineralize : SariaCardModel
             ctx, Owner.Creature, DynamicVars["ProbeBoneMineralizePower"].BaseValue, Owner.Creature, this);
     }
 
-    protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);
+    protected override void OnUpgrade() => DynamicVars["ProbeBoneMineralizePower"].UpgradeValueBy(1m);
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
@@ -207,35 +207,33 @@ public sealed class ProbeBoneMineralize : SariaCardModel
 [Pool(typeof(ProbeCardPool))]
 public sealed class ProbeTechniqueOverload : SariaCardModel
 {
-    private const int ARMOR_LOSS = 6;
-
     public ProbeTechniqueOverload() : base(1, CardType.Skill, CardRarity.Uncommon, TargetType.Self) { }
 
     public override IEnumerable<CardKeyword> CanonicalKeywords => new[] { CardKeyword.Exhaust };
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new CardsVar(4),
+        new CardsVar(2),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
 
         await CardPileCmd.Draw(ctx, DynamicVars.Cards.BaseValue, Owner);
-
-        await PowerCmd.Apply<ProbeTechniqueOverloadPower>(ctx, Owner.Creature, ARMOR_LOSS, Owner.Creature, this);
+        await PowerCmd.Apply<DrawCardsNextTurnPower>(
+            ctx, Owner.Creature, DynamicVars.Cards.BaseValue, Owner.Creature, this);
     }
 
     protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
-        HoverTipFactory.FromPower<CalciumArmorPower>(),
+        HoverTipFactory.FromPower<DrawCardsNextTurnPower>(),
     };
     public override List<(string, string)>? Localization => new()
     {
         ("title", "技艺超载"),
-        ("description", "抽{Cards:diff()}张牌。\n在下个回合开始时，失去6层[gold]钙铠[/gold]。"),
+        ("description", "抽{Cards:diff()}张牌。\n在下个回合抽{Cards:diff()}张牌。"),
     };
 }
 
@@ -267,7 +265,7 @@ public sealed class ProbeSpiritRecovery : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "精神回复"),
-        ("description", "你每获得14层[gold]钙铠[/gold]，获得{Energy:energyIcons()}。"),
+        ("description", "你每获得12层[gold]钙铠[/gold]，获得{Energy:energyIcons()}。"),
     };
 }
 

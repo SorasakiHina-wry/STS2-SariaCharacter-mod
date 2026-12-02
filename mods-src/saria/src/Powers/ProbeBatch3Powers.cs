@@ -230,3 +230,4 @@ public sealed class ProbeChargeSuitPower : CustomPowerModel
         ("smartDescription", "在你的下[blue]{Amount}[/blue]个回合开始时，获得1点[gold]力量[/gold]与1点[gold]敏捷[/gold]。"),
     };
 }
+

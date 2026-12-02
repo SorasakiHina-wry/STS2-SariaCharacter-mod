@@ -100,7 +100,7 @@ public sealed class ProbeOverclockPower : CustomPowerModel
 public sealed class ProbeDefenseExperiencePower : CustomPowerModel
 {
     /// <summary>每回合累计失去这么多层钙铠就触发一次。</summary>
-    public const int Threshold = 5;
+    public const int Threshold = 9;
 
     /// <summary>本回合到目前为止失去的层数。</summary>
     private int _accumulated;
@@ -136,12 +136,12 @@ public sealed class ProbeDefenseExperiencePower : CustomPowerModel
 
         _triggeredThisTurn = true;
         Flash();
-        await CardPileCmd.Draw(choiceContext, Amount, Owner.Player);
+        await CardPileCmd.Draw(choiceContext, 1m, Owner.Player);
     }
 
     public override List<(string, string)>? Localization => new()
     {
         ("title", "防卫经验"),
-        ("description", "本回合首次失去5层[gold]钙铠[/gold]后，抽{Amount}张牌。"),
+        ("description", "本回合首次失去9层[gold]钙铠[/gold]后，抽1张牌。"),
     };
 }

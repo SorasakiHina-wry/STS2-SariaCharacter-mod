@@ -262,6 +262,6 @@ public sealed class ProbeTightGuard : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "紧密防护"),
-        ("description", "你的[gold]钙铠[/gold]在下个回合开始前不会因获得[gold]格挡[/gold]而损失。\n获得{Block:diff()}点[gold]格挡[/gold]。"),
+        ("description", "你的[gold]钙铠[/gold]在下个回合开始时不会自然衰减。\n获得{Block:diff()}点[gold]格挡[/gold]。"),
     };
 }

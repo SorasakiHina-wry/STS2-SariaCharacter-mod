@@ -107,21 +107,10 @@ public sealed class ProbeCoverGen : SariaCardModel
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block, play);
+        await PowerCmd.Apply<ProbeTechniqueOverloadPower>(ctx, Owner.Creature, 8m, Owner.Creature, this);
     }
 
     protected override void OnUpgrade() => AddKeyword(CardKeyword.Innate);
-
-    /// <summary>打出后放回抽牌堆顶部，而不是进弃牌堆。</summary>
-    protected override CardLocation GetResultLocationForCardPlay()
-    {
-        var location = base.GetResultLocationForCardPlay();
-        if (location.pileType == PileType.Discard)
-        {
-            location.pileType = PileType.Draw;
-            location.position = CardPilePosition.Top;
-        }
-        return location;
-    }
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
@@ -130,7 +119,7 @@ public sealed class ProbeCoverGen : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "掩体生成"),
-        ("description", "获得{Block:diff()}点[gold]格挡[/gold]。\n将这张牌放置于你的[gold]抽牌堆[/gold]顶部。"),
+        ("description", "获得{Block:diff()}点[gold]格挡[/gold]。\n在下个回合开始时，失去8层[gold]钙铠[/gold]。"),
     };
 }
 
@@ -144,10 +133,8 @@ public sealed class ProbeCondense : SariaCardModel
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new EnergyVar(1),
-        // 下回合获得的能量（不随升级变化，固定 2）
-        // 必须用 EnergyVar：EnergyIconsFormatter 只认 EnergyVar/数值，普通 DynamicVar 会让整段描述退化成原始代码
-        new EnergyVar("NextTurnEnergy", 2),
+        new CardsVar(3),
+        new EnergyVar("NextTurnEnergy", 1),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
@@ -157,12 +144,12 @@ public sealed class ProbeCondense : SariaCardModel
         if (armour != null && armour.Amount > 0)
             await PowerCmd.ModifyAmount(ctx, armour, -armour.Amount, Owner.Creature, this);
 
-        await PlayerCmd.GainEnergy(DynamicVars.Energy.BaseValue, Owner);
-        // 下回合能量：用原版「侧步」同一套 power
-        await PowerCmd.Apply<EnergyNextTurnPower>(ctx, Owner.Creature, 2m, Owner.Creature, this);
+        await CardPileCmd.Draw(ctx, DynamicVars.Cards.BaseValue, Owner);
+        await PowerCmd.Apply<EnergyNextTurnPower>(
+            ctx, Owner.Creature, DynamicVars["NextTurnEnergy"].BaseValue, Owner.Creature, this);
     }
 
-    protected override void OnUpgrade() => DynamicVars.Energy.UpgradeValueBy(1m);
+    protected override void OnUpgrade() => DynamicVars["NextTurnEnergy"].UpgradeValueBy(1m);
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
@@ -171,7 +158,7 @@ public sealed class ProbeCondense : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "凝结"),
-        ("description", "失去所有[gold]钙铠[/gold]。\n获得{Energy:energyIcons()}。\n下回合，获得{NextTurnEnergy:energyIcons()}。"),
+        ("description", "失去所有[gold]钙铠[/gold]。抽{Cards:diff()}张牌。\n下回合，获得{NextTurnEnergy:energyIcons()}。"),
     };
 }
 
@@ -199,8 +186,8 @@ public sealed class ProbeThermalRecovery : SariaCardModel
         }
     }
 
-    /// <summary>升级只降费（1 -> 0），钙铠层数不变。</summary>
-    protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);
+    /// <summary>升级：每张多 1 层钙铠（费用不变）。</summary>
+    protected override void OnUpgrade() => DynamicVars["CalciumArmorPower"].UpgradeValueBy(1m);
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
@@ -217,7 +204,7 @@ public sealed class ProbeThermalRecovery : SariaCardModel
 [Pool(typeof(ProbeCardPool))]
 public sealed class ProbeNerveJamming : SariaCardModel
 {
-    private const int WEAK_ROUNDS = 3;
+    private int WeakRounds => IsUpgraded ? 4 : 3;
     private const int ARMOR_COST = 4;
 
     public ProbeNerveJamming() : base(2, CardType.Skill, CardRarity.Rare, TargetType.AllEnemies) { }
@@ -238,14 +225,14 @@ public sealed class ProbeNerveJamming : SariaCardModel
 
         await PowerCmd.ModifyAmount(ctx, armour, -ARMOR_COST, Owner.Creature, this);
 
-        for (int round = 0; round < WEAK_ROUNDS; round++)
+        for (int round = 0; round < WeakRounds; round++)
         {
             foreach (var enemy in CombatState.HittableEnemies)
                 await PowerCmd.Apply<WeakPower>(ctx, enemy, DynamicVars.Weak.BaseValue, Owner.Creature, this);
         }
     }
 
-    protected override void OnUpgrade() => DynamicVars.Weak.UpgradeValueBy(1m);
+    protected override void OnUpgrade() { }
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
@@ -255,7 +242,7 @@ public sealed class ProbeNerveJamming : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "神经干扰"),
-        ("description", "若拥有大于等于4层[gold]钙铠[/gold]，则失去4层[gold]钙铠[/gold]，并给予所有敌人{WeakPower:diff()}层[gold]虚弱[/gold]3次。"),
+        ("description", "若拥有大于等于4层[gold]钙铠[/gold]，则失去4层[gold]钙铠[/gold]，并给予所有敌人{WeakPower:diff()}层[gold]虚弱[/gold]{IfUpgraded:show:4|3}次。"),
     };
 }
 /// <summary>煅烧 — power: damage each turn at the cost of armour.</summary>

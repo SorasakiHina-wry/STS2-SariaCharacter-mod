@@ -82,7 +82,7 @@ public sealed class ProbePuffUp : SariaCardModel
         if (armour > 0 && power != null)
         {
             await PowerCmd.ModifyAmount(ctx, power, -armour, Owner.Creature, this);
-            await CreatureCmd.GainBlock(Owner.Creature, armour, ValueProp.Unpowered, play);
+            await CreatureCmd.GainBlock(Owner.Creature, armour * 2, ValueProp.Unpowered, play);
         }
     }
 
@@ -96,7 +96,7 @@ public sealed class ProbePuffUp : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "膨化"),
-        ("description", "对所有敌人造成{Damage:diff()}点伤害。\n失去所有[gold]钙铠[/gold]，并获得相同数值的[gold]格挡[/gold]。"),
+        ("description", "对所有敌人造成{Damage:diff()}点伤害。\n失去所有[gold]钙铠[/gold]，并获得等量于其数值两倍的[gold]格挡[/gold]。"),
     };
 }
 
@@ -171,7 +171,7 @@ public sealed class ProbeStrategicEnd : SariaCardModel
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
         new CalculationBaseVar(8m),
-        new ExtraDamageVar(1m),
+        new ExtraDamageVar(2m),
         new CalculatedDamageVar(ValueProp.Move).WithMultiplier(
             (card, _) => card.Owner.Creature.GetPower<CalciumArmorPower>()?.TotalGainedThisCombat ?? 0),
     };
@@ -205,33 +205,29 @@ public sealed class ProbeTangle : SariaCardModel
 {
     public ProbeTangle() : base(1, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy) { }
 
+    public override bool GainsBlock => true;
+
+    protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
+    {
+        new DamageVar(4m, ValueProp.Move),
+    };
+
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
-        int damage = Owner.Creature.GetPowerAmount<CalciumArmorPower>();
-        if (damage <= 0)
-            return;
-
         ArgumentNullException.ThrowIfNull(play.Target, "cardPlay.Target");
-        await DamageCmd.Attack(damage)
+
+        var attack = await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
             .FromCard(this, play)
             .Targeting(play.Target)
             .WithHitFx("vfx/vfx_attack_blunt")
             .Execute(ctx);
+
+        decimal total = attack.Results.SelectMany(r => r).Sum(r => r.TotalDamage + r.OverkillDamage);
+        if (total > 0)
+            await PowerCmd.Apply<CalciumArmorPower>(ctx, Owner.Creature, total, Owner.Creature, this);
     }
 
-    protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);
-
-    /// <summary>Goes on top of the draw pile instead of the discard pile.</summary>
-    protected override CardLocation GetResultLocationForCardPlay()
-    {
-        var location = base.GetResultLocationForCardPlay();
-        if (location.pileType == PileType.Discard)
-        {
-            location.pileType = PileType.Draw;
-            location.position = CardPilePosition.Top;
-        }
-        return location;
-    }
+    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(3m);
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
@@ -240,7 +236,7 @@ public sealed class ProbeTangle : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "缠斗"),
-        ("description", "造成等量于你当前[gold]钙铠[/gold]层数的伤害。\n将这张牌放置于你的[gold]抽牌堆[/gold]顶部。"),
+        ("description", "造成{Damage:diff()}点伤害。\n获得等量于所造成伤害的[gold]钙铠[/gold]。"),
     };
 }
 

@@ -46,7 +46,7 @@ public sealed class ProbeCausticize : SariaCardModel
             await CardPileCmd.Draw(ctx, 1m, Owner);
     }
 
-    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(1m);
+    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(2m);
     public override List<(string, string)>? Localization => new()
     {
         ("title", "苛化"),
@@ -62,11 +62,11 @@ public sealed class ProbeVascularize : SariaCardModel
 
     public override bool GainsBlock => true;
 
-    private int ArmorCost => IsUpgraded ? 2 : 3;
+    private int ArmorCost => 4;
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new BlockVar(12m, ValueProp.Move),
+        new BlockVar(15m, ValueProp.Move),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
@@ -85,7 +85,7 @@ public sealed class ProbeVascularize : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "脉化结构"),
-        ("description", "失去{IfUpgraded:show:2|3}层[gold]钙铠[/gold]。\n获得{Block:diff()}点[gold]格挡[/gold]。"),
+        ("description", "失去4层[gold]钙铠[/gold]。\n获得{Block:diff()}点[gold]格挡[/gold]。"),
     };
 }
 
@@ -152,11 +152,6 @@ public sealed class ProbeRehearsal : SariaCardModel
 {
     public ProbeRehearsal() : base(1, CardType.Skill, CardRarity.Uncommon, TargetType.Self) { }
 
-    protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
-    {
-        new CardsVar(2),
-    };
-
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         var picked = await CardSelectCmd.FromHand(
@@ -166,12 +161,11 @@ public sealed class ProbeRehearsal : SariaCardModel
         if (card != null)
             await CardCmd.Exhaust(ctx, card);
 
-        await CardPileCmd.Draw(ctx, DynamicVars.Cards.BaseValue, Owner);
         await PowerCmd.Apply<RetainHandPower>(ctx, Owner.Creature, 1m, Owner.Creature, this);
         PlayerCmd.EndTurn(Owner, canBackOut: false);
     }
 
-    protected override void OnUpgrade() => DynamicVars.Cards.UpgradeValueBy(1m);
+    protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
@@ -181,7 +175,7 @@ public sealed class ProbeRehearsal : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "预演"),
-        ("description", "[gold]消耗[/gold]一张牌。\n抽{Cards:diff()}张牌。\n在本回合[gold]保留[/gold]你的[gold]手牌[/gold]。\n结束你的回合。"),
+        ("description", "[gold]消耗[/gold]1张牌。\n在本回合[gold]保留[/gold]你的[gold]手牌[/gold]。\n结束你的回合。"),
     };
 }
 
@@ -236,14 +230,14 @@ public sealed class ProbeSuppression : SariaCardModel
         ArgumentNullException.ThrowIfNull(play.Target, "cardPlay.Target");
 
         var armour = Owner.Creature.GetPower<CalciumArmorPower>();
-        int stacks = armour == null ? 0 : Math.Min(6, armour.Amount);
+        int stacks = armour == null ? 0 : Math.Min(3, armour.Amount);
         if (stacks <= 0)
             return;
 
         await PowerCmd.ModifyAmount(ctx, armour!, -stacks, Owner.Creature, this);
 
-        // 每失去 2 层钙铠：造成一次伤害并抽 1 张牌
-        int hits = stacks / 2;
+        // 每失去 1 层钙铠：造成一次伤害并抽 1 张牌
+        int hits = stacks;
         for (int i = 0; i < hits; i++)
         {
             await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
@@ -264,7 +258,7 @@ public sealed class ProbeSuppression : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "连续压制"),
-        ("description", "失去6层[gold]钙铠[/gold]。\n每失去2层[gold]钙铠[/gold]造成{Damage:diff()}点伤害，抽1张牌。"),
+        ("description", "失去3层[gold]钙铠[/gold]。\n每失去1层[gold]钙铠[/gold]造成{Damage:diff()}点伤害，抽1张牌。"),
     };
 }
 
@@ -279,37 +273,38 @@ public sealed class ProbeGuardStrike : SariaCardModel
     /// <summary>名称含「打击」，带上打击标签，原版的打击相关效果才能识别。</summary>
     protected override HashSet<CardTag> CanonicalTags => new HashSet<CardTag> { CardTag.Strike };
 
-    protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
-    {
-        new DamageVar(4m, ValueProp.Move),
-    };
-
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
-        var attack = await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
+        int armour = Owner.Creature.GetPowerAmount<CalciumArmorPower>();
+        if (armour <= 0)
+            return;
+
+        await DamageCmd.Attack(armour)
             .FromCard(this, play)
             .TargetingAllOpponents(CombatState)
             .WithHitFx("vfx/vfx_attack_blunt")
             .Execute(ctx);
 
-        decimal total = attack.Results.SelectMany(r => r).Sum(r => r.TotalDamage + r.OverkillDamage);
-        if (total > 0)
-            await CreatureCmd.GainBlock(Owner.Creature, total, ValueProp.Move, play);
+        await CreatureCmd.GainBlock(Owner.Creature, armour, ValueProp.Unpowered, play);
 
-        await PowerCmd.Apply<ReflectPower>(ctx, Owner.Creature, 1m, Owner.Creature, this);
+        // 失去一半层数（四舍五入，和钙铠的自然衰减一致）
+        int loss = (int)Math.Round(armour / 2m, MidpointRounding.AwayFromZero);
+        var power = Owner.Creature.GetPower<CalciumArmorPower>();
+        if (loss > 0 && power != null)
+            await PowerCmd.ModifyAmount(ctx, power, -loss, Owner.Creature, this);
     }
 
-    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(4m);
+    protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
-        HoverTipFactory.FromPower<ReflectPower>(),
+        HoverTipFactory.FromPower<CalciumArmorPower>(),
         HoverTipFactory.Static(StaticHoverTip.Block),
     };
     public override List<(string, string)>? Localization => new()
     {
         ("title", "护身打击"),
-        ("description", "对所有敌人造成{Damage:diff()}点伤害。\n获得等量于所造成伤害的[gold]格挡[/gold]。\n在本回合将你[gold]格挡[/gold]掉的攻击伤害反弹给攻击者。"),
+        ("description", "造成你当前[gold]钙铠[/gold]层数的伤害。\n获得等量于你当前[gold]钙铠[/gold]层数的[gold]格挡[/gold]。\n失去一半层数的[gold]钙铠[/gold]。"),
     };
 }
 

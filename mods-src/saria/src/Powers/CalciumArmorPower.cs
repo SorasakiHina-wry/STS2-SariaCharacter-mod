@@ -51,6 +51,15 @@ public sealed class CalciumArmorPower : CustomPowerModel
         int stacks = Amount;
         await CreatureCmd.GainBlock(Owner, stacks, ValueProp.Unpowered, null);
 
+        // 紧密防护：挡掉这一次自然衰减，并消耗 1 层
+        var guard = Owner.GetPower<ProbeTightGuardPower>();
+        if (guard != null && guard.Amount > 0)
+        {
+            Flash();
+            await PowerCmd.Decrement(guard);
+            return;
+        }
+
         // 获得格挡之后立刻衰减：一半，四舍五入（7 -> 4，1 -> 1）
         int loss = (int)Math.Round(stacks / 2m, MidpointRounding.AwayFromZero);
         if (loss > 0)

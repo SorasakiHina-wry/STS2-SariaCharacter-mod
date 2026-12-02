@@ -158,7 +158,8 @@ public sealed class ProbeReshape : SariaCardModel
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
         new CardsVar(3),
-        new PowerVar<DexterityPower>(1m),
+        new PowerVar<DexterityPower>(3m),
+        new PowerVar<StrengthPower>(3m),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
@@ -167,6 +168,7 @@ public sealed class ProbeReshape : SariaCardModel
         await CardPileCmd.Draw(ctx, DynamicVars.Cards.BaseValue, Owner);
         await PowerCmd.Apply<DexterityPower>(ctx, Owner.Creature, -DynamicVars["DexterityPower"].BaseValue, Owner.Creature, this);
         await PowerCmd.Apply<ProbeReshapePower>(ctx, Owner.Creature, DynamicVars["DexterityPower"].BaseValue, Owner.Creature, this);
+        await PowerCmd.Apply<StrengthPower>(ctx, Owner.Creature, DynamicVars["StrengthPower"].BaseValue, Owner.Creature, this);
     }
 
     protected override void OnUpgrade() => DynamicVars.Cards.UpgradeValueBy(1m);
@@ -174,11 +176,12 @@ public sealed class ProbeReshape : SariaCardModel
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
         HoverTipFactory.FromPower<DexterityPower>(),
+        HoverTipFactory.FromPower<StrengthPower>(),
     };
     public override List<(string, string)>? Localization => new()
     {
         ("title", "再塑型"),
-        ("description", "抽{Cards:diff()}张牌。\n在本回合失去{DexterityPower:diff()}点[gold]敏捷[/gold]。"),
+        ("description", "抽{Cards:diff()}张牌。\n在本回合失去{DexterityPower:diff()}点[gold]敏捷[/gold]，获得{StrengthPower:diff()}点[gold]力量[/gold]。"),
     };
 }
 
@@ -188,7 +191,7 @@ public sealed class ProbeRefine : SariaCardModel
 {
     public ProbeRefine() : base(1, CardType.Skill, CardRarity.Uncommon, TargetType.Self) { }
 
-    private int ArmorCost => IsUpgraded ? 4 : 6;
+    private int ArmorCost => 4;
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
@@ -206,6 +209,8 @@ public sealed class ProbeRefine : SariaCardModel
         await PlayerCmd.GainEnergy(DynamicVars.Energy.BaseValue, Owner);
     }
 
+    protected override void OnUpgrade() => DynamicVars.Energy.UpgradeValueBy(1m);
+
     /// <summary>粒子墙式回收：打出后不进弃牌堆，直接回手。</summary>
     protected override CardLocation GetResultLocationForCardPlay()
     {
@@ -222,7 +227,7 @@ public sealed class ProbeRefine : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "精炼"),
-        ("description", "若拥有大于等于{IfUpgraded:show:4|6}层[gold]钙铠[/gold]，则失去{IfUpgraded:show:4|6}层[gold]钙铠[/gold]，获得{Energy:energyIcons()}。\n将此牌返回你的[gold]手牌[/gold]。"),
+        ("description", "若拥有大于等于4层[gold]钙铠[/gold]，则失去4层[gold]钙铠[/gold]，获得{Energy:energyIcons()}。\n将此牌返回你的[gold]手牌[/gold]。"),
     };
 }
 
@@ -244,6 +249,7 @@ public sealed class ProbeEnamel : SariaCardModel
         int amount = armour.Amount;
         await PowerCmd.ModifyAmount(ctx, armour, -amount, Owner.Creature, this);
         await CreatureCmd.GainBlock(Owner.Creature, amount * 2, ValueProp.Unpowered, play);
+        await PowerCmd.Apply<BlurPower>(ctx, Owner.Creature, 1m, Owner.Creature, this);
     }
 
     protected override void OnUpgrade() => AddKeyword(CardKeyword.Retain);
@@ -256,7 +262,7 @@ public sealed class ProbeEnamel : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "珐琅质"),
-        ("description", "失去所有[gold]钙铠[/gold]，获得等量于失去[gold]钙铠[/gold]数值两倍的[gold]格挡[/gold]。"),
+        ("description", "失去所有[gold]钙铠[/gold]，获得等量于失去[gold]钙铠[/gold]数值两倍的[gold]格挡[/gold]。\n你的下一回合开始时[gold]格挡[/gold]不会消失。"),
     };
 }
 

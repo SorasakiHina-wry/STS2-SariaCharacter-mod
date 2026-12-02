@@ -113,14 +113,14 @@ public sealed class ProbeDisorderPower : CustomPowerModel
 
     protected override object? InitInternalData() => new Data();
 
-    /// <summary>被挂上时就先检测一次：若目标此刻已在 30% 以下，立即触发。</summary>
+    /// <summary>被挂上时就先检测一次：若目标此刻已在 50% 以下，立即触发。</summary>
     public override async Task AfterPowerAmountChanged(
         PlayerChoiceContext choiceContext, PowerModel power, decimal amount, Creature? applier, CardModel? cardSource)
     {
         if (power != this || amount <= 0)
             return;
 
-        if (Owner.CurrentHp > Owner.MaxHp * 0.3m)
+        if (Owner.CurrentHp > Owner.MaxHp * 0.5m)
             return;
 
         await Trigger();
@@ -131,7 +131,7 @@ public sealed class ProbeDisorderPower : CustomPowerModel
         if (creature != Owner || delta >= 0)
             return;
 
-        if (Owner.CurrentHp > Owner.MaxHp * 0.3m)
+        if (Owner.CurrentHp > Owner.MaxHp * 0.5m)
             return;
 
         await Trigger();
@@ -167,8 +167,8 @@ public sealed class ProbeDisorderPower : CustomPowerModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "紊乱"),
-        ("description", "若生命值小于等于最大生命值的30%，使给予者获得[gold]钙铠[/gold]。"),
-        ("smartDescription", "若生命值小于等于最大生命值的30%，使给予者获得[blue]{Amount}[/blue]层[gold]钙铠[/gold]。"),
+        ("description", "若生命值小于等于最大生命值的50%，使给予者获得[gold]钙铠[/gold]。"),
+        ("smartDescription", "若生命值小于等于最大生命值的50%，使给予者获得[blue]{Amount}[/blue]层[gold]钙铠[/gold]。"),
     };
 }
 

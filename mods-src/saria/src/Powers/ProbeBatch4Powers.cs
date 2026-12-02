@@ -147,7 +147,7 @@ public sealed class ProbeTechniqueOverloadPower : CustomPowerModel
 public sealed class ProbeSpiritRecoveryPower : CustomPowerModel
 {
     /// <summary>每 18 层钙铠换 1 点能量（与 design/powers.md 一致）。</summary>
-    public const int Threshold = 14;
+    public const int Threshold = 12;
 
     private const string BASE_ARMOR_KEY = "BaseArmor";
 
@@ -199,7 +199,7 @@ public sealed class ProbeSpiritRecoveryPower : CustomPowerModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "精神回复"),
-        ("description", "你每获得[blue]14[/blue]层[gold]钙铠[/gold]时，获得[gold]能量[/gold]。"),
+        ("description", "你每获得[blue]12[/blue]层[gold]钙铠[/gold]时，获得[gold]能量[/gold]。"),
         ("smartDescription", "你每获得[blue]{" + BASE_ARMOR_KEY + "}[/blue]层[gold]钙铠[/gold]时，获得{Amount:energyIcons()}。"),
     };
 }
@@ -255,18 +255,15 @@ public sealed class ProbeTightGuardPower : CustomPowerModel
     public override string? CustomPackedIconPath => "res://images/atlases/power_atlas.sprites/thorns_power.tres";
     public override string? CustomBigIconPath => "res://images/powers/thorns_power.png";
 
-    public override async Task AfterPlayerTurnStart(PlayerChoiceContext choiceContext, Player player)
-    {
-        if (player != Owner.Player || Amount <= 0)
-            return;
-
-        await PowerCmd.Decrement(this);
-    }
+    /// <summary>
+    /// 不自己倒计时：由 CalciumArmorPower 在「下一次自然衰减」时消耗 1 层。
+    /// 这样「下个回合开始时不会自然衰减」的语义才准确。
+    /// </summary>
 
     public override List<(string, string)>? Localization => new()
     {
         ("title", "紧密防护"),
-        ("description", "在你的下几个回合开始前，你的[gold]钙铠[/gold]不会因为从卡牌中获得[gold]格挡[/gold]而失去。"),
-        ("smartDescription", "在你的下[blue]{Amount}[/blue]个回合开始前，你的[gold]钙铠[/gold]不会因为从卡牌中获得[gold]格挡[/gold]而失去。"),
+        ("description", "你的[gold]钙铠[/gold]在下个回合开始时不会自然衰减。"),
+        ("smartDescription", "你的[gold]钙铠[/gold]在下[blue]{Amount}[/blue]个回合开始时不会自然衰减。"),
     };
 }

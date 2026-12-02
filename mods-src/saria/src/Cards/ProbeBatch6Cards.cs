@@ -156,7 +156,7 @@ public sealed class ProbeDisorder : SariaCardModel
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
         new DamageVar(8m, ValueProp.Move),
-        new PowerVar<ProbeDisorderPower>(8m),
+        new PowerVar<ProbeDisorderPower>(6m),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
@@ -169,11 +169,11 @@ public sealed class ProbeDisorder : SariaCardModel
             ctx, play.Target, DynamicVars["ProbeDisorderPower"].BaseValue, Owner.Creature, this);
     }
 
-    protected override void OnUpgrade() => DynamicVars["ProbeDisorderPower"].UpgradeValueBy(3m);
+    protected override void OnUpgrade() => DynamicVars["ProbeDisorderPower"].UpgradeValueBy(2m);
     public override List<(string, string)>? Localization => new()
     {
         ("title", "紊乱"),
-        ("description", "造成{Damage:diff()}点伤害。\n当该敌人生命小于等于30%时，仅一次使你获得{ProbeDisorderPower:diff()}层[gold]钙铠[/gold]。"),
+        ("description", "造成{Damage:diff()}点伤害。\n当该敌人生命小于等于50%时，仅一次使你获得{ProbeDisorderPower:diff()}层[gold]钙铠[/gold]。"),
     };
 }
 
@@ -268,7 +268,7 @@ public sealed class ProbeHemostasis : SariaCardModel
 {
     public ProbeHemostasis() : base(1, CardType.Skill, CardRarity.Uncommon, TargetType.Self) { }
 
-    private int ArmorCost => IsUpgraded ? 1 : 3;
+    private int ArmorCost => IsUpgraded ? 2 : 3;
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
@@ -292,7 +292,7 @@ public sealed class ProbeHemostasis : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "止血"),
-        ("description", "失去{IfUpgraded:show:1|3}层[gold]钙铠[/gold]。\n你在下个回合开始前至多受到2次伤害。"),
+        ("description", "失去{IfUpgraded:show:2|3}层[gold]钙铠[/gold]。\n你在下个回合开始前至多受到2次伤害。"),
     };
 }
 
