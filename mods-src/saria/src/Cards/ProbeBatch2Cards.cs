@@ -244,6 +244,6 @@ public sealed class ProbeFocusMind : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "凝神"),
-        ("description", "[固有]你每打出一张[gold]能力牌[/gold]，获得3点[gold]格挡[/gold]。"),
+        ("description", "你每打出一张[gold]能力牌[/gold]，获得3点[gold]格挡[/gold]。"),
     };
 }

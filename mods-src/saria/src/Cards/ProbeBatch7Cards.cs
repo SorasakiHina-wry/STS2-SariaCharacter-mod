@@ -408,7 +408,7 @@ public sealed class ProbeDefenseExperience : SariaCardModel
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new PowerVar<ProbeDefenseExperiencePower>(2m),
+        new PowerVar<ProbeDefenseExperiencePower>(1m),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
@@ -427,6 +427,6 @@ public sealed class ProbeDefenseExperience : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "防卫经验"),
-        ("description", "你在每回合第一次累计失去5层[gold]钙铠[/gold]时，抽2张牌。"),
+        ("description", "你在每回合第一次累计失去9层[gold]钙铠[/gold]时，抽1张牌。"),
     };
 }
