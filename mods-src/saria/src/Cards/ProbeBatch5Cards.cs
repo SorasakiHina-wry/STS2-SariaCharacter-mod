@@ -158,8 +158,8 @@ public sealed class ProbeReshape : SariaCardModel
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
         new CardsVar(3),
-        new PowerVar<DexterityPower>(3m),
-        new PowerVar<StrengthPower>(3m),
+        new PowerVar<DexterityPower>(1m),
+        new PowerVar<StrengthPower>(1m),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
