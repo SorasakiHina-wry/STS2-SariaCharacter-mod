@@ -171,7 +171,7 @@ public sealed class WristBandage : CustomRelicModel
 
     public override async Task BeforeCombatStart()
     {
-        // 紧密防护在回合开始时 -1，所以给 2 层正好覆盖第 1 回合
+        // 紧密防护的层数 = 能挡掉的自然衰减次数；前 2 回合各挡一次
         await PowerCmd.Apply<ProbeTightGuardPower>(
             new ThrowingPlayerChoiceContext(), Owner.Creature, 2m, Owner.Creature, null);
     }
@@ -179,7 +179,7 @@ public sealed class WristBandage : CustomRelicModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "绑手绷带"),
-        ("description", "在每场战斗的第一回合，不会因为从卡牌中获得[gold]格挡[/gold]而失去[gold]钙铠[/gold]。"),
+        ("description", "在每场战斗的前2个回合，[gold]钙铠[/gold]不会自然衰减。"),
     };
 }
 

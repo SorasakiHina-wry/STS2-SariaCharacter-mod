@@ -192,11 +192,11 @@ public sealed class ProbeRefine : SariaCardModel
 {
     public ProbeRefine() : base(1, CardType.Skill, CardRarity.Uncommon, TargetType.Self) { }
 
-    private int ArmorCost => 4;
+    private int ArmorCost => 5;
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new EnergyVar(2),
+        new EnergyVar(3),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
@@ -212,15 +212,6 @@ public sealed class ProbeRefine : SariaCardModel
 
     protected override void OnUpgrade() => DynamicVars.Energy.UpgradeValueBy(1m);
 
-    /// <summary>粒子墙式回收：打出后不进弃牌堆，直接回手。</summary>
-    protected override CardLocation GetResultLocationForCardPlay()
-    {
-        var location = base.GetResultLocationForCardPlay();
-        if (location.pileType == PileType.Discard)
-            location.pileType = PileType.Hand;
-        return location;
-    }
-
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
         HoverTipFactory.FromPower<CalciumArmorPower>(),
@@ -228,7 +219,7 @@ public sealed class ProbeRefine : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "精炼"),
-        ("description", "若拥有大于等于4层[gold]钙铠[/gold]，则失去4层[gold]钙铠[/gold]，获得{Energy:energyIcons()}。\n将此牌返回你的[gold]手牌[/gold]。"),
+        ("description", "若拥有大于等于5层[gold]钙铠[/gold]，则失去5层[gold]钙铠[/gold]，获得{Energy:energyIcons()}。"),
     };
 }
 
