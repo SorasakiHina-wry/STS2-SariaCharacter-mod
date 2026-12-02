@@ -115,6 +115,7 @@ public sealed class ProbeCoverGen : SariaCardModel
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
         HoverTipFactory.Static(StaticHoverTip.Block),
+        HoverTipFactory.FromPower<ProbeTechniqueOverloadPower>(),
     };
     public override List<(string, string)>? Localization => new()
     {

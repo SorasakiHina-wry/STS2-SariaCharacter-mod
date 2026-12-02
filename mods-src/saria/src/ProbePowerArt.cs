@@ -31,6 +31,14 @@ internal static class ProbePowerArt
         try
         {
             string path = IconDir.PathJoin(className + ".png");
+            if (!FileAccess.FileExists(path) && className.EndsWith("PlusPower", StringComparison.Ordinal))
+            {
+                // 升级版状态复用基础状态的图标（例如 ProbeFullArmamentPlusPower -> ProbeFullArmamentPower）
+                string basePath = IconDir.PathJoin(className.Replace("PlusPower", "Power") + ".png");
+                if (FileAccess.FileExists(basePath))
+                    path = basePath;
+            }
+
             if (FileAccess.FileExists(path))
             {
                 byte[] bytes = FileAccess.GetFileAsBytes(path);

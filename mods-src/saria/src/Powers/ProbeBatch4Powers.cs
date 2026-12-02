@@ -137,7 +137,7 @@ public sealed class ProbeTechniqueOverloadPower : CustomPowerModel
 
     public override List<(string, string)>? Localization => new()
     {
-        ("title", "技艺超载"),
+        ("title", "掩体生成"),
         ("description", "在你的下个回合开始时，失去[gold]钙铠[/gold]。"),
         ("smartDescription", "在你的下个回合开始时，失去[blue]{Amount}[/blue]层[gold]钙铠[/gold]。"),
     };
@@ -263,7 +263,7 @@ public sealed class ProbeTightGuardPower : CustomPowerModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "紧密防护"),
-        ("description", "你的[gold]钙铠[/gold]在下个回合开始时不会自然衰减。"),
-        ("smartDescription", "你的[gold]钙铠[/gold]在下[blue]{Amount}[/blue]个回合开始时不会自然衰减。"),
+        ("description", "在你的下几个回合开始前，你的[gold]钙铠[/gold]不会自然衰减。"),
+        ("smartDescription", "在你的下[blue]{Amount}[/blue]个回合开始前，你的[gold]钙铠[/gold]不会自然衰减。"),
     };
 }
