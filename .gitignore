@@ -16,6 +16,7 @@ resources/*
 !resources/png/
 resources/png/*
 !resources/png/cards-little/
+!resources/png/final-cards/
 !resources/png/powers/
 !resources/png/hand/
 resources/png/hand/sources/

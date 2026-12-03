@@ -9,8 +9,10 @@
 
 | 素材 | 源文件目录 | 命名规则 | 部署到（游戏内） | 入库 |
 |---|---|---|---|---|
-| 卡图（原图） | `resources/png/cards/` | `<类名>.png`，如 `ProbeStrike.png` | —（只在本地） | ❌ |
-| 卡图（发布用压缩版） | `resources/png/cards-little/` | 同上 | `mods/saria/images/portraits/` | ✅ |
+| 卡图（原图 A 版） | `resources/png/cards/` | `<类名>.png`，如 `ProbeStrike.png` | —（只在本地） | ❌ |
+| 卡图（新绘 B 版） | `resources/png/new-cards/` | 同上 | —（只在本地） | ❌ |
+| **卡图（实装源）** | `resources/png/final-cards/` | 同上（A/B 合成后压缩） | `mods/saria/images/portraits/` | ✅ |
+| 卡图（旧压缩版，回退用） | `resources/png/cards-little/` | 同上 | —（final-cards 缺失时回退） | ✅ |
 | 状态（power）图标 | `resources/png/powers/` | `<类名>.png`，如 `ProbeOverclockPower.png` | `mods/saria/images/powers/` | ✅ |
 | 状态图标 PSD 源文件 | `resources/psd/` | `<类名>.psd` | —（设计稿） | ❌ |
 | 角色选择背景 | `resources/png/sundry/char_select_bg_saria.png` | 固定文件名 | `mods/saria/images/char_select_bg_saria.png` | ❌ |
@@ -18,6 +20,7 @@
 | 顶部栏 / 先古头像 | `resources/png/sundry/character_icon_saria.png` | 固定文件名 | `mods/saria/images/character_icon_saria.png`（派生 170×170） | ❌ |
 | 地图标记 | `resources/png/sundry/map_marker_saria.png` | 固定文件名 | `mods/saria/images/map_marker_saria.png`（98×128） | ❌ |
 | 派生图生成 | `../tools/prepare_icons.py`（头像/地图标记）、`prepare_vfx.py`（特效贴图改回原版名）、`prepare_relic_outlines.py`（遗物剪影） | — | 输出 `resources/png/derived/`（不入库） | ❌ |
+| 卡图合成 | `../tools/prepare_final_cards.py`（同名取 `new-cards`，缺失回退 `cards`，按规格裁切压缩） | — | 输出 `resources/png/final-cards/`（入库） | ✅ |
 | 战斗立绘（Spine） | `resources/spine/fight/4.2/char_202_demkni.{atlas,png,skel}` | 固定文件名 | `mods/saria/spine/` | ❌ |
 | 商店 / 火堆立绘（Spine） | `resources/spine/4.2/build_char_202_demkni.{atlas,png,skel}` | 固定文件名 | `mods/saria/spine/` | ❌ |
 | 能量球图层 | `resources/png/orb/`（`saria_orb_layer_1..5.png`，各 256×256） | `<角色>_orb_layer_<n>.png` | `mods/saria/images/orb/` | ❌ |
@@ -30,7 +33,7 @@
 | 遗物原图 | `resources/png/relics/sources/`（8 张 2~4 MB 的绘制稿） | `<类名>.png` | — | ❌ |
 | 原版参考素材 | `../reference-vanilla/energy_counter_ironclad/`（仓库外） | 见目录内 README | —（只作参考） | ❌ |
 
-> 「入库」= 是否进 git。`resources/` 整体被 `.gitignore` 排除，`cards-little/`、`powers/`、`hand/`、`orb/`、`vfx/`、`relics/derived/`、`sundry/` 开例外。
+> 「入库」= 是否进 git。`resources/` 整体被 `.gitignore` 排除，`final-cards/`、`cards-little/`、`powers/`、`hand/`、`orb/`、`vfx/`、`relics/derived/`、`sundry/` 开例外。
 
 ---
 
@@ -94,7 +97,7 @@
 
 | 源 | 目标 |
 |---|---|
-| `resources/png/cards-little/*.png` | `images/portraits/`（缺失时退回 `resources/png/cards/`） |
+| `resources/png/final-cards/*.png` | `images/portraits/`（缺失时退回 `cards-little/`，再退回 `cards/`） |
 | `resources/png/powers/*.png` | `images/powers/` |
 | `resources/png/38_i01_fix.png` 等 3 张 | `images/char_select_bg_saria.png` 等 |
 | `resources/spine/fight/4.2/char_202_demkni.*` | `spine/` |
