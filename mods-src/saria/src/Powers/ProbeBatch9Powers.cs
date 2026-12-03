@@ -83,7 +83,7 @@ public sealed class ProbePracticePower : CustomPowerModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "熟能生巧"),
-        ("description", "你再获得7层[gold]钙铠[/gold]，就抽1张牌。"),
+        ("description", "你再获得[blue]7[/blue]层[gold]钙铠[/gold]，就抽[blue]1[/blue]张牌。"),
         ("smartDescription", "你再获得[blue]{ArmorNeed}[/blue]层[gold]钙铠[/gold]，就抽[blue]{Amount}[/blue]张牌。"),
     };
 }
@@ -115,7 +115,7 @@ public sealed class ProbeFullArmamentPower : CustomPowerModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "全身武装"),
-        ("description", "在你的回合开始时，在你的[gold]手牌[/gold]中加入1张[gold]破阵[/gold]。"),
+        ("description", "在你的回合开始时，在你的[gold]手牌[/gold]中加入[blue]1[/blue]张[gold]破阵[/gold]。"),
         ("smartDescription", "在你的回合开始时，在你的[gold]手牌[/gold]中加入[blue]{Amount}[/blue]张[gold]破阵[/gold]。"),
     };
 }
@@ -182,7 +182,7 @@ class ProbeFullArmamentPlusPower : CustomPowerModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "全身武装+"),
-        ("description", "在你的回合开始时，在你的[gold]手牌[/gold]中加入1张[gold]破阵+[/gold]。"),
+        ("description", "在你的回合开始时，在你的[gold]手牌[/gold]中加入[blue]1[/blue]张[gold]破阵+[/gold]。"),
         ("smartDescription", "在你的回合开始时，在你的[gold]手牌[/gold]中加入[blue]{Amount}[/blue]张[gold]破阵+[/gold]。"),
     };
 }

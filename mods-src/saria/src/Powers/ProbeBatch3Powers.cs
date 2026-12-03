@@ -103,8 +103,8 @@ public sealed class ProbeFirstAidPower : CustomPowerModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "急救"),
-        ("description", "回合开始时，若生命小于等于25，则仅一次失去至多12层[gold]钙铠[/gold]，并回复等量于其数值1.5倍的生命。"),
-        ("smartDescription", "回合开始时，若生命小于等于25，则仅{Amount}次失去至多12层[gold]钙铠[/gold]，并回复等量于其数值1.5倍的生命。"),
+        ("description", "回合开始时，若生命小于等于[blue]25[/blue]，则仅一次失去至多[blue]12[/blue]层[gold]钙铠[/gold]，并回复等量于其数值[blue]1.5[/blue]倍的生命。"),
+        ("smartDescription", "回合开始时，若生命小于等于[blue]25[/blue]，则仅[blue]{Amount}[/blue]次失去至多[blue]12[/blue]层[gold]钙铠[/gold]，并回复等量于其数值[blue]1.5[/blue]倍的生命。"),
     };
 }
 
@@ -121,8 +121,8 @@ public sealed class ProbeVulnerableBonusPower : CustomPowerModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "钙质化"),
-        ("description", "目标每有1层[gold]易伤[/gold]，攻击就额外造成伤害。"),
-        ("smartDescription", "目标每有1层[gold]易伤[/gold]，攻击就额外造成[blue]{Amount}[/blue]点伤害。"),
+        ("description", "目标每有[blue]1[/blue]层[gold]易伤[/gold]，攻击就额外造成伤害。"),
+        ("smartDescription", "目标每有[blue]1[/blue]层[gold]易伤[/gold]，攻击就额外造成[blue]{Amount}[/blue]点伤害。"),
     };
 }
 
@@ -227,7 +227,7 @@ public sealed class ProbeChargeSuitPower : CustomPowerModel
     {
         ("title", "充能护服"),
         ("description", "在你的回合开始时，获得[gold]力量[/gold]与[gold]敏捷[/gold]。"),
-        ("smartDescription", "在你的下[blue]{Amount}[/blue]个回合开始时，获得1点[gold]力量[/gold]与1点[gold]敏捷[/gold]。"),
+        ("smartDescription", "在你的下[blue]{Amount}[/blue]个回合开始时，获得[blue]1[/blue]点[gold]力量[/gold]与[blue]1[/blue]点[gold]敏捷[/gold]。"),
     };
 }
 

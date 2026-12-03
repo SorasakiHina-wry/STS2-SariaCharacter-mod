@@ -64,8 +64,10 @@ internal static class ProbeEnergyIcons
 
             _registered = true;
 
-            var textCheck = ResourceLoader.Load<Texture2D>(TextIconPath);
-            var packedCheck = ResourceLoader.Load<Texture2D>(PackedIconPath);
+            // CacheMode.Ignore：绕过可能存在的「失败缓存」，强制走 TakeOverPath / 我们的 loader，
+            // 并把结果写回全局缓存（否则之前失败过一次的路径会一直 No loader found）。
+            var textCheck = ResourceLoader.Load<Texture2D>(TextIconPath, null, ResourceLoader.CacheMode.Ignore);
+            var packedCheck = ResourceLoader.Load<Texture2D>(PackedIconPath, null, ResourceLoader.CacheMode.Ignore);
             Log.Info($"[saria][energy-icon] registered: text={textCheck != null} packed={packedCheck != null} " +
                      $"size={image.GetWidth()}x{image.GetHeight()}");
         }
@@ -97,13 +99,36 @@ internal static class ProbeEnergyIcons
         return image;
     }
 
+    /// <summary>
+    /// 贴图是否还活着。游戏在回主菜单等安全点会 `AssetCache.UnloadMissedCacheAssets()`，
+    /// 把「非预加载」路径上的资源释放掉——我们的虚拟路径贴图就在其中。释放后
+    /// `ResourceLoader.Load` 会直接报 `No loader found`（图鉴里刚打开时是好的，过一会儿就没了）。
+    /// </summary>
+    private static bool Alive(Texture2D? texture) =>
+        texture != null && GodotObject.IsInstanceValid(texture);
+
+    /// <summary>重建被引擎释放掉的贴图（重新解码 + 重新 TakeOverPath）。</summary>
+    private static void EnsureRegistered()
+    {
+        if (_failed)
+            return;
+
+        if (_registered && Alive(_textTexture) && Alive(_packedTexture))
+            return;
+
+        // 有任一贴图失效：整体重建，避免「一张有效一张失效」的半状态。
+        _registered = false;
+        _textTexture = null;
+        _packedTexture = null;
+        Register();
+    }
+
     /// <summary>正文内联用的 24×24 贴图（RichTextLabel.AddImage 直接用它，绕过资源加载器）。</summary>
     internal static Texture2D? TextTexture
     {
         get
         {
-            if (!_registered && !_failed)
-                Register();
+            EnsureRegistered();
             return _textTexture;
         }
     }
@@ -113,8 +138,7 @@ internal static class ProbeEnergyIcons
     {
         get
         {
-            if (!_registered && !_failed)
-                Register();
+            EnsureRegistered();
             return _packedTexture ?? _textTexture;
         }
     }

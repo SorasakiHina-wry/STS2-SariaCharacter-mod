@@ -60,7 +60,7 @@ public sealed class ProbeArm : SariaCardModel
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new PowerVar<ProbeArmPower>(6m),
+        new PowerVar<VigorPower>(6m),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
@@ -70,12 +70,11 @@ public sealed class ProbeArm : SariaCardModel
         if (armour != null && armour.Amount > 0)
             await PowerCmd.Decrement(armour);
 
-        decimal vigor = DynamicVars["ProbeArmPower"].BaseValue;
-        await PowerCmd.Apply<ProbeArmPower>(ctx, Owner.Creature, vigor, Owner.Creature, this);
-        await PowerCmd.Apply<VigorPower>(ctx, Owner.Creature, vigor, Owner.Creature, this);
+        await PowerCmd.Apply<VigorPower>(
+            ctx, Owner.Creature, DynamicVars["VigorPower"].BaseValue, Owner.Creature, this);
     }
 
-    protected override void OnUpgrade() => DynamicVars["ProbeArmPower"].UpgradeValueBy(2m);
+    protected override void OnUpgrade() => DynamicVars["VigorPower"].UpgradeValueBy(2m);
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
@@ -85,7 +84,7 @@ public sealed class ProbeArm : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "持械"),
-        ("description", "失去1层[gold]钙铠[/gold]。\n获得{ProbeArmPower:diff()}点[gold]活力[/gold]。"),
+        ("description", "失去1层[gold]钙铠[/gold]。\n获得{VigorPower:diff()}点[gold]活力[/gold]。"),
     };
 }
 

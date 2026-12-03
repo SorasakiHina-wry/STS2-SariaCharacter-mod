@@ -18,51 +18,6 @@ namespace Saria.Powers;
 // 2026-11-08 batch 2. Vanilla pattern: one power per mechanic, Amount on the icon,
 // extra numbers as named DynamicVars (docs 9.3 / 9.4).
 
-/// <summary>持械 — Amount = 本回合通过持械获得的活力；回合结束时收回至多这么多。</summary>
-public sealed class ProbeArmPower : CustomPowerModel
-{
-    public override PowerType Type => PowerType.Buff;
-
-    public override PowerStackType StackType => PowerStackType.Counter;
-
-    public override string? CustomPackedIconPath => "res://images/atlases/power_atlas.sprites/thorns_power.tres";
-    public override string? CustomBigIconPath => "res://images/powers/thorns_power.png";
-
-    public override async Task AfterSideTurnEnd(
-        PlayerChoiceContext choiceContext, CombatSide side, IEnumerable<Creature> participants)
-    {
-        bool ours = false;
-        foreach (var creature in participants)
-        {
-            if (creature == Owner)
-            {
-                ours = true;
-                break;
-            }
-        }
-
-        if (!ours || Amount <= 0)
-            return;
-
-        var vigor = Owner.GetPower<VigorPower>();
-        if (vigor != null && vigor.Amount > 0)
-        {
-            int loss = Math.Min(Amount, vigor.Amount);   // 绝不扣到小于 0
-            if (loss > 0)
-                await PowerCmd.ModifyAmount(choiceContext, vigor, -loss, Owner, null);
-        }
-
-        await PowerCmd.Remove(this);
-    }
-
-    public override List<(string, string)>? Localization => new()
-    {
-        ("title", "持械"),
-        ("description", "在本回合结束前，获得[gold]活力[/gold]。"),
-        ("smartDescription", "在本回合结束前，获得[blue]{Amount}[/blue]点[gold]活力[/gold]。"),
-    };
-}
-
 /// <summary>腿甲 — Amount = 剩余回合数；每回合开始抽 1 张。</summary>
 public sealed class ProbeLegArmorPower : CustomPowerModel
 {
@@ -86,8 +41,8 @@ public sealed class ProbeLegArmorPower : CustomPowerModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "腿甲"),
-        ("description", "在你的回合开始时，抽1张牌。"),
-        ("smartDescription", "在你的下[blue]{Amount}[/blue]个回合开始时，抽1张牌。"),
+        ("description", "在你的回合开始时，抽[blue]1[/blue]张牌。"),
+        ("smartDescription", "在你的下[blue]{Amount}[/blue]个回合开始时，抽[blue]1[/blue]张牌。"),
     };
 }
 

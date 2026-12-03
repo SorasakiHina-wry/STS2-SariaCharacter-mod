@@ -167,8 +167,8 @@ public sealed class ProbeDisorderPower : CustomPowerModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "紊乱"),
-        ("description", "若生命值小于等于最大生命值的50%，使给予者获得[gold]钙铠[/gold]。"),
-        ("smartDescription", "若生命值小于等于最大生命值的50%，使给予者获得[blue]{Amount}[/blue]层[gold]钙铠[/gold]。"),
+        ("description", "若生命值小于等于最大生命值的[blue]50[/blue]%，使给予者获得[gold]钙铠[/gold]。"),
+        ("smartDescription", "若生命值小于等于最大生命值的[blue]50[/blue]%，使给予者获得[blue]{Amount}[/blue]层[gold]钙铠[/gold]。"),
     };
 }
 
@@ -240,8 +240,8 @@ public sealed class ProbeFounderPower : CustomPowerModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "创始人"),
-        ("description", "每当你造成大于等于18点的伤害时，获得[gold]钙铠[/gold]。"),
-        ("smartDescription", "每当你造成大于等于18点的伤害时，获得[blue]{Amount}[/blue]层[gold]钙铠[/gold]。"),
+        ("description", "每当你造成大于等于[blue]18[/blue]点的伤害时，获得[gold]钙铠[/gold]。"),
+        ("smartDescription", "每当你造成大于等于[blue]18[/blue]点的伤害时，获得[blue]{Amount}[/blue]层[gold]钙铠[/gold]。"),
     };
 }
 
@@ -315,7 +315,7 @@ public sealed class ProbeHemostasisPower : CustomPowerModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "止血"),
-        ("description", "在你的下几个回合开始前，每回合至多受到2次伤害。"),
-        ("smartDescription", "在你的下[blue]{Amount}[/blue]个回合开始前，每回合至多受到2次伤害。"),
+        ("description", "在你的下几个回合开始前，每回合至多受到[blue]2[/blue]次伤害。"),
+        ("smartDescription", "在你的下[blue]{Amount}[/blue]个回合开始前，每回合至多受到[blue]2[/blue]次伤害。"),
     };
 }

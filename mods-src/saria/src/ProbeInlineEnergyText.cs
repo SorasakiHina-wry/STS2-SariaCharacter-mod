@@ -32,9 +32,8 @@ internal static class ProbeInlineEnergyText
 
         string text = label.Text;
 
-        // 有了 ResourceFormatLoader，[img] 自己就能加载；内联改写只在加载器注册失败时兜底。
-        if (ProbeEnergyIconFormatLoader.Registered)
-            return false;
+        // [img] 走 ResourceLoader 的路线在「资源被 AssetCache 卸载」后会失效，
+        // 所以这里**始终**用 AddImage 重画（占位测量完会把 Text 复位成不含占位符的纯文本）。
 
         if (string.IsNullOrEmpty(text) || !IconTag.IsMatch(text))
             return false;

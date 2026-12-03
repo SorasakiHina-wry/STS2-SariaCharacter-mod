@@ -142,6 +142,6 @@ public sealed class ProbeDefenseExperiencePower : CustomPowerModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "防卫经验"),
-        ("description", "本回合首次失去9层[gold]钙铠[/gold]后，抽1张牌。"),
+        ("description", "本回合首次失去[blue]9[/blue]层[gold]钙铠[/gold]后，抽[blue]1[/blue]张牌。"),
     };
 }

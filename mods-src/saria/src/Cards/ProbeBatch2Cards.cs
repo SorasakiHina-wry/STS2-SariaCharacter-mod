@@ -112,17 +112,20 @@ public sealed class ProbeFullSalvo : SariaCardModel
     {
 
         int x = ResolveEnergyXValue();
-        if (x <= 0)
+        // 升级版是「X+1 次」：X=0 时仍应打出一段伤害，所以不能在这里直接 return。
+        int hits = IsUpgraded ? x + 1 : x;
+        if (hits <= 0)
             return;
 
         ArgumentNullException.ThrowIfNull(play.Target, "cardPlay.Target");
 
-        // 易伤层数 = X；命中次数 = X（升级 +1）
-        await PowerCmd.Apply<VulnerablePower>(ctx, play.Target, x, Owner.Creature, this);
+        if (x > 0)
+            await PowerCmd.Apply<VulnerablePower>(ctx, play.Target, x, Owner.Creature, this);
+
         await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
             .FromCard(this, play)
             .Targeting(play.Target)
-            .WithHitCount(IsUpgraded ? x + 1 : x)
+            .WithHitCount(hits)
             .WithHitFx("vfx/vfx_attack_slash")
             .Execute(ctx);
     }
