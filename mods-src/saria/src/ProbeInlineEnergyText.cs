@@ -30,6 +30,10 @@ internal static class ProbeInlineEnergyText
         if (label == null)
             return false;
 
+        // 有了 ResourceFormatLoader，[img] 自己就能加载；内联改写只在加载器注册失败时兜底。
+        if (ProbeEnergyIconFormatLoader.Registered)
+            return false;
+
         string text = label.Text;
         if (string.IsNullOrEmpty(text) || !IconTag.IsMatch(text))
             return false;
@@ -43,6 +47,11 @@ internal static class ProbeInlineEnergyText
             // 先用「图标占两个字符」的占位文本量一次字号，再重建真实内容。
             var setAutoSize = AccessTools.Method(label.GetType(), "SetTextAutoSize", new[] { typeof(string) });
             setAutoSize?.Invoke(label, new object[] { IconTag.Replace(text, "OO") });
+
+            // 关键：SetTextAutoSize 会把 label.Text 改成占位串（OO）。Text 属性不会随
+            // Clear/AppendText 更新，牌堆/商店这类会复用或重建 NCard 的界面重新解析 Text 时
+            // 就会把 "OO" 画出来。这里先把 Text 换成不含占位符的纯文本，再重建缓冲区。
+            label.Text = IconTag.Replace(text, "");
 
             label.Clear();
             int last = 0;
