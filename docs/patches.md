@@ -56,6 +56,8 @@
 | `ProbeEnergyGetPathPatch` | `EnergyIconHelper.GetPath(AbstractModel)` | Postfix | 取路径时回退铁甲战士真实路径，避免同步加载失败 | 无 |
 | `ProbeEnergyGetPathStringPatch` | `EnergyIconHelper.GetPath(string)` | Postfix | 同上（字符串重载），命中时打 warn | `[saria][energy-icon] GetPath(...) fell back` |
 | `ProbeEnergyHoverTipPatch` | `HoverTipFactory.ForEnergyWithIconPath` | Postfix | **能量悬停提示框图标**（原版按 res:// 路径取图，mod 加载不了） | `[saria][orb] energy hover tip icon replaced` |
+| `ProbeCardDescriptionEnergyPathPatch` `…PreviewPatch` `…UpgradePatch` | `CardModel.GetDescriptionForPile`（两个重载）、`GetDescriptionForUpgradePreview` | Postfix | 正文里的 `ironclad_energy_icon` 换成 `saria_energy_icon`（前缀取法被内联，拦不到 `GetPrefix`） | `[saria][energy-icon] card description path -> saria` |
+| `ProbeEnergyIconFormatLoader`（非 Harmony） | 注册 `ResourceFormatLoader` | — | 只认 `sprite_fonts/*_energy_icon.png`，返回运行时 24×24 贴图，让 `[img]` 原生可用 | `[saria][energy-icon] format loader registered` |
 | `ProbeCharacterSelectBgPatch` | `NCharacterSelectScreen.SelectCharacter` | Postfix | 选人界面背景换成自制图 | `[saria] character select background replaced` |
 | `ProbeCharacterIconPatch` | `CharacterModel.get_Icon` / `get_IconTexture` / `get_IconOutlineTexture`、`NCharacterSelectButton.Init` | Postfix | 顶部栏/选人栏头像 | `[saria] character select portrait applied` |
 | `ProbeVisualsPatch` | `CharacterModel.CreateVisuals` | Prefix | 程序化构建战斗 Spine 视觉 | `[saria][spine] creature visuals built` |

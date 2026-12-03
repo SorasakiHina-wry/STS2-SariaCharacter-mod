@@ -54,7 +54,19 @@ internal sealed class ProbeEnergyIconFormatLoader : ResourceFormatLoader
 
     public override bool _RecognizePath(string path, StringName type) => IsEnergyIcon(path);
 
-    public override bool _Exists(string path) => IsEnergyIcon(path) && ProbeEnergyIcons.TextTexture != null;
+    private static int _loggedExists;
+    private static int _loggedLoad;
+
+    public override bool _Exists(string path)
+    {
+        bool ok = IsEnergyIcon(path) && ProbeEnergyIcons.TextTexture != null;
+        if (ok && _loggedExists < 8)
+        {
+            _loggedExists++;
+            Log.Info($"[saria][energy-icon] exists: {path}");
+        }
+        return ok;
+    }
 
     public override Variant _Load(string path, string originalPath, bool useSubThreads, int cacheMode)
     {
@@ -62,6 +74,11 @@ internal sealed class ProbeEnergyIconFormatLoader : ResourceFormatLoader
             return default;
 
         var texture = ProbeEnergyIcons.TextTexture;
+        if (_loggedLoad < 8)
+        {
+            _loggedLoad++;
+            Log.Info($"[saria][energy-icon] load: {path} -> {(texture == null ? "null" : texture.GetSize().ToString())}");
+        }
         return texture == null ? default : Variant.From(texture);
     }
 

@@ -30,11 +30,12 @@ internal static class ProbeInlineEnergyText
         if (label == null)
             return false;
 
+        string text = label.Text;
+
         // 有了 ResourceFormatLoader，[img] 自己就能加载；内联改写只在加载器注册失败时兜底。
         if (ProbeEnergyIconFormatLoader.Registered)
             return false;
 
-        string text = label.Text;
         if (string.IsNullOrEmpty(text) || !IconTag.IsMatch(text))
             return false;
 
