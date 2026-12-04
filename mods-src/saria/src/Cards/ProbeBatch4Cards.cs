@@ -26,8 +26,8 @@ public sealed class ProbeBrawl : SariaCardModel
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new DamageVar(8m, ValueProp.Move),
-        new RepeatVar(2),
+        new DamageVar(6m, ValueProp.Move),
+        new RepeatVar(3),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
@@ -44,7 +44,7 @@ public sealed class ProbeBrawl : SariaCardModel
             .Execute(ctx);
     }
 
-    protected override void OnUpgrade() => DynamicVars.Repeat.UpgradeValueBy(1m);
+    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(2m);
     public override List<(string, string)>? Localization => new()
     {
         ("title", "格斗"),
@@ -74,7 +74,7 @@ public sealed class ProbeArm : SariaCardModel
             ctx, Owner.Creature, DynamicVars["VigorPower"].BaseValue, Owner.Creature, this);
     }
 
-    protected override void OnUpgrade() => DynamicVars["VigorPower"].UpgradeValueBy(2m);
+    protected override void OnUpgrade() => DynamicVars["VigorPower"].UpgradeValueBy(3m);
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
@@ -99,7 +99,7 @@ public sealed class ProbeCautious : SariaCardModel
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
         new DamageVar(2m, ValueProp.Move),
-        new BlockVar(2m, ValueProp.Move),
+        new BlockVar(4m, ValueProp.Move),
         new PowerVar<CalciumArmorPower>(2m),
     };
 
@@ -113,6 +113,7 @@ public sealed class ProbeCautious : SariaCardModel
 
     protected override void OnUpgrade()
     {
+        DynamicVars.Damage.UpgradeValueBy(1m);
         DynamicVars.Block.UpgradeValueBy(2m);
         DynamicVars["CalciumArmorPower"].UpgradeValueBy(1m);
     }
@@ -139,7 +140,7 @@ public sealed class ProbeLegArmor : SariaCardModel
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new PowerVar<CalciumArmorPower>(6m),
+        new PowerVar<CalciumArmorPower>(4m),
         new PowerVar<ProbeLegArmorPower>(1m),
         new BlockVar(8m, ValueProp.Move),
     };
@@ -154,7 +155,9 @@ public sealed class ProbeLegArmor : SariaCardModel
 
     protected override void OnUpgrade()
     {
+        DynamicVars.Block.UpgradeValueBy(1m);
         DynamicVars["CalciumArmorPower"].UpgradeValueBy(1m);
+        DynamicVars["ProbeLegArmorPower"].UpgradeValueBy(1m);
     }
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]

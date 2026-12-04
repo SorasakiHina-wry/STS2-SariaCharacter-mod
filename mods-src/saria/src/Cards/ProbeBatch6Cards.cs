@@ -81,7 +81,7 @@ public sealed class ProbeForcedWake : SariaCardModel
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new BlockVar(8m, ValueProp.Move),
+        new BlockVar(9m, ValueProp.Move),
         new PowerVar<ProbeNextTurnArmorPower>(8m),
     };
 

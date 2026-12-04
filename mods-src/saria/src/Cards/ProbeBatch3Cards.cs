@@ -301,7 +301,7 @@ public sealed class ProbeFirstAid : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "急救"),
-        ("description", "回合开始时，若生命小于等于25，则仅一次失去至多12层[gold]钙铠[/gold]，并回复等量于其数值1.5倍的生命。"),
+        ("description", "回合开始时，若生命小于等于25，则仅一次失去至多12层[gold]钙铠[/gold]，并回复等量于其数值两倍的生命。"),
     };
 }
 

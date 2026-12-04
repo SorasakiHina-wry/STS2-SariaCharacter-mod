@@ -30,14 +30,15 @@ public sealed class ProbeWeaken : SariaCardModel
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new DamageVar(6m, ValueProp.Move),
-        new PowerVar<WeakPower>(2m),
+        new DamageVar(8m, ValueProp.Move),
+        new PowerVar<WeakPower>(1m),
     };
+
+    private int ExtraWeak => IsUpgraded ? 2 : 1;
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         ArgumentNullException.ThrowIfNull(play.Target, "cardPlay.Target");
-        await ProbeCardKit.SpendArmor(ctx, this, 1);
 
         await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
             .FromCard(this, play)
@@ -46,22 +47,28 @@ public sealed class ProbeWeaken : SariaCardModel
             .Execute(ctx);
 
         await PowerCmd.Apply<WeakPower>(ctx, play.Target, DynamicVars.Weak.BaseValue, Owner.Creature, this);
+
+        if (Owner.Creature.GetPowerAmount<CalciumArmorPower>() < 2)
+            return;
+
+        var armour = Owner.Creature.GetPower<CalciumArmorPower>();
+        if (armour != null)
+            await PowerCmd.ModifyAmount(ctx, armour, -2m, Owner.Creature, this);
+
+        await PowerCmd.Apply<WeakPower>(ctx, play.Target, ExtraWeak, Owner.Creature, this);
     }
 
-    protected override void OnUpgrade()
-    {
-        DynamicVars.Damage.UpgradeValueBy(2m);
-        DynamicVars.Weak.UpgradeValueBy(1m);
-    }
+    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(2m);
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
         HoverTipFactory.FromPower<WeakPower>(),
+        HoverTipFactory.FromPower<CalciumArmorPower>(),
     };
     public override List<(string, string)>? Localization => new()
     {
         ("title", "弱化"),
-        ("description", "失去1层[gold]钙铠[/gold]。\n造成{Damage:diff()}点伤害。\n给予{WeakPower:diff()}层[gold]虚弱[/gold]。"),
+        ("description", "造成{Damage:diff()}点伤害。\n给予{WeakPower:diff()}层[gold]虚弱[/gold]。\n若拥有大于等于2层[gold]钙铠[/gold]，失去2层[gold]钙铠[/gold]，给予{IfUpgraded:show:2|1}层[gold]虚弱[/gold]。"),
     };
 }
 

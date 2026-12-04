@@ -122,7 +122,7 @@ public sealed class CalciumArmorPower : CustomPowerModel
     {
         ("title", "钙铠"),
         // 原版范式：description 不带数字，smartDescription 用 [blue]{Amount}[/blue]
-        ("description", "回合开始时，获得[gold]格挡[/gold]，然后失去一半的层数。"),
-        ("smartDescription", "回合开始时，获得[blue]{Amount}[/blue]点[gold]格挡[/gold]，然后失去一半的层数。"),
+        ("description", "回合开始时，获得[gold]格挡[/gold]，然后失去一半的层数，至少失去1层。"),
+        ("smartDescription", "回合开始时，获得[blue]{Amount}[/blue]点[gold]格挡[/gold]，然后失去一半的层数，至少失去1层。"),
     };
 }

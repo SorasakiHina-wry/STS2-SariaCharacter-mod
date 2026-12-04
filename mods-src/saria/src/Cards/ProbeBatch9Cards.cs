@@ -186,7 +186,7 @@ public sealed class ProbeEmergencyOrder : SariaCardModel
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new PowerVar<CalciumArmorPower>(3m),
+        new PowerVar<CalciumArmorPower>(4m),
         new EnergyVar(1),
         new CardsVar(3),
     };

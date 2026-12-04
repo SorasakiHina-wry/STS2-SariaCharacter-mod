@@ -67,28 +67,31 @@ public sealed class ProbeIgnite : SariaCardModel
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new PowerVar<VulnerablePower>(3m),
+        new PowerVar<VulnerablePower>(2m),
     };
+
+    private int Threshold => IsUpgraded ? 2 : 1;
+    private int ExtraVulnerable => IsUpgraded ? 2 : 1;
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-
-        var armor = Owner.Creature.GetPower<CalciumArmorPower>();
-        if (armor == null || armor.Amount < 1)
-            return; // 条件不满足：整张牌不产生效果
-
         ArgumentNullException.ThrowIfNull(cardPlay.Target, "cardPlay.Target");
 
-        await PowerCmd.Decrement(armor);
         await PowerCmd.Apply<VulnerablePower>(
-            choiceContext,
-            cardPlay.Target,
-            DynamicVars.Vulnerable.BaseValue,
-            Owner.Creature,
-            this);
+            choiceContext, cardPlay.Target, DynamicVars.Vulnerable.BaseValue, Owner.Creature, this);
+
+        if (Owner.Creature.GetPowerAmount<CalciumArmorPower>() < Threshold)
+            return;
+
+        var armour = Owner.Creature.GetPower<CalciumArmorPower>();
+        if (armour != null)
+            await PowerCmd.Decrement(armour);
+
+        await PowerCmd.Apply<VulnerablePower>(
+            choiceContext, cardPlay.Target, ExtraVulnerable, Owner.Creature, this);
     }
 
-    protected override void OnUpgrade() => DynamicVars.Vulnerable.UpgradeValueBy(1m);
+    protected override void OnUpgrade() { }
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
@@ -99,6 +102,6 @@ public sealed class ProbeIgnite : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "激发"),
-        ("description", "若拥有大于等于1层[gold]钙铠[/gold]，则失去1层[gold]钙铠[/gold]，并给予{VulnerablePower:diff()}层[gold]易伤[/gold]。"),
+        ("description", "给予{VulnerablePower:diff()}层[gold]易伤[/gold]。\n若拥有大于等于{IfUpgraded:show:2|1}层[gold]钙铠[/gold]，则失去1层[gold]钙铠[/gold]，给予{IfUpgraded:show:2|1}层[gold]易伤[/gold]。"),
     };
 }

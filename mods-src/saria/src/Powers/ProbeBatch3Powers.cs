@@ -93,7 +93,7 @@ public sealed class ProbeFirstAidPower : CustomPowerModel
         if (loss > 0 && armour != null)
         {
             await PowerCmd.ModifyAmount(choiceContext, armour, -loss, Owner, null);
-            await CreatureCmd.Heal(Owner, loss * 1.5m);
+            await CreatureCmd.Heal(Owner, loss * 2);
         }
 
         Flash();
@@ -103,8 +103,8 @@ public sealed class ProbeFirstAidPower : CustomPowerModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "急救"),
-        ("description", "回合开始时，若生命小于等于[blue]25[/blue]，则仅一次失去至多[blue]12[/blue]层[gold]钙铠[/gold]，并回复等量于其数值[blue]1.5[/blue]倍的生命。"),
-        ("smartDescription", "回合开始时，若生命小于等于[blue]25[/blue]，则仅[blue]{Amount}[/blue]次失去至多[blue]12[/blue]层[gold]钙铠[/gold]，并回复等量于其数值[blue]1.5[/blue]倍的生命。"),
+        ("description", "回合开始时，若生命小于等于[blue]25[/blue]，则仅一次失去至多[blue]12[/blue]层[gold]钙铠[/gold]，并回复等量于其数值两倍的生命。"),
+        ("smartDescription", "回合开始时，若生命小于等于[blue]25[/blue]，则仅[blue]{Amount}[/blue]次失去至多[blue]12[/blue]层[gold]钙铠[/gold]，并回复等量于其数值两倍的生命。"),
     };
 }
 

@@ -26,7 +26,7 @@ public sealed class ProbeAmmoDose : SariaCardModel
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new DamageVar(4m, ValueProp.Move),
+        new DamageVar(7m, ValueProp.Move),
         new PowerVar<CalciumArmorPower>(2m),
     };
 
@@ -40,7 +40,7 @@ public sealed class ProbeAmmoDose : SariaCardModel
     protected override void OnUpgrade()
     {
         DynamicVars.Damage.UpgradeValueBy(1m);
-        DynamicVars["CalciumArmorPower"].UpgradeValueBy(1m);
+        DynamicVars["CalciumArmorPower"].UpgradeValueBy(2m);
     }
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
@@ -62,8 +62,8 @@ public sealed class ProbeDeploy : SariaCardModel
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new PowerVar<CalciumArmorPower>(5m),
-        new CardsVar(1),
+        new PowerVar<CalciumArmorPower>(4m),
+        new CardsVar(2),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
@@ -73,7 +73,7 @@ public sealed class ProbeDeploy : SariaCardModel
         await CardPileCmd.Draw(ctx, DynamicVars.Cards.BaseValue, Owner);
     }
 
-    protected override void OnUpgrade() => DynamicVars.Cards.UpgradeValueBy(1m);
+    protected override void OnUpgrade() => DynamicVars["CalciumArmorPower"].UpgradeValueBy(2m);
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
@@ -100,8 +100,8 @@ public sealed class ProbePowderize : SariaCardModel
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
 
-        // 失去至多 3 层（不足时扣完）
-        await ProbeCardKit.SpendArmor(ctx, this, 3);
+        // 失去至多 2 层（不足时扣完）
+        await ProbeCardKit.SpendArmor(ctx, this, 2);
 
         foreach (var enemy in CombatState.HittableEnemies)
         {
@@ -120,7 +120,7 @@ public sealed class ProbePowderize : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "粉末化"),
-        ("description", "失去3层[gold]钙铠[/gold]。\n对所有敌人给予{VulnerablePower:diff()}层[gold]易伤[/gold]。"),
+        ("description", "失去2层[gold]钙铠[/gold]。\n给予所有敌人{VulnerablePower:diff()}层[gold]易伤[/gold]。"),
     };
 }
 
@@ -204,8 +204,8 @@ public sealed class ProbeInject : SariaCardModel
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new BlockVar(7m, ValueProp.Move),
-        new PowerVar<CalciumArmorPower>(4m),
+        new BlockVar(4m, ValueProp.Move),
+        new PowerVar<CalciumArmorPower>(5m),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)

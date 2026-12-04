@@ -31,7 +31,7 @@ public sealed class ProbeEncapsulate : SariaCardModel
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new PowerVar<CalciumArmorPower>(2m),
+        new PowerVar<CalciumArmorPower>(3m),
         new PowerVar<ProbeEncapsulatePower>(1m),
     };
 
