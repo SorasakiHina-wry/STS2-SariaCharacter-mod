@@ -9,6 +9,7 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models.Powers;
+using MegaCrit.Sts2.Core.ValueProps;
 using Saria.Pools;
 using Saria.Powers;
 
@@ -61,37 +62,39 @@ public sealed class ProbeHardening : SariaCardModel
 public sealed class ProbeIgnite : SariaCardModel
 {
     public ProbeIgnite()
-        : base(1, CardType.Skill, CardRarity.Basic, TargetType.AnyEnemy)
+        : base(1, CardType.Attack, CardRarity.Basic, TargetType.AnyEnemy)
     {
     }
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new PowerVar<VulnerablePower>(2m),
+        new DamageVar(7m, ValueProp.Move),
     };
 
-    private int Threshold => 1;
-    private int ExtraVulnerable => IsUpgraded ? 2 : 1;
+    private int ExtraVulnerable => IsUpgraded ? 3 : 2;
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
         ArgumentNullException.ThrowIfNull(cardPlay.Target, "cardPlay.Target");
 
-        await PowerCmd.Apply<VulnerablePower>(
-            choiceContext, cardPlay.Target, DynamicVars.Vulnerable.BaseValue, Owner.Creature, this);
+        await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
+            .FromCard(this, cardPlay)
+            .Targeting(cardPlay.Target)
+            .WithHitFx("vfx/vfx_attack_slash")
+            .Execute(choiceContext);
 
-        if (Owner.Creature.GetPowerAmount<CalciumArmorPower>() < Threshold)
+        if (Owner.Creature.GetPowerAmount<CalciumArmorPower>() < 2)
             return;
 
         var armour = Owner.Creature.GetPower<CalciumArmorPower>();
         if (armour != null)
-            await PowerCmd.Decrement(armour);
+            await PowerCmd.ModifyAmount(choiceContext, armour, -2m, Owner.Creature, this);
 
         await PowerCmd.Apply<VulnerablePower>(
             choiceContext, cardPlay.Target, ExtraVulnerable, Owner.Creature, this);
     }
 
-    protected override void OnUpgrade() { }
+    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(1m);
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
@@ -102,6 +105,6 @@ public sealed class ProbeIgnite : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "激发"),
-        ("description", "给予{VulnerablePower:diff()}层[gold]易伤[/gold]。\n若拥有大于等于1层[gold]钙铠[/gold]，则失去1层[gold]钙铠[/gold]，给予{IfUpgraded:show:2|1}层[gold]易伤[/gold]。"),
+        ("description", "造成{Damage:diff()}点伤害。\n若拥有大于等于2层[gold]钙铠[/gold]，则失去2层[gold]钙铠[/gold]，给予{IfUpgraded:show:3|2}层[gold]易伤[/gold]。"),
     };
 }

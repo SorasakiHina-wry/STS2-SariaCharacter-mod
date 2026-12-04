@@ -108,34 +108,39 @@ public sealed class ProbeForcedWake : SariaCardModel
 [Pool(typeof(ProbeCardPool))]
 public sealed class ProbeImprint : SariaCardModel
 {
-    public ProbeImprint() : base(1, CardType.Skill, CardRarity.Common, TargetType.Self) { }
+    public ProbeImprint() : base(1, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy) { }
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
-        HoverTipFactory.FromPower<CalciumArmorPower>(),
         HoverTipFactory.FromPower<ProbeImprintPower>(),
     };
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new PowerVar<CalciumArmorPower>(6m),
+        new DamageVar(9m, ValueProp.Move),
         new PowerVar<ProbeImprintPower>(1m),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
+        ArgumentNullException.ThrowIfNull(play.Target, "cardPlay.Target");
 
-        await PowerCmd.Apply<CalciumArmorPower>(
-            ctx, Owner.Creature, DynamicVars["CalciumArmorPower"].BaseValue, Owner.Creature, this);
+        await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
+            .FromCard(this, play)
+            .Targeting(play.Target)
+            .WithHitFx("vfx/vfx_attack_slash")
+            .Execute(ctx);
+
         await PowerCmd.Apply<ProbeImprintPower>(
             ctx, Owner.Creature, DynamicVars["ProbeImprintPower"].BaseValue, Owner.Creature, this);
     }
 
-    protected override void OnUpgrade() => DynamicVars["CalciumArmorPower"].UpgradeValueBy(3m);
+    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(3m);
+
     public override List<(string, string)>? Localization => new()
     {
         ("title", "拓印"),
-        ("description", "获得{CalciumArmorPower:diff()}层[gold]钙铠[/gold]。\n将你本回合打出的下一张攻击牌的复制品加入你的[gold]手牌[/gold]。"),
+        ("description", "造成{Damage:diff()}点伤害。\n将你本回合打出的下一张[gold]攻击牌[/gold]的复制品加入你的[gold]手牌[/gold]。"),
     };
 }
 

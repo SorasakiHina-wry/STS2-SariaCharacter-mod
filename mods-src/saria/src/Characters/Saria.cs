@@ -57,7 +57,7 @@ public sealed class Saria : PlaceholderCharacterModel
 
     public override CharacterGender Gender => CharacterGender.Neutral;
 
-    public override int StartingHp => 70;
+    public override int StartingHp => 75;
 
     public override int StartingGold => 99;
 
