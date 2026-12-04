@@ -256,7 +256,7 @@ public sealed class ProbeBurn : SariaCardModel
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new PowerVar<ProbeBurnPower>(5m),
+        new PowerVar<ProbeBurnPower>(4m),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
@@ -268,7 +268,7 @@ public sealed class ProbeBurn : SariaCardModel
         power?.IncrementArmorLose();
     }
 
-    protected override void OnUpgrade() => DynamicVars["ProbeBurnPower"].UpgradeValueBy(3m);
+    protected override void OnUpgrade() => DynamicVars["ProbeBurnPower"].UpgradeValueBy(2m);
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
@@ -277,7 +277,7 @@ public sealed class ProbeBurn : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "煅烧"),
-        ("description", "在你的回合开始时，失去1层[gold]钙铠[/gold]并对所有敌人造成{ProbeBurnPower:diff()}点伤害。"),
+        ("description", "在你的回合开始时，失去1层[gold]钙铠[/gold]。\n每当你失去[gold]钙铠[/gold]时，对所有敌人造成{ProbeBurnPower:diff()}点伤害。"),
     };
 }
 

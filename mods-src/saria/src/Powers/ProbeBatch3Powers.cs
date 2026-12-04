@@ -33,13 +33,15 @@ public sealed class ProbeBurnPower : CustomPowerModel
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new IntVar("ArmorLose", 0m),
+        new IntVar("ArmorLose", 1m),
     };
 
+    /// <summary>每打出一张煅烧，多失去 1 层。</summary>
     public void IncrementArmorLose()
     {
         AssertMutable();
         DynamicVars["ArmorLose"].BaseValue++;
+        DynamicVars["ArmorLose"].PreviewValue = DynamicVars["ArmorLose"].BaseValue;
     }
 
     public override async Task AfterPlayerTurnStart(PlayerChoiceContext choiceContext, Player player)
@@ -54,16 +56,28 @@ public sealed class ProbeBurnPower : CustomPowerModel
             if (loss > 0)
                 await PowerCmd.ModifyAmount(choiceContext, armour, -loss, Owner, null);
         }
+    }
+
+    /// <summary>任意来源失去钙铠时，对所有敌人造成 Amount 伤害。</summary>
+    public override async Task AfterPowerAmountChanged(
+        PlayerChoiceContext choiceContext, PowerModel power, decimal amount, Creature? applier, CardModel? cardSource)
+    {
+        if (power is not CalciumArmorPower || power.Owner != Owner || amount >= 0 || Amount <= 0)
+            return;
+
+        var combatState = Owner.CombatState;
+        if (combatState == null || combatState.HittableEnemies.Count == 0)
+            return;
 
         Flash();
-        await CreatureCmd.Damage(choiceContext, CombatState.HittableEnemies, Amount, ValueProp.Unpowered, Owner);
+        await CreatureCmd.Damage(choiceContext, combatState.HittableEnemies, Amount, ValueProp.Unpowered, Owner);
     }
 
     public override List<(string, string)>? Localization => new()
     {
         ("title", "煅烧"),
-        ("description", "回合开始时，失去[gold]钙铠[/gold]，对所有敌人造成伤害。"),
-        ("smartDescription", "回合开始时，失去[blue]{ArmorLose}[/blue]层[gold]钙铠[/gold]，对所有敌人造成[blue]{Amount}[/blue]点伤害。"),
+        ("description", "在你的回合开始时，失去[gold]钙铠[/gold]。每当你失去[gold]钙铠[/gold]时，对所有敌人造成伤害。"),
+        ("smartDescription", "在你的回合开始时，失去[blue]{ArmorLose}[/blue]层[gold]钙铠[/gold]。每当你失去[gold]钙铠[/gold]时，对所有敌人造成[blue]{Amount}[/blue]点伤害。"),
     };
 }
 

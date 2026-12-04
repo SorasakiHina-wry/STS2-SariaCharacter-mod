@@ -277,32 +277,41 @@ public sealed class ProbeArmguard : SariaCardModel
 [Pool(typeof(ProbeCardPool))]
 public sealed class ProbeOsmosis : SariaCardModel
 {
-    public ProbeOsmosis() : base(1, CardType.Skill, CardRarity.Ancient, TargetType.AllEnemies) { }
+    public ProbeOsmosis() : base(1, CardType.Skill, CardRarity.Ancient, TargetType.AnyEnemy) { }
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
+        new DamageVar(18m, ValueProp.Move),
         new PowerVar<VulnerablePower>(2m),
         new PowerVar<WeakPower>(1m),
-        new RepeatVar(2),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
+        ArgumentNullException.ThrowIfNull(play.Target, "cardPlay.Target");
+
         var power = Owner.Creature.GetPower<CalciumArmorPower>();
         if (power != null && power.Amount > 0)
             await PowerCmd.ModifyAmount(ctx, power, -1m, Owner.Creature, this);
 
-        for (int i = 0; i < (int)DynamicVars.Repeat.BaseValue; i++)
+        for (int i = 0; i < 2; i++)
         {
-            foreach (var enemy in CombatState.HittableEnemies)
-            {
-                await PowerCmd.Apply<VulnerablePower>(ctx, enemy, DynamicVars.Vulnerable.BaseValue, Owner.Creature, this);
-                await PowerCmd.Apply<WeakPower>(ctx, enemy, DynamicVars.Weak.BaseValue, Owner.Creature, this);
-            }
+            await PowerCmd.Apply<WeakPower>(ctx, play.Target, DynamicVars.Weak.BaseValue, Owner.Creature, this);
+            await PowerCmd.Apply<VulnerablePower>(ctx, play.Target, DynamicVars.Vulnerable.BaseValue, Owner.Creature, this);
         }
+
+        await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
+            .FromCard(this, play)
+            .Targeting(play.Target)
+            .WithHitFx("vfx/vfx_attack_slash")
+            .Execute(ctx);
     }
 
-    protected override void OnUpgrade() => DynamicVars.Weak.UpgradeValueBy(1m);
+    protected override void OnUpgrade()
+    {
+        DynamicVars.Damage.UpgradeValueBy(5m);
+        DynamicVars.Weak.UpgradeValueBy(1m);
+    }
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
@@ -313,7 +322,7 @@ public sealed class ProbeOsmosis : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "渗透"),
-        ("description", "失去1层[gold]钙铠[/gold]。\n给予所有敌人{VulnerablePower:diff()}层[gold]易伤[/gold]与{WeakPower:diff()}层[gold]虚弱[/gold]{Repeat:diff()}次。"),
+        ("description", "失去1层[gold]钙铠[/gold]。\n给予{WeakPower:diff()}层[gold]虚弱[/gold]与{VulnerablePower:diff()}层[gold]易伤[/gold]2次。\n造成{Damage:diff()}点伤害。"),
     };
 }
 
@@ -354,7 +363,7 @@ public sealed class ProbeResonance : SariaCardModel
 
     public ProbeResonance() : base(1, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy) { }
 
-    public override IEnumerable<CardKeyword> CanonicalKeywords => new[] { CardKeyword.Retain, CardKeyword.Exhaust };
+    public override IEnumerable<CardKeyword> CanonicalKeywords => new[] { CardKeyword.Retain };
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
@@ -409,7 +418,7 @@ public sealed class ProbeDefenseExperience : SariaCardModel
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new PowerVar<ProbeDefenseExperiencePower>(2m),
+        new PowerVar<ProbeDefenseExperiencePower>(1m),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
@@ -428,6 +437,6 @@ public sealed class ProbeDefenseExperience : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "防卫经验"),
-        ("description", "你在每回合第一次累计失去7层[gold]钙铠[/gold]时，抽2张牌。"),
+        ("description", "你在每回合第一次累计失去7层[gold]钙铠[/gold]时，获得1点[gold]力量[/gold]。"),
     };
 }

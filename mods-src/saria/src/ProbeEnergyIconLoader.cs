@@ -41,10 +41,9 @@ internal sealed class ProbeEnergyIconFormatLoader : ResourceFormatLoader
 
     private static bool IsEnergyIcon(string path)
     {
-        if (!path.EndsWith("_energy_icon.png", StringComparison.Ordinal))
-            return false;
-
-        return path.Contains("/sprite_fonts/");
+        // 只接管 saria 的图标；铁甲战士等原版角色的路径必须交回引擎，
+        // 否则他们的卡面会显示成塞雷娅的能量球。
+        return path.Contains("saria_energy_icon.png", StringComparison.Ordinal);
     }
 
     public override string[] _GetRecognizedExtensions() => new[] { "png" };

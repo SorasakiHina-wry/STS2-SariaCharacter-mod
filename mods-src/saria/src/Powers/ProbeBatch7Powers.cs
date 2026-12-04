@@ -11,6 +11,7 @@ using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.ValueProps;
 
 namespace Saria.Powers;
@@ -136,12 +137,12 @@ public sealed class ProbeDefenseExperiencePower : CustomPowerModel
 
         _triggeredThisTurn = true;
         Flash();
-        await CardPileCmd.Draw(choiceContext, Amount, Owner.Player);
+        await PowerCmd.Apply<StrengthPower>(choiceContext, Owner, Amount, Owner, null);
     }
 
     public override List<(string, string)>? Localization => new()
     {
         ("title", "防卫经验"),
-        ("description", "本回合首次失去[blue]7[/blue]层[gold]钙铠[/gold]后，抽[blue]{Amount}[/blue]张牌。"),
+        ("description", "本回合首次失去[blue]7[/blue]层[gold]钙铠[/gold]后，获得[blue]{Amount}[/blue]点[gold]力量[/gold]。"),
     };
 }

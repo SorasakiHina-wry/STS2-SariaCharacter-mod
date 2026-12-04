@@ -140,7 +140,7 @@ public sealed class ProbePunch : SariaCardModel
     {
 
         ArgumentNullException.ThrowIfNull(play.Target, "cardPlay.Target");
-        await ProbeCardKit.SpendArmor(ctx, this, 3);
+        await ProbeCardKit.SpendArmor(ctx, this, 1);
 
         await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
             .FromCard(this, play)
@@ -154,7 +154,7 @@ public sealed class ProbePunch : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "拳击"),
-        ("description", "失去3层[gold]钙铠[/gold]。\n造成{Damage:diff()}点伤害{Repeat:diff()}次。"),
+        ("description", "失去1层[gold]钙铠[/gold]。\n造成{Damage:diff()}点伤害{Repeat:diff()}次。"),
     };
 }
 

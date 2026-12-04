@@ -113,8 +113,7 @@ public sealed class ProbeCautious : SariaCardModel
 
     protected override void OnUpgrade()
     {
-        DynamicVars.Damage.UpgradeValueBy(1m);
-        DynamicVars.Block.UpgradeValueBy(2m);
+        DynamicVars.Damage.UpgradeValueBy(3m);
         DynamicVars["CalciumArmorPower"].UpgradeValueBy(1m);
     }
 

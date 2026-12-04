@@ -218,38 +218,31 @@ public sealed class ProbeDecomposition : SariaCardModel
 [Pool(typeof(ProbeCardPool))]
 public sealed class ProbeSuppression : SariaCardModel
 {
-    public ProbeSuppression() : base(1, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy) { }
+    public ProbeSuppression() : base(2, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy) { }
+
+    public override IEnumerable<CardKeyword> CanonicalKeywords => new[] { CardKeyword.Retain };
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new DamageVar(3m, ValueProp.Move),
+        new DamageVar(10m, ValueProp.Move),
+        new DynamicVar("PerArmor", 3m),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         ArgumentNullException.ThrowIfNull(play.Target, "cardPlay.Target");
 
-        var armour = Owner.Creature.GetPower<CalciumArmorPower>();
-        int stacks = armour == null ? 0 : Math.Min(3, armour.Amount);
-        if (stacks <= 0)
-            return;
+        int armour = Owner.Creature.GetPowerAmount<CalciumArmorPower>();
+        int damage = (int)DynamicVars.Damage.BaseValue + armour * (int)DynamicVars["PerArmor"].BaseValue;
 
-        await PowerCmd.ModifyAmount(ctx, armour!, -stacks, Owner.Creature, this);
-
-        // 每失去 1 层钙铠：造成一次伤害并抽 1 张牌
-        int hits = stacks;
-        for (int i = 0; i < hits; i++)
-        {
-            await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
-                .FromCard(this, play)
-                .Targeting(play.Target)
-                .WithHitFx("vfx/vfx_attack_blunt")
-                .Execute(ctx);
-            await CardPileCmd.Draw(ctx, 1m, Owner);
-        }
+        await DamageCmd.Attack(damage)
+            .FromCard(this, play)
+            .Targeting(play.Target)
+            .WithHitFx("vfx/vfx_attack_blunt")
+            .Execute(ctx);
     }
 
-    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(2m);
+    protected override void OnUpgrade() => DynamicVars["PerArmor"].UpgradeValueBy(1m);
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
@@ -258,7 +251,7 @@ public sealed class ProbeSuppression : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "连续压制"),
-        ("description", "失去至多3层[gold]钙铠[/gold]，每层造成{Damage:diff()}点伤害并抽1张牌。"),
+        ("description", "造成{Damage:diff()}点伤害。\n你每拥有1层[gold]钙铠[/gold]，伤害增加{PerArmor:diff()}。"),
     };
 }
 
@@ -266,7 +259,7 @@ public sealed class ProbeSuppression : SariaCardModel
 [Pool(typeof(ProbeCardPool))]
 public sealed class ProbeGuardStrike : SariaCardModel
 {
-    public ProbeGuardStrike() : base(2, CardType.Attack, CardRarity.Uncommon, TargetType.AllEnemies) { }
+    public ProbeGuardStrike() : base(1, CardType.Attack, CardRarity.Uncommon, TargetType.AllEnemies) { }
 
     public override bool GainsBlock => true;
 
@@ -279,19 +272,25 @@ public sealed class ProbeGuardStrike : SariaCardModel
         if (armour <= 0)
             return;
 
-        await DamageCmd.Attack(armour)
+        // 1) 获得等量于当前钙铠层数的格挡
+        await CreatureCmd.GainBlock(Owner.Creature, armour, ValueProp.Unpowered, play);
+
+        // 2) 失去一半层数（向下取整，至少 1 层）
+        int loss = Math.Max(1, armour / 2);
+        var power = Owner.Creature.GetPower<CalciumArmorPower>();
+        if (power != null)
+            await PowerCmd.ModifyAmount(ctx, power, -loss, Owner.Creature, this);
+
+        // 3) 造成当前格挡值的伤害
+        int damage = (int)Owner.Creature.Block;
+        if (damage <= 0)
+            return;
+
+        await DamageCmd.Attack(damage)
             .FromCard(this, play)
             .TargetingAllOpponents(CombatState)
             .WithHitFx("vfx/vfx_attack_blunt")
             .Execute(ctx);
-
-        await CreatureCmd.GainBlock(Owner.Creature, armour, ValueProp.Unpowered, play);
-
-        // 失去一半层数（四舍五入，和钙铠的自然衰减一致）
-        int loss = (int)Math.Round(armour / 2m, MidpointRounding.AwayFromZero);
-        var power = Owner.Creature.GetPower<CalciumArmorPower>();
-        if (loss > 0 && power != null)
-            await PowerCmd.ModifyAmount(ctx, power, -loss, Owner.Creature, this);
     }
 
     protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);
@@ -304,7 +303,7 @@ public sealed class ProbeGuardStrike : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "护身打击"),
-        ("description", "造成你当前[gold]钙铠[/gold]层数的伤害。\n获得等量于你当前[gold]钙铠[/gold]层数的[gold]格挡[/gold]。\n失去一半层数的[gold]钙铠[/gold]。"),
+        ("description", "获得等量于你当前[gold]钙铠[/gold]层数的[gold]格挡[/gold]。\n失去一半层数的[gold]钙铠[/gold]。\n造成你当前[gold]格挡[/gold]值的伤害。"),
     };
 }
 

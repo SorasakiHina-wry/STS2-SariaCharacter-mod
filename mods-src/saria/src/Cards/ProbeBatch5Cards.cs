@@ -288,35 +288,39 @@ public sealed class ProbeInsight : SariaCardModel
 [Pool(typeof(TokenCardPool))]
 public sealed class ProbeWarmUp : SariaCardModel
 {
-    public ProbeWarmUp() : base(0, CardType.Skill, CardRarity.Token, TargetType.Self) { }
+    public ProbeWarmUp() : base(0, CardType.Attack, CardRarity.Token, TargetType.AnyEnemy) { }
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
         new[] { HoverTipFactory.FromCard<ProbeCapture>(IsUpgraded) };
-
-    public override bool GainsBlock => true;
 
     public override IEnumerable<CardKeyword> CanonicalKeywords => new[] { CardKeyword.Ethereal, CardKeyword.Exhaust };
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new BlockVar(5m, ValueProp.Move),
+        new DamageVar(6m, ValueProp.Move),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
+        ArgumentNullException.ThrowIfNull(play.Target, "cardPlay.Target");
 
-        await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block, play);
+        await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
+            .FromCard(this, play)
+            .Targeting(play.Target)
+            .WithHitFx("vfx/vfx_attack_slash")
+            .Execute(ctx);
+
         var card = CombatState.CreateCard<ProbeCapture>(Owner);
         if (IsUpgraded)
             CardCmd.Upgrade(card);
         await CardPileCmd.AddGeneratedCardToCombat(card, PileType.Draw, Owner, CardPilePosition.Top);
     }
 
-    protected override void OnUpgrade() => DynamicVars.Block.UpgradeValueBy(3m);
+    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(2m);
     public override List<(string, string)>? Localization => new()
     {
         ("title", "升温"),
-        ("description", "获得{Block:diff()}点[gold]格挡[/gold]。\n将一张[gold]{IfUpgraded:show:捕集+|捕集}[/gold]放到你的[gold]抽牌堆[/gold]的顶部。"),
+        ("description", "造成{Damage:diff()}点伤害。\n将一张[gold]{IfUpgraded:show:捕集+|捕集}[/gold]放到你的[gold]抽牌堆[/gold]的顶部。"),
     };
 }
 

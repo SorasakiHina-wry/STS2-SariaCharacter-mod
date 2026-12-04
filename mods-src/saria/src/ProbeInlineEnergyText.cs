@@ -19,7 +19,7 @@ namespace Saria;
 internal static class ProbeInlineEnergyText
 {
     internal static readonly Regex IconTag = new(
-        @"\[img\]res://images/packed/sprite_fonts/(?:saria|ironclad)_energy_icon\.png\[/img\]",
+        @"\[img\]res://images/packed/sprite_fonts/saria_energy_icon\.png\[/img\]",
         RegexOptions.Compiled);
 
     private static int _logged;
