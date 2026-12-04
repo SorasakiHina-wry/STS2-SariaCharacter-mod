@@ -113,12 +113,11 @@ internal static class ProbeOrbSkin
             if (texture == null)
                 return;
 
-            foreach (var fieldName in new[] { "_energyIcon", "_unplayableEnergyIcon" })
-            {
-                var field = AccessTools.Field(typeof(NCard), fieldName);
-                if (field?.GetValue(card) is TextureRect rect)
-                    rect.Texture = texture;
-            }
+            // 只换正常费用图标。_unplayableEnergyIcon 是「红斜杠」那一层：
+            // 换掉它会让被封锁的卡（例如活雾的烟雾）显示成能量球，而不是红斜杠。
+            var energyField = AccessTools.Field(typeof(NCard), "_energyIcon");
+            if (energyField?.GetValue(card) is TextureRect rect)
+                rect.Texture = texture;
         }
         catch (Exception ex)
         {
