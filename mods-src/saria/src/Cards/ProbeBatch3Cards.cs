@@ -107,7 +107,7 @@ public sealed class ProbeCoverGen : SariaCardModel
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block, play);
-        await PowerCmd.Apply<ProbeTechniqueOverloadPower>(ctx, Owner.Creature, 8m, Owner.Creature, this);
+        await PowerCmd.Apply<ProbeTechniqueOverloadPower>(ctx, Owner.Creature, IsUpgraded ? 7m : 8m, Owner.Creature, this);
     }
 
     protected override void OnUpgrade() => AddKeyword(CardKeyword.Innate);
@@ -120,7 +120,7 @@ public sealed class ProbeCoverGen : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "掩体生成"),
-        ("description", "获得{Block:diff()}点[gold]格挡[/gold]。\n在下个回合开始时，失去8层[gold]钙铠[/gold]。"),
+        ("description", "获得{Block:diff()}点[gold]格挡[/gold]。\n在下个回合开始时，失去{IfUpgraded:show:7|8}层[gold]钙铠[/gold]。"),
     };
 }
 
@@ -205,7 +205,7 @@ public sealed class ProbeThermalRecovery : SariaCardModel
 [Pool(typeof(ProbeCardPool))]
 public sealed class ProbeNerveJamming : SariaCardModel
 {
-    private int WeakRounds => IsUpgraded ? 4 : 3;
+    private int WeakRounds => IsUpgraded ? 3 : 2;
     private const int ARMOR_COST = 4;
 
     public ProbeNerveJamming() : base(2, CardType.Skill, CardRarity.Rare, TargetType.AllEnemies) { }
@@ -219,10 +219,12 @@ public sealed class ProbeNerveJamming : SariaCardModel
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
+        foreach (var enemy in CombatState.HittableEnemies)
+            await PowerCmd.Apply<WeakPower>(ctx, enemy, DynamicVars.Weak.BaseValue, Owner.Creature, this);
 
         var armour = Owner.Creature.GetPower<CalciumArmorPower>();
         if (armour == null || armour.Amount < ARMOR_COST)
-            return; // 钙铠不足：可以打出，但没有效果
+            return;
 
         await PowerCmd.ModifyAmount(ctx, armour, -ARMOR_COST, Owner.Creature, this);
 
@@ -243,7 +245,7 @@ public sealed class ProbeNerveJamming : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "神经干扰"),
-        ("description", "若拥有大于等于4层[gold]钙铠[/gold]，则失去4层[gold]钙铠[/gold]，并给予所有敌人{WeakPower:diff()}层[gold]虚弱[/gold]{IfUpgraded:show:4|3}次。"),
+        ("description", "给予所有敌人{WeakPower:diff()}层[gold]虚弱[/gold]。\n若拥有大于等于4层[gold]钙铠[/gold]，则失去4层[gold]钙铠[/gold]，并给予所有敌人{WeakPower:diff()}层[gold]虚弱[/gold]{IfUpgraded:show:3|2}次。"),
     };
 }
 /// <summary>煅烧 — power: damage each turn at the cost of armour.</summary>
@@ -345,7 +347,7 @@ public sealed class ProbeTraction : SariaCardModel
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new PowerVar<ProbeTractionPower>(3m),
+        new PowerVar<ProbeTractionPower>(2m),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)

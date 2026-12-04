@@ -169,7 +169,11 @@ public sealed class ProbeDisorder : SariaCardModel
             ctx, play.Target, DynamicVars["ProbeDisorderPower"].BaseValue, Owner.Creature, this);
     }
 
-    protected override void OnUpgrade() => DynamicVars["ProbeDisorderPower"].UpgradeValueBy(2m);
+    protected override void OnUpgrade()
+    {
+        DynamicVars.Damage.UpgradeValueBy(2m);
+        DynamicVars["ProbeDisorderPower"].UpgradeValueBy(2m);
+    }
     public override List<(string, string)>? Localization => new()
     {
         ("title", "紊乱"),

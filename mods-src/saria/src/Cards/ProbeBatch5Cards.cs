@@ -192,7 +192,7 @@ public sealed class ProbeRefine : SariaCardModel
 {
     public ProbeRefine() : base(1, CardType.Skill, CardRarity.Uncommon, TargetType.Self) { }
 
-    private int ArmorCost => 5;
+    private int ArmorCost => 4;
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
@@ -219,7 +219,7 @@ public sealed class ProbeRefine : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "精炼"),
-        ("description", "若拥有大于等于5层[gold]钙铠[/gold]，则失去5层[gold]钙铠[/gold]，获得{Energy:energyIcons()}。"),
+        ("description", "若拥有大于等于4层[gold]钙铠[/gold]，则失去4层[gold]钙铠[/gold]，获得{Energy:energyIcons()}。"),
     };
 }
 
@@ -227,7 +227,7 @@ public sealed class ProbeRefine : SariaCardModel
 [Pool(typeof(ProbeCardPool))]
 public sealed class ProbeEnamel : SariaCardModel
 {
-    public ProbeEnamel() : base(1, CardType.Skill, CardRarity.Uncommon, TargetType.Self) { }
+    public ProbeEnamel() : base(2, CardType.Skill, CardRarity.Uncommon, TargetType.Self) { }
 
     public override bool GainsBlock => true;
 
@@ -240,7 +240,7 @@ public sealed class ProbeEnamel : SariaCardModel
 
         int amount = armour.Amount;
         await PowerCmd.ModifyAmount(ctx, armour, -amount, Owner.Creature, this);
-        await CreatureCmd.GainBlock(Owner.Creature, amount * 2, ValueProp.Unpowered, play);
+        await CreatureCmd.GainBlock(Owner.Creature, amount * 3, ValueProp.Unpowered, play);
         await PowerCmd.Apply<BlurPower>(ctx, Owner.Creature, 1m, Owner.Creature, this);
     }
 
@@ -254,7 +254,7 @@ public sealed class ProbeEnamel : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "珐琅质"),
-        ("description", "失去所有[gold]钙铠[/gold]，获得等量于失去[gold]钙铠[/gold]数值两倍的[gold]格挡[/gold]。\n你的下一回合开始时[gold]格挡[/gold]不会消失。"),
+        ("description", "失去所有[gold]钙铠[/gold]，获得等量于失去[gold]钙铠[/gold]数值三倍的[gold]格挡[/gold]。\n你的下一回合开始时[gold]格挡[/gold]不会消失。"),
     };
 }
 

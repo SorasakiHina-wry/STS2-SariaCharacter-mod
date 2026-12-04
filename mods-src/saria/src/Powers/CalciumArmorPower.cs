@@ -77,8 +77,11 @@ public sealed class CalciumArmorPower : CustomPowerModel
             await PowerCmd.Apply<CalciumArmorPower>(new ThrowingPlayerChoiceContext(), Owner, bone.Amount, Owner, cardSource);
     }
 
-    /// <summary>How many armour stacks have been gained in this combat (used by 战略终结).</summary>
+    /// <summary>How many armour stacks have been gained in this combat.</summary>
     public int TotalGainedThisCombat { get; private set; }
+
+    /// <summary>本场战斗累计失去过的钙铠层数（战略终结）。</summary>
+    public int TotalLostThisCombat { get; private set; }
 
     /// <summary>本回合累计失去过的钙铠层数（覆还的动态描述用），回合开始时清零。</summary>
     public int LostThisTurn { get; private set; }
@@ -109,7 +112,9 @@ public sealed class CalciumArmorPower : CustomPowerModel
         }
         else if (amount < 0)
         {
-            LostThisTurn += (int)(-amount);
+            int lostNow = (int)(-amount);
+            TotalLostThisCombat += lostNow;
+            LostThisTurn += lostNow;
 
             var experience = Owner.GetPower<ProbeDefenseExperiencePower>();
             if (experience != null)

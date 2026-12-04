@@ -27,7 +27,7 @@ public sealed class ProbeAmmoniaRecovery : SariaCardModel
 
     public override IEnumerable<CardKeyword> CanonicalKeywords => new[] { CardKeyword.Exhaust };
 
-    private int ArmorCost => IsUpgraded ? 3 : 5;
+    private int ArmorCost => 4;
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
@@ -36,7 +36,7 @@ public sealed class ProbeAmmoniaRecovery : SariaCardModel
             return;
 
         await PowerCmd.ModifyAmount(ctx, armour, -ArmorCost, Owner.Creature, this);
-        await PowerCmd.Apply<BufferPower>(ctx, Owner.Creature, 1m, Owner.Creature, this);
+        await PowerCmd.Apply<BufferPower>(ctx, Owner.Creature, IsUpgraded ? 2m : 1m, Owner.Creature, this);
     }
 
     protected override void OnUpgrade() { }
@@ -49,7 +49,7 @@ public sealed class ProbeAmmoniaRecovery : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "蒸氨回收"),
-        ("description", "若拥有大于等于{IfUpgraded:show:3|5}层[gold]钙铠[/gold]，则失去{IfUpgraded:show:3|5}层[gold]钙铠[/gold]，阻止下1次你受到的生命值损伤。"),
+        ("description", "若拥有大于等于4层[gold]钙铠[/gold]，则失去4层[gold]钙铠[/gold]，阻止下{IfUpgraded:show:2|1}次你受到的生命值损伤。"),
     };
 }
 

@@ -189,13 +189,13 @@ public sealed class ProbeStrategySummary : SariaCardModel
 [Pool(typeof(ProbeCardPool))]
 public sealed class ProbePortableSeal : SariaCardModel
 {
-    public ProbePortableSeal() : base(3, CardType.Skill, CardRarity.Rare, TargetType.Self) { }
+    public ProbePortableSeal() : base(2, CardType.Skill, CardRarity.Rare, TargetType.Self) { }
 
     public override IEnumerable<CardKeyword> CanonicalKeywords => new[] { CardKeyword.Exhaust };
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new PowerVar<CalciumArmorPower>(15m),
+        new PowerVar<CalciumArmorPower>(12m),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
@@ -204,7 +204,7 @@ public sealed class ProbePortableSeal : SariaCardModel
         await PowerCmd.Apply<CalciumArmorPower>(ctx, Owner.Creature, DynamicVars["CalciumArmorPower"].BaseValue, Owner.Creature, this);
     }
 
-    protected override void OnUpgrade() => DynamicVars["CalciumArmorPower"].UpgradeValueBy(6m);
+    protected override void OnUpgrade() => DynamicVars["CalciumArmorPower"].UpgradeValueBy(4m);
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {

@@ -178,6 +178,8 @@ public sealed class ProbeBoneMineralize : SariaCardModel
 {
     public ProbeBoneMineralize() : base(1, CardType.Power, CardRarity.Uncommon, TargetType.Self) { }
 
+    public override IEnumerable<CardKeyword> CanonicalKeywords => new[] { CardKeyword.Ethereal };
+
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
         new PowerVar<ProbeBoneMineralizePower>(1m),
@@ -191,7 +193,7 @@ public sealed class ProbeBoneMineralize : SariaCardModel
             ctx, Owner.Creature, DynamicVars["ProbeBoneMineralizePower"].BaseValue, Owner.Creature, this);
     }
 
-    protected override void OnUpgrade() => DynamicVars["ProbeBoneMineralizePower"].UpgradeValueBy(1m);
+    protected override void OnUpgrade() => RemoveKeyword(CardKeyword.Ethereal);
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
@@ -267,7 +269,7 @@ public sealed class ProbeSpiritRecovery : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "精神回复"),
-        ("description", "你每获得12层[gold]钙铠[/gold]，获得{Energy:energyIcons()}。"),
+        ("description", "你每获得9层[gold]钙铠[/gold]，获得{Energy:energyIcons()}。"),
     };
 }
 

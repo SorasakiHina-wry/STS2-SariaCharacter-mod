@@ -148,7 +148,7 @@ public sealed class ProbeChargeUp : SariaCardModel
     public ProbeChargeUp() : base(1, CardType.Skill, CardRarity.Uncommon, TargetType.Self) { }
 
     /// <summary>失去的钙铠层数：基础 4，升级 2。</summary>
-    private int ArmorCost => IsUpgraded ? 3 : 4;
+    private int ArmorCost => IsUpgraded ? 1 : 2;
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
@@ -177,7 +177,7 @@ public sealed class ProbeChargeUp : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "充能"),
-        ("description", "失去{IfUpgraded:show:3|4}层[gold]钙铠[/gold]。\n获得{StrengthPower:diff()}点[gold]力量[/gold]。"),
+        ("description", "失去{IfUpgraded:show:1|2}层[gold]钙铠[/gold]。\n获得{StrengthPower:diff()}点[gold]力量[/gold]。"),
     };
 }
 
@@ -189,8 +189,7 @@ public sealed class ProbeDistract : SariaCardModel
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        // 施加的层数 = 回合开始时要失去的格挡量（分神 3，分神+ 2）
-        new PowerVar<ProbeDistractPower>(4m),
+        new PowerVar<ProbeDistractPower>(2m),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
@@ -199,10 +198,10 @@ public sealed class ProbeDistract : SariaCardModel
         await CreatureCmd.TriggerAnim(Owner.Creature, "PowerUp", Owner.Character.PowerUpAnimDelay);
         var power = await PowerCmd.Apply<ProbeDistractPower>(
             ctx, Owner.Creature, DynamicVars["ProbeDistractPower"].BaseValue, Owner.Creature, this);
-        power?.IncrementArmorGain(3);   // 每打出一次 +2 层钙铠（内部计数器，不显示在图标上）
+        power?.SetBlockLoss(IsUpgraded ? 2 : 4);
     }
 
-    protected override void OnUpgrade() => DynamicVars["ProbeDistractPower"].UpgradeValueBy(-2m);
+    protected override void OnUpgrade() { }
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
@@ -212,7 +211,7 @@ public sealed class ProbeDistract : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "分神"),
-        ("description", "在你的回合开始时，失去{IfUpgraded:show:2|4}点[gold]格挡[/gold]并获得3层[gold]钙铠[/gold]。"),
+        ("description", "在你的回合开始时，失去{IfUpgraded:show:2|4}点[gold]格挡[/gold]并获得2层[gold]钙铠[/gold]。"),
     };
 }
 

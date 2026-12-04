@@ -108,8 +108,8 @@ public sealed class ProbeEncircle : SariaCardModel
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new DamageVar(4m, ValueProp.Move),
-        new PowerVar<SetupStrikePower>(3m),
+        new DamageVar(3m, ValueProp.Move),
+        new PowerVar<SetupStrikePower>(2m),
         new DynamicVar("ArmorCost", 3m),
     };
 
@@ -138,7 +138,8 @@ public sealed class ProbeEncircle : SariaCardModel
 
     protected override void OnUpgrade()
     {
-        DynamicVars.Damage.UpgradeValueBy(2m);
+        DynamicVars.Damage.UpgradeValueBy(1m);
+        DynamicVars["SetupStrikePower"].UpgradeValueBy(1m);
     }
 
     /// <summary>Returns to hand instead of the discard pile.</summary>
@@ -173,7 +174,7 @@ public sealed class ProbeStrategicEnd : SariaCardModel
         new CalculationBaseVar(8m),
         new ExtraDamageVar(2m),
         new CalculatedDamageVar(ValueProp.Move).WithMultiplier(
-            (card, _) => card.Owner.Creature.GetPower<CalciumArmorPower>()?.TotalGainedThisCombat ?? 0),
+            (card, _) => card.Owner.Creature.GetPower<CalciumArmorPower>()?.TotalLostThisCombat ?? 0),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
@@ -186,7 +187,7 @@ public sealed class ProbeStrategicEnd : SariaCardModel
             .Execute(ctx);
     }
 
-    protected override void OnUpgrade() => DynamicVars.ExtraDamage.UpgradeValueBy(1m);
+    protected override void OnUpgrade() => DynamicVars.ExtraDamage.UpgradeValueBy(2m);
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
@@ -195,7 +196,7 @@ public sealed class ProbeStrategicEnd : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "战略终结"),
-        ("description", "造成{CalculatedDamage:diff()}点伤害。\n在本场战斗中，你每获得过1层[gold]钙铠[/gold]，伤害增加{ExtraDamage:diff()}。"),
+        ("description", "造成{CalculatedDamage:diff()}点伤害。\n在本场战斗中，你每失去过1层[gold]钙铠[/gold]，伤害增加{ExtraDamage:diff()}。"),
     };
 }
 
@@ -408,7 +409,7 @@ public sealed class ProbeDefenseExperience : SariaCardModel
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new PowerVar<ProbeDefenseExperiencePower>(1m),
+        new PowerVar<ProbeDefenseExperiencePower>(2m),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
@@ -427,6 +428,6 @@ public sealed class ProbeDefenseExperience : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "防卫经验"),
-        ("description", "你在每回合第一次累计失去9层[gold]钙铠[/gold]时，抽1张牌。"),
+        ("description", "你在每回合第一次累计失去7层[gold]钙铠[/gold]时，抽2张牌。"),
     };
 }

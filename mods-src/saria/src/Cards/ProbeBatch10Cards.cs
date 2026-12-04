@@ -258,7 +258,7 @@ public sealed class ProbeSuppression : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "连续压制"),
-        ("description", "失去3层[gold]钙铠[/gold]。\n每失去1层[gold]钙铠[/gold]造成{Damage:diff()}点伤害，抽1张牌。"),
+        ("description", "失去至多3层[gold]钙铠[/gold]，每层造成{Damage:diff()}点伤害并抽1张牌。"),
     };
 }
 
@@ -349,7 +349,11 @@ public sealed class ProbeEdge : SariaCardModel
         await CardPileCmd.AddGeneratedCardToCombat(copy, PileType.Hand, Owner);
     }
 
-    protected override void OnUpgrade() => AddKeyword(CardKeyword.Retain);
+    protected override void OnUpgrade()
+    {
+        DynamicVars.Damage.UpgradeValueBy(1m);
+        AddKeyword(CardKeyword.Retain);
+    }
     public override List<(string, string)>? Localization => new()
     {
         ("title", "锋刃"),

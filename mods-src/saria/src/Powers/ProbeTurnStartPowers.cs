@@ -40,15 +40,15 @@ public sealed class ProbeDistractPower : CustomPowerModel
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new IntVar("ArmorGain", 0m),
+        new IntVar("BlockLoss", 4m),
     };
 
-    /// <summary>Called by 分神 / 分神+ after applying: 每打出一次，下回合多获得 <paramref name="amount"/> 层钙铠。</summary>
-    public void IncrementArmorGain(int amount = 1)
+    /// <summary>由分神卡设置：回合开始时要失去的格挡量。</summary>
+    public void SetBlockLoss(int amount)
     {
         AssertMutable();
-        DynamicVars["ArmorGain"].BaseValue += amount;
-        DynamicVars["ArmorGain"].PreviewValue = DynamicVars["ArmorGain"].BaseValue;
+        DynamicVars["BlockLoss"].BaseValue = amount;
+        DynamicVars["BlockLoss"].PreviewValue = amount;
     }
 
     public override async Task AfterPlayerTurnStart(PlayerChoiceContext choiceContext, Player player)
@@ -56,26 +56,23 @@ public sealed class ProbeDistractPower : CustomPowerModel
         if (player != Owner.Player || Amount <= 0)
             return;
 
-        if (Owner.Block > 0)
+        int blockLoss = DynamicVars["BlockLoss"].IntValue;
+        if (blockLoss > 0 && Owner.Block > 0)
         {
-            decimal loss = Math.Min(Amount, Owner.Block);
+            decimal loss = Math.Min(blockLoss, Owner.Block);
             if (loss > 0)
                 await CreatureCmd.LoseBlock(choiceContext, Owner, loss, null);
         }
 
-        int armour = DynamicVars["ArmorGain"].IntValue;
-        if (armour <= 0)
-            return;
-
         Flash();
-        await PowerCmd.Apply<CalciumArmorPower>(choiceContext, Owner, armour, Owner, null);
+        await PowerCmd.Apply<CalciumArmorPower>(choiceContext, Owner, Amount, Owner, null);
     }
 
     public override List<(string, string)>? Localization => new()
     {
         ("title", "分神"),
         ("description", "回合开始时，失去[gold]格挡[/gold]，获得[gold]钙铠[/gold]。"),
-        ("smartDescription", "回合开始时，失去[blue]{Amount}[/blue]层[gold]格挡[/gold]，获得[blue]{ArmorGain}[/blue]层[gold]钙铠[/gold]。"),
+        ("smartDescription", "回合开始时，失去[blue]{BlockLoss}[/blue]层[gold]格挡[/gold]，获得[blue]{Amount}[/blue]层[gold]钙铠[/gold]。"),
     };
 }
 
