@@ -70,7 +70,7 @@ public sealed class ProbeIgnite : SariaCardModel
         new PowerVar<VulnerablePower>(2m),
     };
 
-    private int Threshold => IsUpgraded ? 2 : 1;
+    private int Threshold => 1;
     private int ExtraVulnerable => IsUpgraded ? 2 : 1;
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
@@ -102,6 +102,6 @@ public sealed class ProbeIgnite : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "激发"),
-        ("description", "给予{VulnerablePower:diff()}层[gold]易伤[/gold]。\n若拥有大于等于{IfUpgraded:show:2|1}层[gold]钙铠[/gold]，则失去1层[gold]钙铠[/gold]，给予{IfUpgraded:show:2|1}层[gold]易伤[/gold]。"),
+        ("description", "给予{VulnerablePower:diff()}层[gold]易伤[/gold]。\n若拥有大于等于1层[gold]钙铠[/gold]，则失去1层[gold]钙铠[/gold]，给予{IfUpgraded:show:2|1}层[gold]易伤[/gold]。"),
     };
 }
