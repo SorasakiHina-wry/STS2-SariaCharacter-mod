@@ -16,7 +16,7 @@ namespace Saria.Powers;
 /// <summary>
 /// 钙铠 — the character's signature defensive buff.
 ///
-///   回合开始时（Early 阶段）：获得与层数相等的格挡，**然后**失去一半层数（向下取整）。
+///   回合开始时（Early 阶段）：获得与层数相等的格挡，**然后**失去一半层数（向下取整，至少 1 层）。
 ///   衰减发生在获得格挡之后、同一个 Early 阶段内；掉层会走正常的「失去钙铠」链路
 ///   （覆还 / 防卫经验 / 牵引 / 失甲类遗物都会响应）。
 ///
@@ -60,8 +60,8 @@ public sealed class CalciumArmorPower : CustomPowerModel
             return;
         }
 
-        // 获得格挡之后立刻衰减：向下取整（7 -> 3，1 -> 0，存量最终停在 1 层）
-        int loss = stacks / 2;
+        // 获得格挡之后立刻衰减：向下取整，但至少 1 层（7 -> 3，1 -> 1）
+        int loss = Math.Max(1, stacks / 2);
         if (loss > 0)
             await PowerCmd.ModifyAmount(choiceContext, this, -loss, Owner, null);
     }
