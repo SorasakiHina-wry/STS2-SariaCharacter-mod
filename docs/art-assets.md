@@ -57,7 +57,7 @@
 |---|---|
 | 尺寸 | **64×64**（源图即显示用图，不做多档） |
 | 命名 | 与 [`mods-src/saria/design/power-ids.md`](mods-src/saria/design/power-ids.md) 的英文别名一致 |
-| 数量 | 31 个 |
+| 数量 | **30 个**（`ProbeFullArmamentPlusPower` 复用 `ProbeFullArmamentPower.png`，加载器有回退） |
 
 ### 角色三张图
 

@@ -56,6 +56,9 @@
 | `ProbeEnergyGetPathPatch` | `EnergyIconHelper.GetPath(AbstractModel)` | Postfix | 取路径时回退铁甲战士真实路径，避免同步加载失败 | 无 |
 | `ProbeEnergyGetPathStringPatch` | `EnergyIconHelper.GetPath(string)` | Postfix | 同上（字符串重载），命中时打 warn | `[saria][energy-icon] GetPath(...) fell back` |
 | `ProbeEnergyHoverTipPatch` | `HoverTipFactory.ForEnergyWithIconPath` | Postfix | **能量悬停提示框图标**（原版按 res:// 路径取图，mod 加载不了） | `[saria][orb] energy hover tip icon replaced` |
+| `ProbeCardInlineEnergyIconPatch` | `NCard.UpdateVisuals` | Postfix | 卡面描述里的 `[img]` 能量图标改为 `AppendText`+`AddImage` 自绘（不依赖 ResourceLoader） | `[saria][energy-icon] inline icon inserted` |
+| `ProbeTooltipEnergyIconPatch` | `NHoverTipSet.Init` | Postfix | 遗物/状态悬停提示里的能量图标自绘 + 能量词条图标换图 | `[saria][orb] energy keyword tip icon replaced` |
+| `ProbeEnergyVarPrefixPatch` | `EnergyVar.set_ColorPrefix` | Postfix | 药水/遗物描述里的能量前缀 ironclad → saria（卡牌走下面的路径替换） | `[saria][energy-icon] EnergyVar prefix ironclad -> saria` |
 | `ProbeCardDescriptionEnergyPathPatch` `…PreviewPatch` `…UpgradePatch` | `CardModel.GetDescriptionForPile`（两个重载）、`GetDescriptionForUpgradePreview` | Postfix | 正文里的 `ironclad_energy_icon` 换成 `saria_energy_icon`（前缀取法被内联，拦不到 `GetPrefix`） | `[saria][energy-icon] card description path -> saria` |
 | `ProbeEnergyIconFormatLoader`（非 Harmony） | 注册 `ResourceFormatLoader` | — | 只认 `sprite_fonts/*_energy_icon.png`，返回运行时 24×24 贴图，让 `[img]` 原生可用 | `[saria][energy-icon] format loader registered` |
 | `ProbeCharacterSelectBgPatch` | `NCharacterSelectScreen.SelectCharacter` | Postfix | 选人界面背景换成自制图 | `[saria] character select background replaced` |
