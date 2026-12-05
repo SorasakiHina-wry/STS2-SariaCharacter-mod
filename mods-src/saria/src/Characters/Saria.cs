@@ -103,5 +103,9 @@ public sealed class Saria : PlaceholderCharacterModel
         ("eventDeathPrevention", "举起盾牌的塞雷娅绝不会倒下。"),
         ("cardsModifierTitle", "塞雷娅卡牌"),
         ("cardsModifierDescription", "塞雷娅的卡牌现在会出现在奖励和商店中。"),
+        ("goldMonologue", "不少的金币...在这个世界很需要这些..."),
+        ("aromaPrinciple", "我还要去保护那个孩子。"),
+        ("banter.alive.endTurnPing", "我已就绪。"),
+        ("banter.dead.endTurnPing", "...嘁..."),
     };
 }
