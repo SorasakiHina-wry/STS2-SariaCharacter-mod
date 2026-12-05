@@ -49,6 +49,9 @@ public sealed class Saria : PlaceholderCharacterModel
 
     public override Color NameColor => new("7FD4FF");
 
+    /// <summary>地图上手动画线的颜色（原版默认黑色）。</summary>
+    public override Color MapDrawingColor => new("7FD4FF");
+
     /// <summary>能量球上数字的描边颜色（3/3 那一圈）。</summary>
     public override Color EnergyLabelOutlineColor => new("0b3692");
 
@@ -104,7 +107,7 @@ public sealed class Saria : PlaceholderCharacterModel
         ("cardsModifierTitle", "塞雷娅卡牌"),
         ("cardsModifierDescription", "塞雷娅的卡牌现在会出现在奖励和商店中。"),
         ("goldMonologue", "不少的金币...在这个世界很需要这些..."),
-        ("aromaPrinciple", "我还要去保护那个孩子。"),
+        ("aromaPrinciple", "[sine][color=#7FD4FF]我还要去保护那个孩子。[/color][/sine]"),
         ("banter.alive.endTurnPing", "我已就绪。"),
         ("banter.dead.endTurnPing", "...嘁..."),
     };
