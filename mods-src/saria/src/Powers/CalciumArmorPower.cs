@@ -45,26 +45,40 @@ public sealed class CalciumArmorPower : CustomPowerModel
         LostThisTurn = 0;
         GainedThisTurn = 0;
 
+        // 回合开始的自然衰减：允许紧密防护挡掉
+        await ResolvePayout(choiceContext, respectTightGuard: true);
+    }
+
+    /// <summary>
+    /// 结算一次钙铠被动：按当前层数获得格挡，然后按自然衰减规则失去层数。
+    /// 卡牌（护身打击）也调用这里，保证与回合开始的衰减逻辑只有一份。
+    /// </summary>
+    /// <param name="respectTightGuard">是否让紧密防护挡掉这次衰减（只有回合开始的自然衰减才吃）。</param>
+    public async Task ResolvePayout(
+        PlayerChoiceContext choiceContext, bool respectTightGuard, CardModel? cardSource = null)
+    {
         if (Amount <= 0)
             return;
 
-        Flash();
         int stacks = Amount;
+        Flash();
         await CreatureCmd.GainBlock(Owner, stacks, ValueProp.Unpowered, null);
 
-        // 紧密防护：挡掉这一次自然衰减，并消耗 1 层
-        var guard = Owner.GetPower<ProbeTightGuardPower>();
-        if (guard != null && guard.Amount > 0)
+        if (respectTightGuard)
         {
-            Flash();
-            await PowerCmd.Decrement(guard);
-            return;
+            var guard = Owner.GetPower<ProbeTightGuardPower>();
+            if (guard != null && guard.Amount > 0)
+            {
+                Flash();
+                await PowerCmd.Decrement(guard);
+                return;
+            }
         }
 
         // 获得格挡之后立刻衰减：向下取整，但至少 1 层（7 -> 3，1 -> 1）
         int loss = Math.Max(1, stacks / 2);
         if (loss > 0)
-            await PowerCmd.ModifyAmount(choiceContext, this, -loss, Owner, null);
+            await PowerCmd.ModifyAmount(choiceContext, this, -loss, Owner, cardSource);
     }
 
     /// <summary>从卡牌获得格挡时只触发「骨矿化」补层（旧机制的衰减已移除）。</summary>

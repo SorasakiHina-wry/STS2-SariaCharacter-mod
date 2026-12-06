@@ -268,20 +268,15 @@ public sealed class ProbeGuardStrike : SariaCardModel
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
-        int armour = Owner.Creature.GetPowerAmount<CalciumArmorPower>();
-        if (armour <= 0)
+        var power = Owner.Creature.GetPower<CalciumArmorPower>();
+        if (power == null || power.Amount <= 0)
             return;
 
-        // 1) 获得等量于当前钙铠层数的格挡
-        await CreatureCmd.GainBlock(Owner.Creature, armour, ValueProp.Unpowered, play);
+        // 与回合开始的钙铠被动共用同一段结算（获得格挡 + 自然衰减）；
+        // 护身打击是主动触发，所以不让「紧密防护」挡掉这次衰减。
+        await power.ResolvePayout(ctx, respectTightGuard: false, cardSource: this);
 
-        // 2) 失去一半层数（向下取整，至少 1 层）
-        int loss = Math.Max(1, armour / 2);
-        var power = Owner.Creature.GetPower<CalciumArmorPower>();
-        if (power != null)
-            await PowerCmd.ModifyAmount(ctx, power, -loss, Owner.Creature, this);
-
-        // 3) 造成当前格挡值的伤害
+        // 造成当前格挡值的伤害
         int damage = (int)Owner.Creature.Block;
         if (damage <= 0)
             return;
