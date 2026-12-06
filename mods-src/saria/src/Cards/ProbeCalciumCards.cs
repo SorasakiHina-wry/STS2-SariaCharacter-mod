@@ -62,13 +62,13 @@ public sealed class ProbeHardening : SariaCardModel
 public sealed class ProbeIgnite : SariaCardModel
 {
     public ProbeIgnite()
-        : base(1, CardType.Attack, CardRarity.Basic, TargetType.AnyEnemy)
+        : base(0, CardType.Skill, CardRarity.Basic, TargetType.AnyEnemy)
     {
     }
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new DamageVar(7m, ValueProp.Move),
+        new DamageVar(4m, ValueProp.Move),
     };
 
     private int ExtraVulnerable => IsUpgraded ? 3 : 2;

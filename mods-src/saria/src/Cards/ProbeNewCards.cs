@@ -90,37 +90,29 @@ public sealed class ProbeDeploy : SariaCardModel
 [Pool(typeof(ProbeCardPool))]
 public sealed class ProbePowderize : SariaCardModel
 {
-    public ProbePowderize() : base(1, CardType.Skill, CardRarity.Common, TargetType.AllEnemies) { }
+    public ProbePowderize() : base(0, CardType.Skill, CardRarity.Common, TargetType.Self) { }
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new PowerVar<VulnerablePower>(2m),
+        new PowerVar<ProbeNextTurnArmorPower>(5m),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
-
-        // 失去至多 2 层（不足时扣完）
-        await ProbeCardKit.SpendArmor(ctx, this, 2);
-
-        foreach (var enemy in CombatState.HittableEnemies)
-        {
-            await PowerCmd.Apply<VulnerablePower>(ctx, enemy, DynamicVars.Vulnerable.BaseValue, Owner.Creature, this);
-        }
+        await PowerCmd.Apply<ProbeNextTurnArmorPower>(
+            ctx, Owner.Creature, DynamicVars["ProbeNextTurnArmorPower"].BaseValue, Owner.Creature, this);
     }
 
-    protected override void OnUpgrade() => DynamicVars.Vulnerable.UpgradeValueBy(1m);
+    protected override void OnUpgrade() => DynamicVars["ProbeNextTurnArmorPower"].UpgradeValueBy(2m);
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
-        HoverTipFactory.FromPower<VulnerablePower>(),
         HoverTipFactory.FromPower<CalciumArmorPower>(),
-        HoverTipFactory.Static(StaticHoverTip.Block),
     };
     public override List<(string, string)>? Localization => new()
     {
         ("title", "粉末化"),
-        ("description", "失去2层[gold]钙铠[/gold]。\n给予所有敌人{VulnerablePower:diff()}层[gold]易伤[/gold]。"),
+        ("description", "在下个回合获得{ProbeNextTurnArmorPower:diff()}层[gold]钙铠[/gold]。"),
     };
 }
 
@@ -204,7 +196,7 @@ public sealed class ProbeInject : SariaCardModel
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new BlockVar(4m, ValueProp.Move),
+        new BlockVar(6m, ValueProp.Move),
         new PowerVar<CalciumArmorPower>(5m),
     };
 

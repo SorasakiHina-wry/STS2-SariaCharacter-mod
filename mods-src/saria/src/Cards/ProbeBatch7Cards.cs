@@ -204,31 +204,38 @@ public sealed class ProbeStrategicEnd : SariaCardModel
 [Pool(typeof(ProbeCardPool))]
 public sealed class ProbeTangle : SariaCardModel
 {
-    public ProbeTangle() : base(1, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy) { }
-
-    public override bool GainsBlock => true;
+    public ProbeTangle() : base(0, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy) { }
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new DamageVar(4m, ValueProp.Move),
+        new DamageVar(3m, ValueProp.Move),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         ArgumentNullException.ThrowIfNull(play.Target, "cardPlay.Target");
 
-        var attack = await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
+        await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
             .FromCard(this, play)
             .Targeting(play.Target)
             .WithHitFx("vfx/vfx_attack_blunt")
             .Execute(ctx);
-
-        decimal total = attack.Results.SelectMany(r => r).Sum(r => r.TotalDamage + r.OverkillDamage);
-        if (total > 0)
-            await PowerCmd.Apply<CalciumArmorPower>(ctx, Owner.Creature, total, Owner.Creature, this);
     }
 
-    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(3m);
+    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(2m);
+
+    /// <summary>获得钙铠时，如果不在手牌里，就回到手牌（参照储君「如此甚好」）。</summary>
+    public override async Task AfterPowerAmountChanged(
+        PlayerChoiceContext choiceContext, PowerModel power, decimal amount, Creature? applier, CardModel? cardSource)
+    {
+        if (power is not CalciumArmorPower armour || armour.Owner != Owner.Creature || amount <= 0)
+            return;
+
+        if (Pile.Type == PileType.Hand)
+            return;
+
+        await CardPileCmd.Add(this, PileType.Hand);
+    }
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
@@ -237,7 +244,7 @@ public sealed class ProbeTangle : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "缠斗"),
-        ("description", "造成{Damage:diff()}点伤害。\n获得等量于所造成伤害的[gold]钙铠[/gold]。"),
+        ("description", "造成{Damage:diff()}点伤害。每当你获得[gold]钙铠[/gold]时，将这张牌放入你的[gold]手牌[/gold]。"),
     };
 }
 
@@ -359,44 +366,30 @@ public sealed class ProbeOverclock : SariaCardModel
 [Pool(typeof(ProbeCardPool))]
 public sealed class ProbeResonance : SariaCardModel
 {
-    private const string HitsKey = "CalculatedHits";
-
-    public ProbeResonance() : base(1, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy) { }
-
-    public override IEnumerable<CardKeyword> CanonicalKeywords => new[] { CardKeyword.Retain };
+    public ProbeResonance() : base(0, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy) { }
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new DamageVar(2m, ValueProp.Move),
-        new CalculationBaseVar(0m),
-        new CalculationExtraVar(1m),
-        new CalculatedHitCountVar(HitsKey).WithMultiplier((card, _) =>
-            CombatManager.Instance.History.Entries
-                .OfType<PowerReceivedEntry>()
-                .Where(e => e.Power is CalciumArmorPower
-                            && e.Actor == card.Owner.Creature
-                            && e.Amount > 0
-                            && e.HappenedThisTurn(card.CombatState))
-                .Sum(e => (int)e.Amount)),
+        new DamageVar(3m, ValueProp.Move),
+        new DynamicVar("PerArmor", 1m),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         ArgumentNullException.ThrowIfNull(play.Target, "cardPlay.Target");
 
-        int hits = (int)((CalculatedVar)DynamicVars[HitsKey]).Calculate(play.Target);
-        if (hits <= 0)
-            return;
+        var armour = Owner.Creature.GetPower<CalciumArmorPower>();
+        int gained = armour?.GainedThisTurn ?? 0;
+        int damage = (int)DynamicVars.Damage.BaseValue + gained * (int)DynamicVars["PerArmor"].BaseValue;
 
-        await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
+        await DamageCmd.Attack(damage)
             .FromCard(this, play)
             .Targeting(play.Target)
-            .WithHitCount(hits)
             .WithHitFx("vfx/vfx_attack_blunt")
             .Execute(ctx);
     }
 
-    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(1m);
+    protected override void OnUpgrade() => DynamicVars["PerArmor"].UpgradeValueBy(1m);
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
@@ -406,7 +399,7 @@ public sealed class ProbeResonance : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "共振"),
-        ("description", "在本回合每获得1层[gold]钙铠[/gold]，就造成{Damage:diff()}点伤害一次。"),
+        ("description", "造成{Damage:diff()}点伤害。\n在本回合每获得过1层[gold]钙铠[/gold]，伤害提高{PerArmor:diff()}。"),
     };
 }
 

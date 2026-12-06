@@ -190,27 +190,29 @@ public sealed class ProbeReshape : SariaCardModel
 [Pool(typeof(ProbeCardPool))]
 public sealed class ProbeRefine : SariaCardModel
 {
-    public ProbeRefine() : base(1, CardType.Skill, CardRarity.Uncommon, TargetType.Self) { }
+    public ProbeRefine() : base(0, CardType.Skill, CardRarity.Uncommon, TargetType.Self) { }
 
-    private int ArmorCost => 4;
+    private int Threshold => IsUpgraded ? 3 : 6;
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new EnergyVar(3),
+        new EnergyVar(1),
+        new EnergyVar("EnergyBonus", 2),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
+        await PlayerCmd.GainEnergy(DynamicVars.Energy.BaseValue, Owner);
 
         var armour = Owner.Creature.GetPower<CalciumArmorPower>();
-        if (armour == null || armour.Amount < ArmorCost)
-            return; // 条件不足：可以打出，但没有效果
+        if (armour == null || armour.Amount < Threshold)
+            return;
 
-        await PowerCmd.ModifyAmount(ctx, armour, -ArmorCost, Owner.Creature, this);
-        await PlayerCmd.GainEnergy(DynamicVars.Energy.BaseValue, Owner);
+        await PowerCmd.ModifyAmount(ctx, armour, -Threshold, Owner.Creature, this);
+        await PlayerCmd.GainEnergy(DynamicVars["EnergyBonus"].BaseValue, Owner);
     }
 
-    protected override void OnUpgrade() => DynamicVars.Energy.UpgradeValueBy(1m);
+    protected override void OnUpgrade() { }
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
@@ -219,7 +221,7 @@ public sealed class ProbeRefine : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "精炼"),
-        ("description", "若拥有大于等于4层[gold]钙铠[/gold]，则失去4层[gold]钙铠[/gold]，获得{Energy:energyIcons()}。"),
+        ("description", "获得{Energy:energyIcons()}。\n若拥有大于等于{IfUpgraded:show:3|6}层[gold]钙铠[/gold]，则失去{IfUpgraded:show:3|6}层[gold]钙铠[/gold]，获得{EnergyBonus:energyIcons()}。"),
     };
 }
 

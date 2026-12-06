@@ -145,14 +145,15 @@ public sealed class ProbeFullSalvo : SariaCardModel
 [Pool(typeof(ProbeCardPool))]
 public sealed class ProbeChargeUp : SariaCardModel
 {
-    public ProbeChargeUp() : base(1, CardType.Skill, CardRarity.Uncommon, TargetType.Self) { }
+    public ProbeChargeUp() : base(0, CardType.Skill, CardRarity.Uncommon, TargetType.Self) { }
 
-    /// <summary>失去的钙铠层数：基础 4，升级 2。</summary>
-    private int ArmorCost => IsUpgraded ? 1 : 2;
+    public override IEnumerable<CardKeyword> CanonicalKeywords => new[] { CardKeyword.Exhaust };
+
+    private const int ARMOR_COST = 2;
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new PowerVar<StrengthPower>(3m),
+        new PowerVar<StrengthPower>(2m),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
@@ -160,14 +161,14 @@ public sealed class ProbeChargeUp : SariaCardModel
         var armour = Owner.Creature.GetPower<CalciumArmorPower>();
         if (armour != null && armour.Amount > 0)
         {
-            int loss = Math.Min(ArmorCost, armour.Amount);
+            int loss = Math.Min(ARMOR_COST, armour.Amount);
             await PowerCmd.ModifyAmount(ctx, armour, -loss, Owner.Creature, this);
         }
 
         await PowerCmd.Apply<StrengthPower>(ctx, Owner.Creature, DynamicVars["StrengthPower"].BaseValue, Owner.Creature, this);
     }
 
-    protected override void OnUpgrade() { }
+    protected override void OnUpgrade() => DynamicVars["StrengthPower"].UpgradeValueBy(1m);
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
@@ -177,7 +178,7 @@ public sealed class ProbeChargeUp : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "充能"),
-        ("description", "失去{IfUpgraded:show:1|2}层[gold]钙铠[/gold]。\n获得{StrengthPower:diff()}点[gold]力量[/gold]。"),
+        ("description", "失去2层[gold]钙铠[/gold]。\n获得{StrengthPower:diff()}点[gold]力量[/gold]。"),
     };
 }
 

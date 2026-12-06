@@ -43,6 +43,7 @@ public sealed class CalciumArmorPower : CustomPowerModel
             return;
 
         LostThisTurn = 0;
+        GainedThisTurn = 0;
 
         if (Amount <= 0)
             return;
@@ -86,6 +87,9 @@ public sealed class CalciumArmorPower : CustomPowerModel
     /// <summary>本回合累计失去过的钙铠层数（覆还的动态描述用），回合开始时清零。</summary>
     public int LostThisTurn { get; private set; }
 
+    /// <summary>本回合累计获得过的钙铠层数（共振用），回合开始时清零。</summary>
+    public int GainedThisTurn { get; private set; }
+
     /// <summary>
     /// Tracks armour gained/lost so other cards can react:
     ///   共振  — every gained stack deals damage once
@@ -105,6 +109,7 @@ public sealed class CalciumArmorPower : CustomPowerModel
         {
             int gained = (int)amount;
             TotalGainedThisCombat += gained;
+            GainedThisTurn += gained;
 
             var practice = Owner.GetPower<ProbePracticePower>();
             if (practice != null)

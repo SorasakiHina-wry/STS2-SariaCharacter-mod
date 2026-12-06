@@ -92,14 +92,14 @@ public sealed class ProbeArm : SariaCardModel
 [Pool(typeof(ProbeCardPool))]
 public sealed class ProbeCautious : SariaCardModel
 {
-    public ProbeCautious() : base(1, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy) { }
+    public ProbeCautious() : base(0, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy) { }
 
     public override bool GainsBlock => true;
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
         new DamageVar(2m, ValueProp.Move),
-        new BlockVar(4m, ValueProp.Move),
+        new BlockVar(2m, ValueProp.Move),
         new PowerVar<CalciumArmorPower>(2m),
     };
 
@@ -113,7 +113,8 @@ public sealed class ProbeCautious : SariaCardModel
 
     protected override void OnUpgrade()
     {
-        DynamicVars.Damage.UpgradeValueBy(3m);
+        DynamicVars.Damage.UpgradeValueBy(1m);
+        DynamicVars.Block.UpgradeValueBy(1m);
         DynamicVars["CalciumArmorPower"].UpgradeValueBy(1m);
     }
 
@@ -154,8 +155,8 @@ public sealed class ProbeLegArmor : SariaCardModel
 
     protected override void OnUpgrade()
     {
-        DynamicVars.Block.UpgradeValueBy(1m);
-        DynamicVars["CalciumArmorPower"].UpgradeValueBy(1m);
+        DynamicVars.Block.UpgradeValueBy(2m);
+        DynamicVars["CalciumArmorPower"].UpgradeValueBy(2m);
         DynamicVars["ProbeLegArmorPower"].UpgradeValueBy(1m);
     }
 
