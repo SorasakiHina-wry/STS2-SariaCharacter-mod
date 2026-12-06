@@ -62,7 +62,7 @@ public sealed class ProbeHardening : SariaCardModel
 public sealed class ProbeIgnite : SariaCardModel
 {
     public ProbeIgnite()
-        : base(0, CardType.Skill, CardRarity.Basic, TargetType.AnyEnemy)
+        : base(0, CardType.Attack, CardRarity.Basic, TargetType.AnyEnemy)
     {
     }
 
