@@ -1,0 +1,808 @@
+{
+  "version": 1,
+  "rule": "同名的 new-cards 优先，缺失时回退 cards；输出为 500x380（先古 820x1146）压缩图",
+  "generated_at": "2026-12-06T16:41:10+00:00",
+  "cards": {
+    "ProbeAcidResist": {
+      "source": "new-cards",
+      "source_sha256": "f297ba64a1328534832c4c249d206635b51a1cd60e5a2ba658c62ef276a54fa4",
+      "output_sha256": "3b5a6fb5f4fd8a67d994b3738095d3474313ab459f7ffe138f4ae190a6438e3b",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeAmmoDose": {
+      "source": "new-cards",
+      "source_sha256": "73dd9b411b5aa0e24de72b6916dbd39117621f23d070bb03a8bc5e36f0eafdfd",
+      "output_sha256": "fd67fe59a923c75940da005efb233950d2b3a554626e3c74270fb97863e2b515",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeAmmoniaRecovery": {
+      "source": "new-cards",
+      "source_sha256": "8076c763939982b209b1ca8a83b89f28f0226444476cf0c906af5ddc6d612aec",
+      "output_sha256": "425c2484a04356af0003de6e65e9c75c7320310353455fb9814c31ab1c51b176",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeAnnihilation": {
+      "source": "cards",
+      "source_sha256": "6bf9acb9b511a70f1bcc40e93792a3a5c60945c07bd2d659996241fc76ea002a",
+      "output_sha256": "b074b22db2c2d964590bc4ed534ec30dbcbf64c6231d429f6b296ed3f3be595a",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeArm": {
+      "source": "new-cards",
+      "source_sha256": "ca4e076feee4861d5c1b11d2706c93d0c4f9ecdca6352f16ed83d5fd31b8e4ec",
+      "output_sha256": "82dc7cfbbee6016b59111236d9ac2a90916f0cd415064140a95f8b087451c72f",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeArmguard": {
+      "source": "new-cards",
+      "source_sha256": "c0a8e774100c8639430fa86732d7e051f86551eb6a482b5d34b566310e4287b6",
+      "output_sha256": "b00ed6f0f0024ce595488e74248bb5b72565be3c0be97dae9c4dfd97c21fe51f",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeBoneMineralize": {
+      "source": "cards",
+      "source_sha256": "91d7a4bb2734d3afd6dcf86f09f9a2ae35f1a106fcab8bf7b632aaddd8d5ef8b",
+      "output_sha256": "6dcd216e2da7becd726f9d9c2a672db02147dc271ce4b9363bd1e7db0e17e3c8",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeBoxingGloves": {
+      "source": "new-cards",
+      "source_sha256": "a15f4ea9fe11bddef883dec64aa11b61d05532439a09299b2de35522ad62e8ca",
+      "output_sha256": "594234abe451550d0ee835f1fd96caa9162c530bf90af63204cc1570c40ecaa5",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeBrawl": {
+      "source": "new-cards",
+      "source_sha256": "83f190e13bf191fc69eedaef2ec2d799966e0f703cd62c23fe32a1f1f657500e",
+      "output_sha256": "e6a91f70b72b4f9cdcae72e350d0c442a9f4b44af6c9364367d6f3d27e465326",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeBreach": {
+      "source": "cards",
+      "source_sha256": "5cec5365808a291acf5712ee942031d5d8e6d53a480d9879999b742a62fe49e3",
+      "output_sha256": "169984515697fd0054fc8c2357259db026ecd0b7789fd8327a740f191e6f37e3",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeBurn": {
+      "source": "new-cards",
+      "source_sha256": "54baace3c50c91eed87b2f4754d7a4507fcdd241c478097e669f9c5520f46cb2",
+      "output_sha256": "af9266badf3d6ce8f7704a5dd2b06f76ace1da44b1490dca4bb088ecf50bebe0",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeCalcify": {
+      "source": "new-cards",
+      "source_sha256": "1b322a96785725ebf77bae05bc428251f2d0e410a9ee186234f0b4d5aa9e7b8d",
+      "output_sha256": "5a6ea1a90b213d61bfe1d08c3d08254667e0df8584c3ce7230ee0e7db512a30d",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeCapture": {
+      "source": "cards",
+      "source_sha256": "58bd1f47b472a27765386c6d253ecad95dc972c75ea7b8214e16d0aeeb66e969",
+      "output_sha256": "00cdc6400eaed26a214178b1b5fe1e08ec845e48963de5ceab849be03c53db8c",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeCausticize": {
+      "source": "cards",
+      "source_sha256": "0bb83adebf2a5f4d609f26808c43ba7fa3c30258869f39a3400c93ab2d471bc8",
+      "output_sha256": "a8fef45674f9e849f0e0810399e3d8b3e879b7104c8f08b3a0de10c232a36fb3",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeCautious": {
+      "source": "cards",
+      "source_sha256": "7f51956db37050efc201538df99a554186eaf31eb580c3808a52782006da05dc",
+      "output_sha256": "a40fa79c0da9b5ae24be25a12fb8bc04fe8b96123288c2760d4bf4a4efd27616",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeChargeSuit": {
+      "source": "cards",
+      "source_sha256": "9819f246fbc0f5b60f5d167ebec2b676b0b5571d48181cf4b5e84a0847dc1afb",
+      "output_sha256": "72cb5acdf5299bf4b6d2859f7bb8d8fed2849d715afed676d4abd5e785771221",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeChargeUp": {
+      "source": "cards",
+      "source_sha256": "523b20437fec185f1f9dc4927e43f4707634093e096318116a468b13f25d71a3",
+      "output_sha256": "d6417e9f66523a36f0c79c40c977a5a98277d74e6cfccb833d370fddfc1cada1",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeClarify": {
+      "source": "new-cards",
+      "source_sha256": "c501cd3edb5133526104ad36a81ae3eebfcb638747a7660d270dca1e574bf8b8",
+      "output_sha256": "d76214f79c25d093f091905454558e33940b9b0ddfa457f4da4c88988b4c47bf",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeCondense": {
+      "source": "new-cards",
+      "source_sha256": "1be066adba49203c880c858155be48ddce63e23e3174f07b4e4c30998c585374",
+      "output_sha256": "ded37c50d81cd1007fba2688e1c9e6aeab06658a5d3ea43bdd3082ddce767b84",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeCoverGen": {
+      "source": "new-cards",
+      "source_sha256": "38bf0d1d8f12c7351823fcd769ed39091f1d554c56802abb081b96bd2a45c75c",
+      "output_sha256": "56bf9f39d2f95601900e6e3d839f3a31d798f1fd3c2d86f6f689254b491a155a",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeCycle": {
+      "source": "new-cards",
+      "source_sha256": "30970d2a9078e2d20115d2be394ff65b29102f0d1c8433d2daac7c3554e4ae8c",
+      "output_sha256": "a49714ca87be9bfaae67b199d61eface56f97bea33253860466fdd55c60ea3b3",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeDecomposition": {
+      "source": "new-cards",
+      "source_sha256": "8eb8eadb063765c62f291f9e3ad57405d488b47095b327a631a709f002d6a1b6",
+      "output_sha256": "34f2f2a74df5a9d2bd883c5d965ea33f3b5fe7ed85aa344b27a05c198548c10d",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeDefend": {
+      "source": "new-cards",
+      "source_sha256": "8fe5d01e7d27c04fba3c8baabcc6734a4c590ac881832f5647f62c8cf270fd1d",
+      "output_sha256": "aa26e73b1f83d999b2e01e310c5a791d63254641dfbb873ef40387dcdd5853c4",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeDefenseExperience": {
+      "source": "new-cards",
+      "source_sha256": "e71bf29f6856f05eb81addb9cbc10d2b5d265139d57cf05e68be548f20ae158a",
+      "output_sha256": "a061eba8ac1932977091041a70ebf3cd2e7626f6ce7b4759a48e04e4e4bb08cb",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeDeploy": {
+      "source": "new-cards",
+      "source_sha256": "3c37f7191920062a75a704d30833f4887e880fc2fdd124979dee4d8fc17a53f8",
+      "output_sha256": "c46fcca5a1073cfefb960891af98897314dba09ee4329fdab84ee7a861617bd8",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeDetonate": {
+      "source": "new-cards",
+      "source_sha256": "25df42bf1d5513cf35a03897e0d73f14fb51471035126e349abe23c0b747766b",
+      "output_sha256": "9b8f08e0b0611892154186ba4216adee3d550974a1258b49b2c5b9c886d8d507",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeDisorder": {
+      "source": "new-cards",
+      "source_sha256": "be97a480ede0c9c711b022bc736405a316b9faf1996f0da73e891cb7bd2d0da6",
+      "output_sha256": "389021b2dede2993ff8862d637413442efeef7e48345beb998bf1f93d61f9f07",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeDistract": {
+      "source": "new-cards",
+      "source_sha256": "42fe8b94e27bf09a770638f86a773c2a0e61699d827a1c9e513d3e7a6aae66a3",
+      "output_sha256": "ee5083769e1dcd7f6098ea5e357a1d586fbd34d26382c0630b5824a753bd17c4",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeDragonForm": {
+      "source": "cards",
+      "source_sha256": "9a9dc6f9426e8ed0332f7e2f0370d62e20e059ea3107ce439873de4ce1db741b",
+      "output_sha256": "b2669f56c240f47e7a83cd553e274a571a7cd515504c2ef5154b14019c8db9e0",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeEdge": {
+      "source": "new-cards",
+      "source_sha256": "811ce82c586c80f8479d91d8a3e0bee0f7f09832e913774f803693a105bc9ee6",
+      "output_sha256": "6a2a435f8dabd5efdc21c04c81558ef0ef447ec5e1a62968edd28dd18d47936f",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeElectrum": {
+      "source": "new-cards",
+      "source_sha256": "251189c1f81cedf68ab9042caadb081e0e835ac36b6e142c54e70fd57dab2200",
+      "output_sha256": "8858ebea10994c2d1d9ce9632c2632ccddab95b17f90ecb739123f587df717d5",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeEmergencyOrder": {
+      "source": "new-cards",
+      "source_sha256": "eb346ac7f400ca43c04c2db351b9db5f39dcbf17d32408dd85e310a01ae6c770",
+      "output_sha256": "7f6a216aa53fd4247ac4e0ad18e6985c0873aa239f08bbc69c8a80bd530685ec",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeEnamel": {
+      "source": "new-cards",
+      "source_sha256": "562839119e047ba97146db6e5ff28e29417d9fb2835a0934ad363cc50d80d124",
+      "output_sha256": "001941c4226a9778b0917dd5efc5d60dcb695e2cfd4c60587a8c3fe2f8cc899b",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeEncapsulate": {
+      "source": "new-cards",
+      "source_sha256": "3751d5cb1e6a0be6d973126fbd7e740094d2eb718d1f1adbb4b638e37758a8be",
+      "output_sha256": "cebeb68a140e080e1c884186b1972686f73c608b1ef103bd93f13fa50804f198",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeEncircle": {
+      "source": "new-cards",
+      "source_sha256": "894a0e3376a17454efde0cd62b840090e61ba926c45f39e44268f35c121805da",
+      "output_sha256": "24e40561afccef79f1232f91f942c7c5ccd04448b637eebe5ed2a228bbef7248",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeFirstAid": {
+      "source": "new-cards",
+      "source_sha256": "64a424b6bd47310aefbc9b325e4d70abbca5532924fa1af324aacc23a63538db",
+      "output_sha256": "a7ec0b55a180c97d2b4745ef6d8daa9f9f63e413c74422402ce445ad9932eea8",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeFocusMind": {
+      "source": "new-cards",
+      "source_sha256": "11399911e1dccf9a29e0b0a14e8dec0339971134847461cae96e78ca4b30f5b8",
+      "output_sha256": "a8920fd6253d3bb44430b10bbd58ab23086e192a049f07602678d5658a7b9c42",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeForcedWake": {
+      "source": "new-cards",
+      "source_sha256": "169b84a336e06a16aba88e51628d74cb2dcd18b61a4c040ea6b7498ad022899e",
+      "output_sha256": "eb567b50be60aaa343d944f8a1aa2c030cabafeb78752575bfedcceb7b94fdff",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeFounder": {
+      "source": "new-cards",
+      "source_sha256": "bd2349bfeb4b62564e29ab0879d76dda0f1a7de8eac729956c97e062922ade48",
+      "output_sha256": "3fb144e3a8a4e12a5772f5af73fd7f9ba5d180afb8545d974a618544aa2b9222",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeFullArmament": {
+      "source": "new-cards",
+      "source_sha256": "f4e143a7e099f75bb9f94ca298aadfa48c109151d6ef529c308be2af6467871a",
+      "output_sha256": "d3cdc48f588fdf8a55e500949fb0ea02ff4fad5f1f22139affc45c8442d3a216",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeFullSalvo": {
+      "source": "new-cards",
+      "source_sha256": "d63ca1a9eb2d74e9c48077b14bc31b4fc0d279d3bad09a77e60c2cf43271e184",
+      "output_sha256": "f61774dee1dbb8d4c87f0a25c74b4e492cc54cb18adfe31b8deaa0e6f42d335b",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeGuardStrike": {
+      "source": "new-cards",
+      "source_sha256": "ab45a9bbd2d29996f988ddcae9a1c791a81ba25564f3098556f11e45f4294c73",
+      "output_sha256": "daf3be248d0c68677d0e5f5e9faaf5a300b838430ba63c4f66a1f3978d655971",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeHardening": {
+      "source": "new-cards",
+      "source_sha256": "cd4ae9b4872417369a935187c0ad96a11a7f3a7e1ec9ec721f9e1100d83d0e34",
+      "output_sha256": "613182aa74d14a21d126b21be22241f57a5a38985117b78050c34eda9b95ff93",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeHeavyPunch": {
+      "source": "new-cards",
+      "source_sha256": "bac6d6117308cb7390f9ac607ae3f846a71421be895921523b8132a9c3aeab8b",
+      "output_sha256": "d601f405d73b41428c3f5b797fc927fa4ad1a79db603a3bad7cc9b2342b0c94c",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeHemostasis": {
+      "source": "new-cards",
+      "source_sha256": "831f376829d5eab17eacd4371a0260db604d1e943a6bd1ed73762b05523ff6b1",
+      "output_sha256": "892e2b5cf0f5a3e5b560356b482ecc6ca76934be9d8df3bf2982c84b6c330d86",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeIgnite": {
+      "source": "new-cards",
+      "source_sha256": "602ea3bdf34963df4f3b5d031effce80adce1d8f3e847d9a0abce9c47d40a333",
+      "output_sha256": "31640260e5eacf97b6c44baf2ad82d471eaa58f208d58aa0ec0aea1ba6befb1e",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeImpale": {
+      "source": "new-cards",
+      "source_sha256": "3c577aa3cecb91c3672d353985655587dbd8be05c0dc09ab949884af3333f1d4",
+      "output_sha256": "a69e91e30dceb91f0bc98db563947627233091df2ee3c2f419f9e390760f5603",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeImprint": {
+      "source": "new-cards",
+      "source_sha256": "70bae5de098b360706b944940afbe79a368a1925c9cde40b1625a4d0fb731656",
+      "output_sha256": "d91d72592fece57393b79a5000e01190e0b81b968f69d4dbadfb750f0f0c6615",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeInduce": {
+      "source": "new-cards",
+      "source_sha256": "35b532975795a3de876b26eca229d970e37c806b93a4af46a6ffe9e27927a150",
+      "output_sha256": "ee66368b1b903beb9c1aa718b244a00d508a20c9838204018d797ed38e6c0c3a",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeInject": {
+      "source": "new-cards",
+      "source_sha256": "42819fc3dcfcca87ef0d96dfe2e845529117ad5382b0f2435682a0fa0ce69907",
+      "output_sha256": "c2517ff6264f007721cc6a41522e5dc5e4f84e4b73b5521325bf9615e9c5dc7e",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeInsight": {
+      "source": "cards",
+      "source_sha256": "5d813aeca7b4bf14ac4a556d12bd272cbc604f536776381cdceeb37245e5640a",
+      "output_sha256": "dd8787fea284009d90038de4161694556d8e55f19de653d6c30c51fa3d0d07be",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeLegArmor": {
+      "source": "new-cards",
+      "source_sha256": "2549abee41f77cf4baff1e4966060ff268cdeda7ad8128200a2267ae720c5567",
+      "output_sha256": "36879dfd6ff93ac390626a86c5bb3191aeb79694cf175132b71cfc38ae3dee90",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeLimit": {
+      "source": "new-cards",
+      "source_sha256": "7f34c3958641fb5ccfc98bf74f3ad2451a08bd1d0f5821d48bb7795eb17683de",
+      "output_sha256": "c0c2cfcbc27dc3868478ba473db3ee38efd4d347d31c29d76449c7123f80b507",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeLiveAmmo": {
+      "source": "new-cards",
+      "source_sha256": "7327e37f68486860492826145990cc80daf1e2bc528cc31ab7cdd7aebcb12a52",
+      "output_sha256": "af491dd5df33e37ffb534a70cf08f3c3a2985482a3a43d10d2ad1d70f91d89de",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeLowStance": {
+      "source": "new-cards",
+      "source_sha256": "bef3184723a9a9fc7ab323839d28797d14f5224714644ffcc5768656935073ab",
+      "output_sha256": "5b4d5869bf7948af1f8a80f8ef67cd6a4cefbacd165f3ad754a9429cad21b222",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeNerveJamming": {
+      "source": "new-cards",
+      "source_sha256": "2059d229b495a49c7cdfa328e0cbfdc46129b4c8e76aa1ea63c79d7a8fc82ec2",
+      "output_sha256": "82f9ee36e59d158d4fa80b3ac6f8dd080dddd6f740561e791fb9d9166aa53487",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeOsmosis": {
+      "source": "cards",
+      "source_sha256": "232ceea78036db203b6ad1cb80b5aff99a1e6042dbccd757edba51839fd52639",
+      "output_sha256": "36c43d140de44361d35ab9e08841ac81c536130edcf1c14a099ce8af0fe2b0b2",
+      "size": [
+        820,
+        1146
+      ]
+    },
+    "ProbeOverclock": {
+      "source": "cards",
+      "source_sha256": "32fd25b3e466c642b29441297c4f0dadf851de565642640fe7230162fcf12507",
+      "output_sha256": "a9af11398a0f448ecd5b23b3b4f5d84cd09c6e639b83023918e213bf93fb6b59",
+      "size": [
+        820,
+        1146
+      ]
+    },
+    "ProbePortableSeal": {
+      "source": "new-cards",
+      "source_sha256": "004cc8ad6ef8679c66513b25594bb67f6b1d47efe840bdd4b27620992cc93a6d",
+      "output_sha256": "ecc4f4b3a78feafe54e48d3811d541cc357e684e5ebc4f02aa2cd27ea7663df8",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbePowderize": {
+      "source": "new-cards",
+      "source_sha256": "f8e214971cf611216eef9ebdca7f62c8ae62031de3f613d4f715eff97b0e2c0b",
+      "output_sha256": "12b9ddf4121b31f898ee9323cd53748c3f350272f59753c16b69d8d5d41f2578",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbePractice": {
+      "source": "new-cards",
+      "source_sha256": "3f236741c4320a40db3a1a8eccd8d888abf49e6425311a6dff0173089bc8c5de",
+      "output_sha256": "7f3dd14f9ca3fc978d258ae8ba4550d0d131a72b17f2ac59c8b9d46a594523d6",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbePrecision": {
+      "source": "new-cards",
+      "source_sha256": "b52904494c3205c759be4b9351f17b067d8eab3b5b5aa5a0ce4aecde1e8da3a8",
+      "output_sha256": "315a89c7e80c5a2cbdca63f4f82269b092da1dd9844e7fbf12a74a840aca977e",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbePuffUp": {
+      "source": "new-cards",
+      "source_sha256": "df53c51c2faef7ec35cfb3dae01e2e3a13c91707a75eed4d586ad9b244bdea22",
+      "output_sha256": "0a95e2f1a3db113e4da27018774e433dd16e9a0cf2fc7690b0adba2191b7d591",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbePunch": {
+      "source": "new-cards",
+      "source_sha256": "5662e494c637126eb52d3039fd455ddc171b4921bd3f136143eacb6b1c538bfb",
+      "output_sha256": "f0c82a2430bfb52b3298a4cfdd61579dafff1c74109f3175be1079e5318d4364",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeRefine": {
+      "source": "new-cards",
+      "source_sha256": "3be520b5ebacc514c416d9ebe39155c7037c01fca27e19a8a023d4eb70739ce5",
+      "output_sha256": "44f12f378d5d3c417d5860a2613d4c0a1d338f932c312b2eadbcc573f0f2c257",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeRehearsal": {
+      "source": "new-cards",
+      "source_sha256": "910834d6c8b1c8d9ae57165fe927e6f17c60758a1e96004f7f9dec810e5702b8",
+      "output_sha256": "36a4dd1cdb38a0d73f28341e8ce8593c0614704937e82b52fd2df8c49ea41b83",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeReshape": {
+      "source": "new-cards",
+      "source_sha256": "28918f8506d30c36287c8363e4ed0fdf9d46c4616ec17bebd5cfffaae5ea2680",
+      "output_sha256": "3303eb1dd1b7ab8912f548e6e3592e16e6e8e6d48c50ab3dd33365d3a431bbd6",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeResonance": {
+      "source": "new-cards",
+      "source_sha256": "df7593c35506498ece546c00ddb5d99dab80df572ae60d21049db6cd0b0753f0",
+      "output_sha256": "eb6bef4918fcf2757ed4f4eebdd6df9b60279392e6730440a0c11e45bd6a0a68",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeReturn": {
+      "source": "new-cards",
+      "source_sha256": "e66dffb06c9e0c13121be0e4ae3d0c5dcd62a8db0abad27c0d6a846d931d5956",
+      "output_sha256": "65cd9f7fb6a553b0a1a1776a07f0ac6499e8da7ce8e35786a1a9430d8f5ad0ec",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeRushPunch": {
+      "source": "new-cards",
+      "source_sha256": "d191b52df79034ea8fe555f6ac29d9990047ef6059969fb4a05cfa120dbb7479",
+      "output_sha256": "fdd36a93f9eccd1ee514ab145db2f57d1eb8648456adee11f2db9ea657e05463",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeShieldBash": {
+      "source": "new-cards",
+      "source_sha256": "36b08ea5d3766ec4ed2c7a765f3624f8c979208a12113479fb8e88cf64c5402e",
+      "output_sha256": "9cdcac15a046edb54da02d5e87f5660054980a8807e53140cf4e701fa2a29ece",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeSoften": {
+      "source": "new-cards",
+      "source_sha256": "79f3cedc304a132293bbe1d877c0d25fd0d07ade2ac9e99255ff0e6dfddc325c",
+      "output_sha256": "bb85f20e8efe5be775035c26c52eb791a196e5537698dcddf8ea032a416d27c4",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeSpiritRecovery": {
+      "source": "new-cards",
+      "source_sha256": "49a720427ebf678586126b8f4874c9251ca78d2c36a76efdb761c40d5a8d05b7",
+      "output_sha256": "89417736dffcf1fd91e22b0089a696bd330fdcfe29bcd3599e18142e3fc4b5a4",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeSteady": {
+      "source": "new-cards",
+      "source_sha256": "50fa9050d99467810eec2cf5bb742220c440b45f379f1782bf089014aaeb33ed",
+      "output_sha256": "ed1dc4e8bcbf3d68e33e98e2b09344c7a7e6cd1c5897610b0d7a645724981ad9",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeStrategicEnd": {
+      "source": "new-cards",
+      "source_sha256": "fbb9388bb28c029cb134059654b2d0158599d3dfb2e10e06f16ccdebde521635",
+      "output_sha256": "71b7c68a9d900231b4b40eefa1ae6a3096271944b12bbb457810eb3ee6c1efff",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeStrategySummary": {
+      "source": "new-cards",
+      "source_sha256": "430069509ebb5b2e904145cac4c3b581ed35032da3426d707def599d7e32d2fd",
+      "output_sha256": "2ab27febe11d8399e0ef5cf8b4e1f2a120c02128a3da7f97e55a09a73c085c0a",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeStrike": {
+      "source": "new-cards",
+      "source_sha256": "67a681b44803d6d6bc7f60e3408a624d49ffa9d9f7d7ad3a1fcf48ca0bd4345d",
+      "output_sha256": "f769e8c7b52191c868e3bb007090a360367d0abef0ee61580bb0331d24a355bf",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeSuppression": {
+      "source": "new-cards",
+      "source_sha256": "d4495db13b305966e0937a8d5462c8102916b18b16a95d48e3b7de5d6c278008",
+      "output_sha256": "7cf7e822a02a22439828f5eaae62eba6b6718729766dd25d2c41d9aa98472a47",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeSwift": {
+      "source": "new-cards",
+      "source_sha256": "c8f42409ca595a80a9d3a6a9acfab75c386babde8d4a5f06c7d6ed26a1fd3506",
+      "output_sha256": "ed955082dc3f52105107c340c8576f538228fb6dd4820ca193e56dfe7f3aca74",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeTactics": {
+      "source": "new-cards",
+      "source_sha256": "c2849332123a2ae753decc3c4cc198680da5fd0ea51dafb98889b417067e0649",
+      "output_sha256": "ec92325c1ecb7e662ef4d10632842a2e7591bbb8776965ba90b869971b1cfdb4",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeTangle": {
+      "source": "new-cards",
+      "source_sha256": "59df781c57fac75ab20d587cc4f634f0d81a80704a533ab7d2a4985a47bd9d3c",
+      "output_sha256": "ec5cdf4bd1186768e61bef39d24dd300456f5f52a0c708dbd59859efb39f2811",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeTechNova": {
+      "source": "new-cards",
+      "source_sha256": "455fdd39bd927c2f197518c05317bcafe832d8ae97a455aa1fa79b74ef5e7565",
+      "output_sha256": "01c328747a4bf76cf15cc6bfba41553d347aa05ce05ba9a864392feddfb0d247",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeTechniqueOverload": {
+      "source": "new-cards",
+      "source_sha256": "db4709c43745d5fa899344f1cac149b295dfd8e51d0c376a6876074b9eb5cfbe",
+      "output_sha256": "077d0d69e289af93d2d463ae73e56b99437fe5b2fa4e9a7c868076551ed7c6d9",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeThermalRecovery": {
+      "source": "cards",
+      "source_sha256": "13ed33e13a45933a7ac5fa64ba5f8b42c983db97ff535c56a0eea39970edf235",
+      "output_sha256": "907aa570ed49563af3d3ced374e897d70a553e736a8c136adf877508e9a2fcc8",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeTightGuard": {
+      "source": "new-cards",
+      "source_sha256": "c2295fcd8dd15078f6b41034a75c199dfce78b983672fa822f079de750b80d77",
+      "output_sha256": "8ab6d811eeae84d49af09239a20f60266b9340be26619a28806cc944cb4ab47c",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeTraction": {
+      "source": "new-cards",
+      "source_sha256": "0810611b15b97e9dfdb5a32c25fe60186f3cce4b1cea4211ce75fa55ed1e8582",
+      "output_sha256": "267c622421ce19b6167bbc0a833b6fae4aa5de6a71f37708a11e7f0d02618597",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeVascularize": {
+      "source": "cards",
+      "source_sha256": "3f38708056ab62d61f9fdfb23310e716df35e22791e69081f28727eace37d22d",
+      "output_sha256": "3713bc929a46379967c85f5abbcf6708aa78bb1167a3bc4ee8a1fa8ae6b94260",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeWarmUp": {
+      "source": "cards",
+      "source_sha256": "ddfe146f58f0b639378af5c730cf95d0df412804033385cd274d5d811cff280b",
+      "output_sha256": "a264f5e6c6caa6351f488084443378cb8024b713b5415a3a8ddc249d9a044cfa",
+      "size": [
+        500,
+        380
+      ]
+    },
+    "ProbeWeaken": {
+      "source": "new-cards",
+      "source_sha256": "e961f61d9f0a142551934ce4b53ec2457a22e3104bcb492c0f25a5df14e88fc0",
+      "output_sha256": "c1b4686df0b208d162a18cabb0c106f31ce93b870ba422bc07a9bd2d7cea16f5",
+      "size": [
+        500,
+        380
+      ]
+    }
+  }
+}

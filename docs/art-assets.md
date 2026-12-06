@@ -21,6 +21,7 @@
 | 地图标记 | `resources/png/sundry/map_marker_saria.png` | 固定文件名 | `mods/saria/images/map_marker_saria.png`（98×128） | ❌ |
 | 派生图生成 | `../tools/prepare_icons.py`（头像/地图标记）、`prepare_vfx.py`（特效贴图改回原版名）、`prepare_relic_outlines.py`（遗物剪影） | — | 输出 `resources/png/derived/`（不入库） | ❌ |
 | 卡图合成 | `../tools/prepare_final_cards.py`（同名取 `new-cards`，缺失回退 `cards`，按规格裁切压缩） | — | 输出 `resources/png/final-cards/`（入库） | ✅ |
+| 卡图来源清单 | `../tools/final_cards_sync.py`（记录每张卡取自 `new-cards` 还是 `cards`，检测后续补图） | — | 输出 `resources/png/final-cards/manifest.json`（入库、不打包） | ✅ |
 | 战斗立绘（Spine） | `resources/spine/fight/4.2/char_202_demkni.{atlas,png,skel}` | 固定文件名 | `mods/saria/spine/` | ❌ |
 | 商店 / 火堆立绘（Spine） | `resources/spine/4.2/build_char_202_demkni.{atlas,png,skel}` | 固定文件名 | `mods/saria/spine/` | ❌ |
 | 能量球图层 | `resources/png/orb/`（`saria_orb_layer_1..5.png`，各 256×256） | `<角色>_orb_layer_<n>.png` | `mods/saria/images/orb/` | ❌ |
@@ -100,6 +101,20 @@
 | 源 | 目标 |
 |---|---|
 | `resources/png/final-cards/*.png` | `images/portraits/`（缺失时退回 `cards-little/`，再退回 `cards/`） |
+
+> **卡图来源维护**：`final-cards/manifest.json` 记录每张成品图来自 `new-cards`（新图）还是 `cards`（旧图），
+> 以及源图/输出的 sha256。之后往 `new-cards/` 补图时：
+>
+> ```powershell
+> # 检查哪些卡还缺新图 / 源图变了（有漂移时退出码 1）
+> python tools/final_cards_sync.py -c saria
+> # 重建有变化的卡图，并更新清单
+> python tools/final_cards_sync.py -c saria --apply
+> # 列出仍在用 cards/ 旧图的卡
+> python tools/final_cards_sync.py -c saria --report
+> ```
+>
+> `--apply` 只重建「新增 / 来源变化 / 源图或输出哈希不一致」的卡，其余不动；清单与 `final-cards/` 一起入库。
 | `resources/png/powers/*.png` | `images/powers/` |
 | `resources/png/38_i01_fix.png` 等 3 张 | `images/char_select_bg_saria.png` 等 |
 | `resources/spine/fight/4.2/char_202_demkni.*` | `spine/` |
