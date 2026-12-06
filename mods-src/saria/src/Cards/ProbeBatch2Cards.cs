@@ -123,8 +123,8 @@ public sealed class ProbeFullSalvo : SariaCardModel
 
         if (armour >= 3 * spent)
         {
-            // 条件满足：攻击 X 次，每次 6 点
-            await DamageCmd.Attack(perHit)
+            // 条件满足：把「6X 点伤害」这段重复 X 次（X=3 -> 18 点伤害 3 次）
+            await DamageCmd.Attack(perHit * x)
                 .FromCard(this, play)
                 .Targeting(play.Target)
                 .WithHitCount(x)
