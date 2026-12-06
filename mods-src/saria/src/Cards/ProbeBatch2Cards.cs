@@ -110,34 +110,48 @@ public sealed class ProbeFullSalvo : SariaCardModel
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
-
-        int x = ResolveEnergyXValue();
-        // 升级版是「X+1 次」：X=0 时仍应打出一段伤害，所以不能在这里直接 return。
-        int hits = IsUpgraded ? x + 1 : x;
-        if (hits <= 0)
-            return;
-
         ArgumentNullException.ThrowIfNull(play.Target, "cardPlay.Target");
 
-        if (x > 0)
-            await PowerCmd.Apply<VulnerablePower>(ctx, play.Target, x, Owner.Creature, this);
+        // 实际支付的 X（判定门槛用这个），以及含「X化合物」加成的 X（伤害/次数用这个）
+        int spent = EnergyCost.CapturedXValue;
+        int x = ResolveEnergyXValue();
+        if (x <= 0)
+            return;
 
-        await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
-            .FromCard(this, play)
-            .Targeting(play.Target)
-            .WithHitCount(hits)
-            .WithHitFx("vfx/vfx_attack_slash")
-            .Execute(ctx);
+        int armour = Owner.Creature.GetPowerAmount<CalciumArmorPower>();
+        int perHit = (int)DynamicVars.Damage.BaseValue;
+
+        if (armour >= 3 * spent)
+        {
+            // 条件满足：攻击 X 次，每次 6 点
+            await DamageCmd.Attack(perHit)
+                .FromCard(this, play)
+                .Targeting(play.Target)
+                .WithHitCount(x)
+                .WithHitFx("vfx/vfx_attack_slash")
+                .Execute(ctx);
+        }
+        else
+        {
+            // 条件不满足：一次性造成 6X 点伤害
+            await DamageCmd.Attack(perHit * x)
+                .FromCard(this, play)
+                .Targeting(play.Target)
+                .WithHitFx("vfx/vfx_attack_slash")
+                .Execute(ctx);
+        }
     }
+
+    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(2m);
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
-        HoverTipFactory.FromPower<VulnerablePower>(),
+        HoverTipFactory.FromPower<CalciumArmorPower>(),
     };
     public override List<(string, string)>? Localization => new()
     {
         ("title", "全弹发射"),
-        ("description", "给予X层[gold]易伤[/gold]。\n造成{Damage:diff()}点伤害{IfUpgraded:show:X+1|X}次。"),
+        ("description", "造成{Damage:diff()}X点伤害。\n若拥有大于等于3X层[gold]钙铠[/gold]，则攻击X次。"),
     };
 }
 

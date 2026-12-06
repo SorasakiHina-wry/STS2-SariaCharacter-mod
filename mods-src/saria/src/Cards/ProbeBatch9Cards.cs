@@ -186,15 +186,13 @@ public sealed class ProbeEmergencyOrder : SariaCardModel
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new PowerVar<CalciumArmorPower>(4m),
         new EnergyVar(1),
         new CardsVar(3),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
-        await PowerCmd.Apply<CalciumArmorPower>(
-            ctx, Owner.Creature, DynamicVars["CalciumArmorPower"].BaseValue, Owner.Creature, this);
+        await ProbeCardKit.SpendArmor(ctx, this, 3);
 
         await PlayerCmd.GainEnergy(DynamicVars.Energy.BaseValue, Owner);
         await CardPileCmd.Draw(ctx, DynamicVars.Cards.BaseValue, Owner);
@@ -205,14 +203,10 @@ public sealed class ProbeEmergencyOrder : SariaCardModel
         DynamicVars.Energy.UpgradeValueBy(1m);
     }
 
-    protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
-    {
-        HoverTipFactory.FromPower<CalciumArmorPower>(),
-    };
     public override List<(string, string)>? Localization => new()
     {
         ("title", "紧急指令"),
-        ("description", "获得{CalciumArmorPower:diff()}层[gold]钙铠[/gold]。\n获得{Energy:energyIcons()}。\n抽{Cards:diff()}张牌。"),
+        ("description", "失去3层[gold]钙铠[/gold]。\n获得{Energy:energyIcons()}。\n抽{Cards:diff()}张牌。"),
     };
 }
 
