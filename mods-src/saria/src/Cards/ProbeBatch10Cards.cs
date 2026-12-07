@@ -117,6 +117,10 @@ public sealed class ProbeLowStance : SariaCardModel
                 .WithHitFx("vfx/vfx_attack_slash")
                 .Execute(ctx);
         }
+
+        // 打出后重置段数（耗能由 AddUntilPlayed 自动重置）；否则下一轮抽到时会继承上一轮的衰减。
+        DynamicVars.Repeat.BaseValue = 6;
+        DynamicVars.Repeat.PreviewValue = 6;
     }
 
     /// <summary>每次被保留：耗能 -1（不低于 0），伤害段数 -2。</summary>
@@ -242,7 +246,7 @@ public sealed class ProbeSuppression : SariaCardModel
             .Execute(ctx);
     }
 
-    protected override void OnUpgrade() => DynamicVars["PerArmor"].UpgradeValueBy(1m);
+    protected override void OnUpgrade() => DynamicVars["PerArmor"].UpgradeValueBy(2m);
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {

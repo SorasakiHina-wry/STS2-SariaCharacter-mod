@@ -421,7 +421,7 @@ public sealed class ProbeDefenseExperience : SariaCardModel
             ctx, Owner.Creature, DynamicVars["ProbeDefenseExperiencePower"].BaseValue, Owner.Creature, this);
     }
 
-    protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);
+    protected override void OnUpgrade() => DynamicVars["ProbeDefenseExperiencePower"].UpgradeValueBy(1m);
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
@@ -430,6 +430,6 @@ public sealed class ProbeDefenseExperience : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "防卫经验"),
-        ("description", "你在每回合第一次累计失去7层[gold]钙铠[/gold]时，获得1点[gold]力量[/gold]。"),
+        ("description", "你在每回合第一次累计失去7层[gold]钙铠[/gold]时，获得{ProbeDefenseExperiencePower:diff()}点[gold]力量[/gold]。"),
     };
 }

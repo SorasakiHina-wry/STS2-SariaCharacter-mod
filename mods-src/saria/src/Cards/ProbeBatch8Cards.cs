@@ -172,6 +172,21 @@ public sealed class ProbeStrategySummary : SariaCardModel
 
     private void Grow() => ExtraHits += 1;
 
+    /// <summary>描述末尾的「（命中 n 次）」只在战斗内显示，非战斗时为空。</summary>
+    protected override void AddExtraArgsToDescription(LocString description)
+    {
+        base.AddExtraArgsToDescription(description);
+
+        string note = string.Empty;
+        if (CombatManager.Instance.IsInProgress && Owner != null)
+        {
+            int hits = Math.Max(1, (int)DynamicVars.Repeat.BaseValue);
+            note = $"\n（命中[blue]{hits}[/blue]次）";
+        }
+
+        description.Add("HitNote", note);
+    }
+
     protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(2m);
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
@@ -181,7 +196,7 @@ public sealed class ProbeStrategySummary : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "策略归纳"),
-        ("description", "造成{Damage:diff()}点伤害。\n[gold]斩杀[/gold]时，这张牌在本局游戏中永久性额外造成一次伤害。\n（命中{Repeat:diff()}次）。"),
+        ("description", "造成{Damage:diff()}点伤害。\n[gold]斩杀[/gold]时，这张牌在本局游戏中永久性额外造成一次伤害。{HitNote}"),
     };
 }
 

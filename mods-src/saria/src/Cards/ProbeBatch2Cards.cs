@@ -6,7 +6,10 @@ using BaseLib.Utils;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Combat;
+using MegaCrit.Sts2.Core.Hooks;
 using MegaCrit.Sts2.Core.HoverTips;
+using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.ValueProps;
@@ -144,6 +147,30 @@ public sealed class ProbeFullSalvo : SariaCardModel
 
     protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(2m);
 
+    /// <summary>
+    /// 描述末尾的「（命中 n 次）」：战斗中按当前能量 / 钙铠实时计算，
+    /// 非战斗时给空字符串（这一行就不显示）。
+    /// </summary>
+    protected override void AddExtraArgsToDescription(LocString description)
+    {
+        base.AddExtraArgsToDescription(description);
+
+        string note = string.Empty;
+        if (CombatManager.Instance.IsInProgress && Owner != null)
+        {
+            int spent = Owner.PlayerCombatState?.Energy ?? 0;
+            int x = CombatState != null ? Hook.ModifyXValue(CombatState, this, spent) : spent;
+            if (x > 0)
+            {
+                int armour = Owner.Creature.GetPowerAmount<CalciumArmorPower>();
+                int hits = armour >= 3 * spent ? x : 1;
+                note = $"\n（命中[blue]{hits}[/blue]次）";
+            }
+        }
+
+        description.Add("HitNote", note);
+    }
+
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
         HoverTipFactory.FromPower<CalciumArmorPower>(),
@@ -151,7 +178,7 @@ public sealed class ProbeFullSalvo : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "全弹发射"),
-        ("description", "造成{Damage:diff()}X点伤害。\n若拥有大于等于3X层[gold]钙铠[/gold]，则攻击X次。"),
+        ("description", "造成{Damage:diff()}X点伤害。\n若拥有大于等于3X层[gold]钙铠[/gold]，则攻击X次。{HitNote}"),
     };
 }
 
@@ -213,7 +240,7 @@ public sealed class ProbeDistract : SariaCardModel
         await CreatureCmd.TriggerAnim(Owner.Creature, "PowerUp", Owner.Character.PowerUpAnimDelay);
         var power = await PowerCmd.Apply<ProbeDistractPower>(
             ctx, Owner.Creature, DynamicVars["ProbeDistractPower"].BaseValue, Owner.Creature, this);
-        power?.SetBlockLoss(IsUpgraded ? 2 : 4);
+        power?.SetBlockLoss(IsUpgraded ? 1 : 4);
     }
 
     protected override void OnUpgrade() { }
@@ -226,7 +253,7 @@ public sealed class ProbeDistract : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "分神"),
-        ("description", "在你的回合开始时，失去{IfUpgraded:show:2|4}点[gold]格挡[/gold]并获得2层[gold]钙铠[/gold]。"),
+        ("description", "在你的回合开始时，失去{IfUpgraded:show:1|4}点[gold]格挡[/gold]并获得2层[gold]钙铠[/gold]。"),
     };
 }
 
@@ -261,6 +288,6 @@ public sealed class ProbeFocusMind : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "凝神"),
-        ("description", "你每打出一张[gold]能力牌[/gold]，获得3点[gold]格挡[/gold]。"),
+        ("description", "每当你打出一张[gold]能力牌[/gold]时，获得3点[gold]格挡[/gold]。"),
     };
 }

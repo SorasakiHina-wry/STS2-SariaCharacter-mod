@@ -176,13 +176,13 @@ public sealed class ProbeLegArmor : SariaCardModel
 [Pool(typeof(ProbeCardPool))]
 public sealed class ProbeBoneMineralize : SariaCardModel
 {
-    public ProbeBoneMineralize() : base(1, CardType.Power, CardRarity.Uncommon, TargetType.Self) { }
+    public ProbeBoneMineralize() : base(2, CardType.Power, CardRarity.Uncommon, TargetType.Self) { }
 
     public override IEnumerable<CardKeyword> CanonicalKeywords => new[] { CardKeyword.Ethereal };
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new PowerVar<ProbeBoneMineralizePower>(1m),
+        new PowerVar<ProbeBoneMineralizePower>(2m),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
@@ -193,7 +193,7 @@ public sealed class ProbeBoneMineralize : SariaCardModel
             ctx, Owner.Creature, DynamicVars["ProbeBoneMineralizePower"].BaseValue, Owner.Creature, this);
     }
 
-    protected override void OnUpgrade() => RemoveKeyword(CardKeyword.Ethereal);
+    protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
@@ -203,7 +203,7 @@ public sealed class ProbeBoneMineralize : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "骨矿化"),
-        ("description", "当你从卡牌中获得[gold]格挡[/gold]时，获得1层[gold]钙铠[/gold]。"),
+        ("description", "当你从卡牌中获得[gold]格挡[/gold]时，获得2层[gold]钙铠[/gold]。"),
     };
 }
 

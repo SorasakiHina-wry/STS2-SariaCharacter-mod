@@ -35,14 +35,14 @@ public sealed class ProbeSoften : SariaCardModel
         ArgumentNullException.ThrowIfNull(play.Target, "cardPlay.Target");
 
         var armour = Owner.Creature.GetPower<CalciumArmorPower>();
-        if (armour == null || armour.Amount < 2)
+        if (armour == null || armour.Amount < 3)
             return; // 条件不足：可以打出，但没有效果
 
-        await PowerCmd.ModifyAmount(ctx, armour, -2m, Owner.Creature, this);
+        await PowerCmd.ModifyAmount(ctx, armour, -3m, Owner.Creature, this);
         await PowerCmd.Apply<WeakPower>(ctx, play.Target, DynamicVars.Weak.BaseValue, Owner.Creature, this);
     }
 
-    protected override void OnUpgrade() => DynamicVars.Weak.UpgradeValueBy(1m);
+    protected override void OnUpgrade() => DynamicVars.Weak.UpgradeValueBy(2m);
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
@@ -52,7 +52,7 @@ public sealed class ProbeSoften : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "软化"),
-        ("description", "若拥有大于等于2层[gold]钙铠[/gold]，则失去2层[gold]钙铠[/gold]，并给予{WeakPower:diff()}层[gold]虚弱[/gold]。"),
+        ("description", "若拥有大于等于3层[gold]钙铠[/gold]，则失去3层[gold]钙铠[/gold]，并给予{WeakPower:diff()}层[gold]虚弱[/gold]。"),
     };
 }
 
@@ -107,7 +107,7 @@ public sealed class ProbeCoverGen : SariaCardModel
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block, play);
-        await PowerCmd.Apply<ProbeTechniqueOverloadPower>(ctx, Owner.Creature, IsUpgraded ? 7m : 8m, Owner.Creature, this);
+        await PowerCmd.Apply<ProbeTechniqueOverloadPower>(ctx, Owner.Creature, 7m, Owner.Creature, this);
     }
 
     protected override void OnUpgrade() => AddKeyword(CardKeyword.Innate);
@@ -120,7 +120,7 @@ public sealed class ProbeCoverGen : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "掩体生成"),
-        ("description", "获得{Block:diff()}点[gold]格挡[/gold]。\n在下个回合开始时，失去{IfUpgraded:show:7|8}层[gold]钙铠[/gold]。"),
+        ("description", "获得{Block:diff()}点[gold]格挡[/gold]。\n在下个回合开始时，失去7层[gold]钙铠[/gold]。"),
     };
 }
 

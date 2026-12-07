@@ -192,7 +192,7 @@ public sealed class ProbeRefine : SariaCardModel
 {
     public ProbeRefine() : base(0, CardType.Skill, CardRarity.Uncommon, TargetType.Self) { }
 
-    private int Threshold => IsUpgraded ? 3 : 6;
+    private int Threshold => IsUpgraded ? 4 : 6;
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
@@ -221,7 +221,7 @@ public sealed class ProbeRefine : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "精炼"),
-        ("description", "获得{Energy:energyIcons()}。\n若拥有大于等于{IfUpgraded:show:3|6}层[gold]钙铠[/gold]，则失去{IfUpgraded:show:3|6}层[gold]钙铠[/gold]，获得{EnergyBonus:energyIcons()}。"),
+        ("description", "获得{Energy:energyIcons()}。\n若拥有大于等于{IfUpgraded:show:4|6}层[gold]钙铠[/gold]，则失去{IfUpgraded:show:4|6}层[gold]钙铠[/gold]，获得{EnergyBonus:energyIcons()}。"),
     };
 }
 

@@ -277,7 +277,7 @@ public sealed class ProbeHemostasis : SariaCardModel
 {
     public ProbeHemostasis() : base(1, CardType.Skill, CardRarity.Uncommon, TargetType.Self) { }
 
-    private int ArmorCost => IsUpgraded ? 2 : 3;
+    private int ArmorCost => IsUpgraded ? 2 : 4;
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
@@ -301,7 +301,7 @@ public sealed class ProbeHemostasis : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "止血"),
-        ("description", "失去{IfUpgraded:show:2|3}层[gold]钙铠[/gold]。\n你在下个回合开始前至多受到2次伤害。"),
+        ("description", "失去{IfUpgraded:show:2|4}层[gold]钙铠[/gold]。\n你在下个回合开始前至多受到2次伤害。"),
     };
 }
 
