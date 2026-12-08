@@ -112,6 +112,8 @@
 > python tools/assets_sync.py -c saria --apply
 > # 把有变化的素材复制到游戏目录（默认 D:\SteamLibrary\...\Slay the Spire 2）
 > python tools/assets_sync.py -c saria --deploy
+> # 清理游戏目录里没有来源的孤立文件（只动部署产物）
+> python tools/assets_sync.py -c saria --prune
 > ```
 >
 > `--apply` 只重跑输入有变化的派生规则；`--deploy` 只复制哈希不一致的文件。
