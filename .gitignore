@@ -13,6 +13,7 @@ __pycache__/
 
 # 版权/本机素材：默认不入库，只保留下列例外
 resources/*
+!resources/assets_manifest.json
 !resources/png/
 resources/png/*
 !resources/png/cards-little/

@@ -21,7 +21,7 @@
 | 地图标记 | `resources/png/sundry/map_marker_saria.png` | 固定文件名 | `mods/saria/images/map_marker_saria.png`（98×128） | ❌ |
 | 派生图生成 | `../tools/prepare_icons.py`（头像/地图标记）、`prepare_vfx.py`（特效贴图改回原版名）、`prepare_relic_outlines.py`（遗物剪影） | — | 输出 `resources/png/derived/`（不入库） | ❌ |
 | 卡图合成 | `../tools/prepare_final_cards.py`（同名取 `new-cards`，缺失回退 `cards`，按规格裁切压缩） | — | 输出 `resources/png/final-cards/`（入库） | ✅ |
-| 卡图来源清单 | `../tools/final_cards_sync.py`（记录每张卡取自 `new-cards` 还是 `cards`，检测后续补图） | — | 输出 `resources/png/final-cards/manifest.json`（入库、不打包） | ✅ |
+| 资产总清单 | `../tools/assets_sync.py`（哈希检测 resources/ 全部素材；按需重跑派生脚本并同步到游戏目录） | — | 输出 `resources/assets_manifest.json`（入库、不打包） | ✅ |
 | 战斗立绘（Spine） | `resources/spine/fight/4.2/char_202_demkni.{atlas,png,skel}` | 固定文件名 | `mods/saria/spine/` | ❌ |
 | 商店 / 火堆立绘（Spine） | `resources/spine/4.2/build_char_202_demkni.{atlas,png,skel}` | 固定文件名 | `mods/saria/spine/` | ❌ |
 | 能量球图层 | `resources/png/orb/`（`saria_orb_layer_1..5.png`，各 256×256） | `<角色>_orb_layer_<n>.png` | `mods/saria/images/orb/` | ❌ |
@@ -34,7 +34,7 @@
 | 遗物原图 | `resources/png/relics/sources/`（8 张 2~4 MB 的绘制稿） | `<类名>.png` | — | ❌ |
 | 原版参考素材 | `../reference-vanilla/energy_counter_ironclad/`（仓库外） | 见目录内 README | —（只作参考） | ❌ |
 
-> 「入库」= 是否进 git。`resources/` 整体被 `.gitignore` 排除，`final-cards/`、`cards-little/`、`powers/`、`hand/`、`orb/`、`vfx/`、`relics/derived/`、`sundry/` 开例外。
+> 「入库」= 是否进 git。`resources/` 整体被 `.gitignore` 排除，`assets_manifest.json`、`final-cards/`、`cards-little/`、`powers/`、`hand/`、`orb/`、`vfx/`、`relics/derived/`、`sundry/` 开例外。
 
 ---
 
@@ -102,25 +102,20 @@
 |---|---|
 | `resources/png/final-cards/*.png` | `images/portraits/`（缺失时退回 `cards-little/`，再退回 `cards/`） |
 
-> **卡图来源维护**：`final-cards/manifest.json` 记录每张成品图来自 `new-cards`（新图）还是 `cards`（旧图），
-> 以及源图/输出的 sha256。之后往 `new-cards/` 补图时：
+> **资产导入维护**：`resources/assets_manifest.json` 记录 `resources/` 下所有文件的 sha256
+> （含卡图、遗物、状态图标、能量球、头像、音效、Spine）。改完素材后：
 >
 > ```powershell
-> # 检查哪些卡还缺新图 / 源图变了（有漂移时退出码 1）
-> python tools/final_cards_sync.py -c saria
-> # 重建有变化的卡图，并更新清单
-> python tools/final_cards_sync.py -c saria --apply
-> # 列出仍在用 cards/ 旧图的卡
-> python tools/final_cards_sync.py -c saria --report
+> # 检查：源文件 / 派生图 / 游戏目录三层的漂移（有漂移时退出码 1）
+> python tools/assets_sync.py -c saria
+> # 重跑受影响的派生脚本（卡图压缩、头像缩放、遗物剪影、特效重命名），并重写清单
+> python tools/assets_sync.py -c saria --apply
+> # 把有变化的素材复制到游戏目录（默认 D:\SteamLibrary\...\Slay the Spire 2）
+> python tools/assets_sync.py -c saria --deploy
 > ```
 >
-> `--apply` 只重建「新增 / 来源变化 / 源图或输出哈希不一致」的卡，其余不动；清单与 `final-cards/` 一起入库。
-| `resources/png/powers/*.png` | `images/powers/` |
-| `resources/png/38_i01_fix.png` 等 3 张 | `images/char_select_bg_saria.png` 等 |
-| `resources/spine/fight/4.2/char_202_demkni.*` | `spine/` |
-| `resources/spine/4.2/build_char_202_demkni.*` | `spine/` |
-| `resources/ogg/selected.ogg` | `audio/` |
-| `build/saria.pck` | `saria.pck`（只含本地化 JSON 与 Spine，**不含图片**） |
+> `--apply` 只重跑输入有变化的派生规则；`--deploy` 只复制哈希不一致的文件。
+> 清单与派生产物一起入库。
 
 > 图片不进 PCK：mod PCK 里的贴图 `ResourceLoader.Load` 会返回 null（import remap 指向游戏目录），
 > 所以卡图/图标/立绘全部走散文件，运行时用 `Image.LoadPngFromBuffer` 解码。
