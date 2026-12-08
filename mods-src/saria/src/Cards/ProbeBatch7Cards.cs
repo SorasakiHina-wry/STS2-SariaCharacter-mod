@@ -167,12 +167,12 @@ public sealed class ProbeEncircle : SariaCardModel
 [Pool(typeof(ProbeCardPool))]
 public sealed class ProbeStrategicEnd : SariaCardModel
 {
-    public ProbeStrategicEnd() : base(1, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy) { }
+    public ProbeStrategicEnd() : base(1, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy) { }
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
         new CalculationBaseVar(8m),
-        new ExtraDamageVar(2m),
+        new ExtraDamageVar(1m),
         new CalculatedDamageVar(ValueProp.Move).WithMultiplier(
             (card, _) => card.Owner.Creature.GetPower<CalciumArmorPower>()?.TotalLostThisCombat ?? 0),
     };
@@ -187,7 +187,7 @@ public sealed class ProbeStrategicEnd : SariaCardModel
             .Execute(ctx);
     }
 
-    protected override void OnUpgrade() => DynamicVars.ExtraDamage.UpgradeValueBy(2m);
+    protected override void OnUpgrade() => DynamicVars.ExtraDamage.UpgradeValueBy(1m);
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
@@ -204,7 +204,7 @@ public sealed class ProbeStrategicEnd : SariaCardModel
 [Pool(typeof(ProbeCardPool))]
 public sealed class ProbeTangle : SariaCardModel
 {
-    public ProbeTangle() : base(0, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy) { }
+    public ProbeTangle() : base(0, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy) { }
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {

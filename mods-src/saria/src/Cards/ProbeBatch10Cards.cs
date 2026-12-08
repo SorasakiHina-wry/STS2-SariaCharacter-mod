@@ -179,7 +179,7 @@ public sealed class ProbeRehearsal : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "预演"),
-        ("description", "[gold]消耗[/gold]1张牌。\n在本回合[gold]保留[/gold]你的[gold]手牌[/gold]。\n结束你的回合。"),
+        ("description", "[gold]消耗[/gold]一张牌。\n在本回合[gold]保留[/gold]你的[gold]手牌[/gold]。\n结束你的回合。"),
     };
 }
 
@@ -222,9 +222,7 @@ public sealed class ProbeDecomposition : SariaCardModel
 [Pool(typeof(ProbeCardPool))]
 public sealed class ProbeSuppression : SariaCardModel
 {
-    public ProbeSuppression() : base(2, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy) { }
-
-    public override IEnumerable<CardKeyword> CanonicalKeywords => new[] { CardKeyword.Retain };
+    public ProbeSuppression() : base(2, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy) { }
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {

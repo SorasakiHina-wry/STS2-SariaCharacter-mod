@@ -229,7 +229,7 @@ public sealed class ProbeRefine : SariaCardModel
 [Pool(typeof(ProbeCardPool))]
 public sealed class ProbeEnamel : SariaCardModel
 {
-    public ProbeEnamel() : base(2, CardType.Skill, CardRarity.Uncommon, TargetType.Self) { }
+    public ProbeEnamel() : base(2, CardType.Skill, CardRarity.Rare, TargetType.Self) { }
 
     public override bool GainsBlock => true;
 

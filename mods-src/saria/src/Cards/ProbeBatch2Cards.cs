@@ -102,13 +102,13 @@ public sealed class ProbeDetonate : SariaCardModel
 [Pool(typeof(ProbeCardPool))]
 public sealed class ProbeFullSalvo : SariaCardModel
 {
-    public ProbeFullSalvo() : base(0, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy) { }
+    public ProbeFullSalvo() : base(0, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy) { }
 
     protected override bool HasEnergyCostX => true;
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new DamageVar(6m, ValueProp.Move),
+        new DamageVar(7m, ValueProp.Move),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
@@ -124,7 +124,7 @@ public sealed class ProbeFullSalvo : SariaCardModel
         int armour = Owner.Creature.GetPowerAmount<CalciumArmorPower>();
         int perHit = (int)DynamicVars.Damage.BaseValue;
 
-        if (armour >= 3 * spent)
+        if (armour >= 4 * spent)
         {
             // 条件满足：把「6X 点伤害」这段重复 X 次（X=3 -> 18 点伤害 3 次）
             await DamageCmd.Attack(perHit * x)
@@ -163,7 +163,7 @@ public sealed class ProbeFullSalvo : SariaCardModel
             if (x > 0)
             {
                 int armour = Owner.Creature.GetPowerAmount<CalciumArmorPower>();
-                int hits = armour >= 3 * spent ? x : 1;
+                int hits = armour >= 4 * spent ? x : 1;
                 note = $"\n（命中[blue]{hits}[/blue]次）";
             }
         }
@@ -178,7 +178,7 @@ public sealed class ProbeFullSalvo : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "全弹发射"),
-        ("description", "造成{Damage:diff()}X点伤害。\n若拥有大于等于3X层[gold]钙铠[/gold]，则攻击X次。{HitNote}"),
+        ("description", "造成{Damage:diff()}X点伤害。\n若拥有大于等于4X层[gold]钙铠[/gold]，则攻击X次。{HitNote}"),
     };
 }
 

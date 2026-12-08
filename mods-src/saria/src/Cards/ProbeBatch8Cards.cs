@@ -76,11 +76,11 @@ public sealed class ProbeWeaken : SariaCardModel
 [Pool(typeof(ProbeCardPool))]
 public sealed class ProbeLimit : SariaCardModel
 {
-    public ProbeLimit() : base(1, CardType.Attack, CardRarity.Common, TargetType.AllEnemies) { }
+    public ProbeLimit() : base(1, CardType.Attack, CardRarity.Uncommon, TargetType.AllEnemies) { }
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new DamageVar(4m, ValueProp.Move),
+        new DamageVar(7m, ValueProp.Move),
         new PowerVar<ProbeLimitPower>(1m),
     };
 
@@ -98,7 +98,7 @@ public sealed class ProbeLimit : SariaCardModel
         }
     }
 
-    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(2m);
+    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(3m);
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
@@ -266,7 +266,7 @@ public sealed class ProbeSwift : SariaCardModel
 [Pool(typeof(ProbeCardPool))]
 public sealed class ProbeReturn : SariaCardModel
 {
-    public ProbeReturn() : base(0, CardType.Skill, CardRarity.Rare, TargetType.Self) { }
+    public ProbeReturn() : base(0, CardType.Skill, CardRarity.Uncommon, TargetType.Self) { }
 
     protected override bool HasEnergyCostX => true;
 
@@ -281,14 +281,14 @@ public sealed class ProbeReturn : SariaCardModel
         // 本回合**已经**失去过的钙铠层数 × X，直接转成「下回合钙铠」
         var armour = Owner.Creature.GetPower<CalciumArmorPower>();
         int lost = armour?.LostThisTurn ?? 0;
-        int carry = lost * x;
+        int carry = lost * (IsUpgraded ? x + 1 : x);
         if (carry <= 0)
             return;
 
         await PowerCmd.Apply<ProbeNextTurnArmorPower>(ctx, Owner.Creature, carry, Owner.Creature, this);
     }
 
-    protected override void OnUpgrade() => RemoveKeyword(CardKeyword.Exhaust);
+    protected override void OnUpgrade() { }
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
@@ -316,7 +316,7 @@ public sealed class ProbeReturn : SariaCardModel
             int x = CombatState != null ? Hook.ModifyXValue(CombatState, this, baseX) : baseX;
 
             if (lost > 0 && x > 0)
-                note = $"\n（下回合获得[blue]{lost * x}[/blue]层钙铠）";
+                note = $"\n（下回合获得[blue]{lost * (IsUpgraded ? x + 1 : x)}[/blue]层钙铠）";
         }
 
         description.Add("ReturnNote", note);
@@ -325,6 +325,6 @@ public sealed class ProbeReturn : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "覆还"),
-        ("description", "在本回合，你每失去过1层[gold]钙铠[/gold]，就在下回合开始时获得X层[gold]钙铠[/gold]。{ReturnNote}"),
+        ("description", "在本回合，你每失去过1层[gold]钙铠[/gold]，就在下回合开始时获得{IfUpgraded:show:X+1|X}层[gold]钙铠[/gold]。{ReturnNote}"),
     };
 }

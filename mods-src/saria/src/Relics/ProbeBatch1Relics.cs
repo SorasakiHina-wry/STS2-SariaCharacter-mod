@@ -85,13 +85,13 @@ public sealed class EnrichmentVat : CustomRelicModel
             return;
 
         Flash();
-        await PowerCmd.Apply<CalciumArmorPower>(choiceContext, Owner.Creature, 2m, Owner.Creature, null);
+        await PowerCmd.Apply<CalciumArmorPower>(choiceContext, Owner.Creature, 3m, Owner.Creature, null);
     }
 
     public override List<(string, string)>? Localization => new()
     {
         ("title", "富集仓"),
-        ("description", "在战斗开始时的前[blue]3[/blue]个回合，你获得[blue]2[/blue]层[gold]钙铠[/gold]。"),
+        ("description", "在战斗开始时的前[blue]3[/blue]个回合，你获得[blue]3[/blue]层[gold]钙铠[/gold]。"),
     };
 }
 
