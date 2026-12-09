@@ -115,8 +115,7 @@ public sealed class ProbeFullSalvo : SariaCardModel
     {
         ArgumentNullException.ThrowIfNull(play.Target, "cardPlay.Target");
 
-        // 实际支付的 X（判定门槛用这个），以及含「X化合物」加成的 X（伤害/次数用这个）
-        int spent = EnergyCost.CapturedXValue;
+        // X = 实际支付 + X化合物加成；判定与伤害/次数统一用这个 X。
         int x = ResolveEnergyXValue();
         if (x <= 0)
             return;
@@ -124,7 +123,7 @@ public sealed class ProbeFullSalvo : SariaCardModel
         int armour = Owner.Creature.GetPowerAmount<CalciumArmorPower>();
         int perHit = (int)DynamicVars.Damage.BaseValue;
 
-        if (armour >= 4 * spent)
+        if (armour >= 4 * x)
         {
             // 条件满足：把「6X 点伤害」这段重复 X 次（X=3 -> 18 点伤害 3 次）
             await DamageCmd.Attack(perHit * x)
@@ -148,8 +147,8 @@ public sealed class ProbeFullSalvo : SariaCardModel
     protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(2m);
 
     /// <summary>
-    /// 描述末尾的「（命中 n 次）」：战斗中按当前能量 / 钙铠实时计算，
-    /// 非战斗时给空字符串（这一行就不显示）。
+    /// 描述末尾的提示：战斗中按「含 X 化合物加成的 X」实时算出「需要多少层钙铠、命中几次」，
+    /// 免得玩家自己算 X；非战斗时给空字符串（这一行就不显示）。
     /// </summary>
     protected override void AddExtraArgsToDescription(LocString description)
     {
@@ -162,9 +161,10 @@ public sealed class ProbeFullSalvo : SariaCardModel
             int x = CombatState != null ? Hook.ModifyXValue(CombatState, this, spent) : spent;
             if (x > 0)
             {
+                int need = 4 * x;
                 int armour = Owner.Creature.GetPowerAmount<CalciumArmorPower>();
-                int hits = armour >= 4 * spent ? x : 1;
-                note = $"\n（命中[blue]{hits}[/blue]次）";
+                int hits = armour >= need ? x : 1;
+                note = $"\n（需[blue]{need}[/blue]层钙铠，命中[blue]{hits}[/blue]次）";
             }
         }
 
