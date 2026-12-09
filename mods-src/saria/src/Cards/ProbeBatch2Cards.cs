@@ -164,7 +164,7 @@ public sealed class ProbeFullSalvo : SariaCardModel
                 int need = 4 * x;
                 int armour = Owner.Creature.GetPowerAmount<CalciumArmorPower>();
                 int hits = armour >= need ? x : 1;
-                note = $"\n（需[blue]{need}[/blue]层钙铠，命中[blue]{hits}[/blue]次）";
+                note = $"\n（[blue]{need}[/blue]层钙铠，命中[blue]{hits}[/blue]次）";
             }
         }
 
