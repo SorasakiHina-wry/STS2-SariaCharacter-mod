@@ -108,7 +108,7 @@ public sealed class ProbeFullSalvo : SariaCardModel
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new DamageVar(7m, ValueProp.Move),
+        new DamageVar(6m, ValueProp.Move),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
@@ -122,29 +122,18 @@ public sealed class ProbeFullSalvo : SariaCardModel
 
         int armour = Owner.Creature.GetPowerAmount<CalciumArmorPower>();
         int perHit = (int)DynamicVars.Damage.BaseValue;
+        int hits = armour >= 4 * x ? x + 1 : 1;
 
-        if (armour >= 4 * x)
-        {
-            // 条件满足：把「6X 点伤害」这段重复 X 次（X=3 -> 18 点伤害 3 次）
-            await DamageCmd.Attack(perHit * x)
-                .FromCard(this, play)
-                .Targeting(play.Target)
-                .WithHitCount(x)
-                .WithHitFx("vfx/vfx_attack_slash")
-                .Execute(ctx);
-        }
-        else
-        {
-            // 条件不满足：一次性造成 6X 点伤害
-            await DamageCmd.Attack(perHit * x)
-                .FromCard(this, play)
-                .Targeting(play.Target)
-                .WithHitFx("vfx/vfx_attack_slash")
-                .Execute(ctx);
-        }
+        // 条件满足时：在基础一击之外「再攻击 X 次」，每段都是 6X（升级 9X）
+        await DamageCmd.Attack(perHit * x)
+            .FromCard(this, play)
+            .Targeting(play.Target)
+            .WithHitCount(hits)
+            .WithHitFx("vfx/vfx_attack_slash")
+            .Execute(ctx);
     }
 
-    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(2m);
+    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(3m);
 
     /// <summary>
     /// 描述末尾的提示：战斗中按「含 X 化合物加成的 X」实时算出「需要多少层钙铠、命中几次」，
@@ -163,7 +152,7 @@ public sealed class ProbeFullSalvo : SariaCardModel
             {
                 int need = 4 * x;
                 int armour = Owner.Creature.GetPowerAmount<CalciumArmorPower>();
-                int hits = armour >= need ? x : 1;
+                int hits = armour >= need ? x + 1 : 1;
                 note = $"\n（[blue]{need}[/blue]层钙铠，命中[blue]{hits}[/blue]次）";
             }
         }
@@ -178,7 +167,7 @@ public sealed class ProbeFullSalvo : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "全弹发射"),
-        ("description", "造成{Damage:diff()}X点伤害。\n若拥有大于等于4X层[gold]钙铠[/gold]，则攻击X次。{HitNote}"),
+        ("description", "造成{Damage:diff()}X点伤害。\n若拥有大于等于4X层[gold]钙铠[/gold]，再攻击X次。{HitNote}"),
     };
 }
 
