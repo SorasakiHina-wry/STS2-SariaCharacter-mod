@@ -224,7 +224,10 @@ public sealed class ProbeTangle : SariaCardModel
 
     protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(2m);
 
-    /// <summary>获得钙铠时，如果不在手牌里，就回到手牌（参照储君「如此甚好」）。</summary>
+    /// <summary>
+    /// 每回合累计获得 6 层钙铠时回手（参照储君「如此甚好」的 AfterPowerAmountChanged 写法）。
+    /// 用 GainedThisTurn 的累计值判断，避免一次获得多层时重复触发。
+    /// </summary>
     public override async Task AfterPowerAmountChanged(
         PlayerChoiceContext choiceContext, PowerModel power, decimal amount, Creature? applier, CardModel? cardSource)
     {
@@ -232,6 +235,9 @@ public sealed class ProbeTangle : SariaCardModel
             return;
 
         if (Pile.Type == PileType.Hand)
+            return;
+
+        if (armour.GainedThisTurn < 6 || armour.GainedThisTurn % 6 != 0)
             return;
 
         await CardPileCmd.Add(this, PileType.Hand);
@@ -244,7 +250,7 @@ public sealed class ProbeTangle : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "缠斗"),
-        ("description", "造成{Damage:diff()}点伤害。每当你获得[gold]钙铠[/gold]时，将这张牌放入你的[gold]手牌[/gold]。"),
+        ("description", "造成{Damage:diff()}点伤害。你每在一回合内获得6层[gold]钙铠[/gold]，就将这张牌放入你的[gold]手牌[/gold]。"),
     };
 }
 
@@ -430,6 +436,6 @@ public sealed class ProbeDefenseExperience : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "防卫经验"),
-        ("description", "你在每回合第一次累计失去7层[gold]钙铠[/gold]时，获得{ProbeDefenseExperiencePower:diff()}点[gold]力量[/gold]。"),
+        ("description", "你在每回合第一次累计失去9层[gold]钙铠[/gold]时，获得{ProbeDefenseExperiencePower:diff()}点[gold]力量[/gold]。"),
     };
 }

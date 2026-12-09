@@ -101,7 +101,7 @@ public sealed class ProbeOverclockPower : CustomPowerModel
 public sealed class ProbeDefenseExperiencePower : CustomPowerModel
 {
     /// <summary>每回合累计失去这么多层钙铠就触发一次。</summary>
-    public const int Threshold = 7;
+    public const int Threshold = 9;
 
     /// <summary>本回合到目前为止失去的层数。</summary>
     private int _accumulated;
@@ -143,6 +143,6 @@ public sealed class ProbeDefenseExperiencePower : CustomPowerModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "防卫经验"),
-        ("description", "本回合首次失去[blue]7[/blue]层[gold]钙铠[/gold]后，获得[blue]{Amount}[/blue]点[gold]力量[/gold]。"),
+        ("description", "本回合首次失去[blue]9[/blue]层[gold]钙铠[/gold]后，获得[blue]{Amount}[/blue]点[gold]力量[/gold]。"),
     };
 }

@@ -345,6 +345,8 @@ public sealed class ProbeTraction : SariaCardModel
 {
     public ProbeTraction() : base(1, CardType.Power, CardRarity.Rare, TargetType.Self) { }
 
+    public override IEnumerable<CardKeyword> CanonicalKeywords => new[] { CardKeyword.Ethereal };
+
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
         new PowerVar<ProbeTractionPower>(2m),
@@ -358,7 +360,7 @@ public sealed class ProbeTraction : SariaCardModel
             ctx, Owner.Creature, DynamicVars["ProbeTractionPower"].BaseValue, Owner.Creature, this);
     }
 
-    protected override void OnUpgrade() => DynamicVars["ProbeTractionPower"].UpgradeValueBy(1m);
+    protected override void OnUpgrade() => RemoveKeyword(CardKeyword.Ethereal);
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {

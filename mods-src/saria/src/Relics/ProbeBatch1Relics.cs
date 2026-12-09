@@ -9,6 +9,7 @@ using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Entities.Relics;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.ValueProps;
@@ -101,6 +102,11 @@ public sealed class WorkBadge : CustomRelicModel
 {
     private bool _triggered;
 
+    protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
+    {
+        new EnergyVar(2),
+    };
+
     public override RelicRarity Rarity => RelicRarity.Uncommon;
 
     protected override string IconBaseName => "lantern";
@@ -121,13 +127,13 @@ public sealed class WorkBadge : CustomRelicModel
 
         _triggered = true;
         Flash();
-        await PlayerCmd.GainEnergy(2m, Owner);
+        await PlayerCmd.GainEnergy(DynamicVars.Energy.BaseValue, Owner);
     }
 
     public override List<(string, string)>? Localization => new()
     {
         ("title", "工牌"),
-        ("description", "你在每场战斗中第一次失去所有[gold]钙铠[/gold]时，获得[blue]2[/blue]点[gold]能量[/gold]。"),
+        ("description", "你在每场战斗中第一次失去所有[gold]钙铠[/gold]时，获得{Energy:energyIcons()}。"),
     };
 }
 
