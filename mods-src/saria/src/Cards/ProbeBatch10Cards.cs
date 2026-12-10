@@ -226,25 +226,24 @@ public sealed class ProbeSuppression : SariaCardModel
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new DamageVar(10m, ValueProp.Move),
-        new DynamicVar("PerArmor", 3m),
+        new CalculationBaseVar(10m),
+        new ExtraDamageVar(3m),
+        new CalculatedDamageVar(ValueProp.Move).WithMultiplier(
+            (card, _) => card.Owner.Creature.GetPowerAmount<CalciumArmorPower>()),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         ArgumentNullException.ThrowIfNull(play.Target, "cardPlay.Target");
 
-        int armour = Owner.Creature.GetPowerAmount<CalciumArmorPower>();
-        int damage = (int)DynamicVars.Damage.BaseValue + armour * (int)DynamicVars["PerArmor"].BaseValue;
-
-        await DamageCmd.Attack(damage)
+        await DamageCmd.Attack(DynamicVars.CalculatedDamage)
             .FromCard(this, play)
             .Targeting(play.Target)
             .WithHitFx("vfx/vfx_attack_blunt")
             .Execute(ctx);
     }
 
-    protected override void OnUpgrade() => DynamicVars["PerArmor"].UpgradeValueBy(2m);
+    protected override void OnUpgrade() => DynamicVars.ExtraDamage.UpgradeValueBy(2m);
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
@@ -253,7 +252,7 @@ public sealed class ProbeSuppression : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "连续压制"),
-        ("description", "造成{Damage:diff()}点伤害。\n你每拥有1层[gold]钙铠[/gold]，伤害增加{PerArmor:diff()}。"),
+        ("description", "造成{CalculatedDamage:diff()}点伤害。\n你每拥有1层[gold]钙铠[/gold]，伤害增加{ExtraDamage:diff()}。"),
     };
 }
 
