@@ -243,7 +243,11 @@ public sealed class ProbeSuppression : SariaCardModel
             .Execute(ctx);
     }
 
-    protected override void OnUpgrade() => DynamicVars.ExtraDamage.UpgradeValueBy(2m);
+    protected override void OnUpgrade()
+    {
+        DynamicVars["CalculationBase"].UpgradeValueBy(3m);
+        DynamicVars.ExtraDamage.UpgradeValueBy(1m);
+    }
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {

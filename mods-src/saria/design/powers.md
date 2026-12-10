@@ -180,7 +180,7 @@
 衰减：无
 触发：回合开始时
 效果：失去一定格挡，获得一定钙铠。
-描述：回合开始时，失去{BlockLoss}层格挡，获得{Amount}层钙铠。
+描述：回合开始时，失去{BlockLoss}点格挡，获得{Amount}层钙铠。
 图标: ProbeDistractPower.png
 备注：已实装
 ```

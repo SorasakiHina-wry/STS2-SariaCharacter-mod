@@ -72,7 +72,7 @@ public sealed class ProbeDistractPower : CustomPowerModel
     {
         ("title", "分神"),
         ("description", "回合开始时，失去[gold]格挡[/gold]，获得[gold]钙铠[/gold]。"),
-        ("smartDescription", "回合开始时，失去[blue]{BlockLoss}[/blue]层[gold]格挡[/gold]，获得[blue]{Amount}[/blue]层[gold]钙铠[/gold]。"),
+        ("smartDescription", "回合开始时，失去[blue]{BlockLoss}[/blue]点[gold]格挡[/gold]，获得[blue]{Amount}[/blue]层[gold]钙铠[/gold]。"),
     };
 }
 
