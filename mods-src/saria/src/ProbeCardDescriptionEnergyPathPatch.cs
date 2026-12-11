@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using System.Text.RegularExpressions;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
@@ -28,15 +29,29 @@ internal static class ProbeEnergyPathRewrite
     private const string To = "sprite_fonts/saria_energy_icon.png";
     private static int _logged;
 
+    /// <summary>任意角色的 sprite_fonts/<x>_energy_icon.png。</summary>
+    private static readonly Regex AnyEnergyIcon = new(
+        @"sprite_fonts/[A-Za-z0-9_]+_energy_icon\.png", RegexOptions.Compiled);
+
     internal static void Apply(CardModel card, ref string result)
     {
-        if (string.IsNullOrEmpty(result) || !result.Contains(From, StringComparison.Ordinal))
+        if (string.IsNullOrEmpty(result) || !result.Contains("_energy_icon.png", StringComparison.Ordinal))
             return;
 
-        if (!ProbeEnergyPrefix.IsOurs(card))
+        bool ours = ProbeEnergyPrefix.IsOurs(card);
+        bool localSaria = ProbeEnergyPrefix.IsLocalSaria();
+        if (!ours && !localSaria)
             return;
 
-        result = result.Replace(From, To, StringComparison.Ordinal);
+        // 对局里本地角色是塞雷娅时，所有卡牌（含其它角色/无色的牌）的能量图标都跟随玩家能量色；
+        // 不在对局里（牌库/图鉴）只改我们自己的卡，避免污染其它角色的展示。
+        string next = localSaria
+            ? AnyEnergyIcon.Replace(result, To)
+            : result.Replace(From, To, StringComparison.Ordinal);
+        if (next == result)
+            return;
+
+        result = next;
 
         if (_logged < 5)
         {
