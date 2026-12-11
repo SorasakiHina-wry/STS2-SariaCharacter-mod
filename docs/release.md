@@ -10,7 +10,8 @@
 
 | 入库 | 不入库（`.gitignore`） |
 |---|---|
-| `mods-src/saria/`：C# 源码、设计表、工具、`mod_manifest.json`、`build\saria.pck` | `resources/`：立绘与 Spine **源文件**（版权素材，仅本地构建用） |
+| `mods-src/saria/`：C# 源码、设计表、`mod_manifest.json` | `resources/`：立绘与 Spine **源文件**（版权素材，仅本地构建用） |
+| | `build/`：PCK 与 `.inputs.json`（构建产物，已 gitignore） |
 | `docs/`、根 `README.md`、`LICENSE` | `dist/`：打包产物 |
 | | `vendor/`、`.cache/`、`.tools/`、`.nuget/`、`GDRE_tools*/` 等工具链目录 |
 
@@ -36,7 +37,7 @@
 
 ```powershell
 cd D:\STS2
-powershell -ExecutionPolicy Bypass -File mods-src\saria\..\tools\package.ps1 -Character saria
+powershell -ExecutionPolicy Bypass -File tools\package.ps1 -Character saria
 ```
 
 产出：
@@ -46,12 +47,10 @@ dist\saria\                 ← 解压后直接放进 <游戏>\mods\ 的文件�
 dist\saria-<version>.zip    ← Release 上传用
 ```
 
-脚本会：编译 Release → 校验 `saria.dll` / `build\saria.pck` 存在 → 把 `../resources/png` 的三张图
-改名归位、复制 `../resources/spine/fight/4.2` 的骨骼 → 打包 zip。
-若 `assets\` 比 PCK 新会**警告**（PCK 只装 Spine 与本地化 JSON，改卡不需要重打；改了 `assets\` 才需要）。
-
-> 改了 `assets/`（本地化 JSON、Spine）时，PCK 需要用 MCP 的 `build_pck` 重新生成：
-> 源目录 `mods-src/saria/assets`，前缀 **`saria/`**，输出 `mods-src/saria/build/saria.pck`。
+脚本会：素材门禁（`assets_sync --source-only`）→ 编译 Release → 按内容哈希检查/重建 PCK
+→ 组 staging → 出 zip → 校验 zip 内 PCK 哈希与 `build/saria.pck` 一致。
+PCK 由 `tools/build_pck.py -c saria` 生成（输出 `mods-src/saria/build/saria.pck`，前缀 `saria/`）；
+`apply.ps1` / `package.ps1` 会自动判断是否需要重建。
 
 ### 打包前自检（推荐）
 
@@ -153,14 +152,14 @@ Invoke-RestMethod -Method Post -Uri "$($rel.upload_url -replace '\{\?name,label\
 2. 解压 `saria-<version>.zip`，把里面的 `saria` 文件夹整体放进 `<游戏目录>\mods\`
 3. 启动游戏，角色选择界面最右侧多出的「塞雷娅」即为本 mod
 
-游戏版本：v0.113.x
+游戏版本：v0.115.x（最低 0.111.0）
 ```
 
 ---
 
 ## 5. 发版后检查
 
-- [ ] Release 页面能下到 zip，大小合理（约 2.5 MB）
+- [ ] Release 页面能下到 zip，大小合理（约 11.8 MB）
 - [ ] 解压后是 `saria\` 目录，内含 `saria.dll`、`saria.pck`、`mod_manifest.json`、`images\`、`spine\`
 - [ ] 把该目录放进 `mods\` 启动游戏：日志里出现
       `Loading assembly DLL ...\mods\saria\saria.dll` 与 `[saria] harmony patches: 13 applied`
