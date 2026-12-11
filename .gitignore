@@ -27,3 +27,6 @@ resources/png/hand/sources/
 !resources/png/relics/
 resources/png/relics/*
 !resources/png/relics/derived/
+
+# PCK 是构建产物
+mods-src/*/build/
