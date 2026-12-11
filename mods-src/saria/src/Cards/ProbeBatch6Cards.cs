@@ -334,6 +334,6 @@ public sealed class ProbeFounder : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "创始人"),
-        ("description", "每当你造成大于等于18点的伤害时，获得{ProbeFounderPower:diff()}层[gold]钙铠[/gold]。"),
+        ("description", "每当你单次命中造成18或更多攻击伤害时，获得{ProbeFounderPower:diff()}层[gold]钙铠[/gold]。"),
     };
 }

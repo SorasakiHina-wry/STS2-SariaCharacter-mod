@@ -230,7 +230,8 @@ public sealed class ProbeFounderPower : CustomPowerModel
         PlayerChoiceContext choiceContext, Creature? dealer, DamageResult result, ValueProp props,
         Creature target, CardModel? cardSource)
     {
-        if (dealer != Owner || result.TotalDamage < THRESHOLD)
+        // 只算攻击伤害（Move 标记）；中毒/灼烧/能力伤害等不计入
+        if (dealer != Owner || (props & ValueProp.Move) == 0 || result.TotalDamage < THRESHOLD)
             return;
 
         Flash();
@@ -240,8 +241,8 @@ public sealed class ProbeFounderPower : CustomPowerModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "创始人"),
-        ("description", "每当你造成大于等于[blue]18[/blue]点的伤害时，获得[gold]钙铠[/gold]。"),
-        ("smartDescription", "每当你造成大于等于[blue]18[/blue]点的伤害时，获得[blue]{Amount}[/blue]层[gold]钙铠[/gold]。"),
+        ("description", "每当你单次命中造成[blue]18[/blue]或更多攻击伤害时，获得[gold]钙铠[/gold]。"),
+        ("smartDescription", "每当你单次命中造成[blue]18[/blue]或更多攻击伤害时，获得[blue]{Amount}[/blue]层[gold]钙铠[/gold]。"),
     };
 }
 
