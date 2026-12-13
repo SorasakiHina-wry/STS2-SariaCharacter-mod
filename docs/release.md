@@ -1,8 +1,9 @@
 # 发版流程（维护者）
 
 面向仓库维护者：**改完内容 → 打包 → 推送 → 发 Release** 的固定步骤。
-其他文档：[README](../README.md)（项目总览）、[`agent-workflow.md`](agent-workflow.md)（协作约定）、
-[`../mods-src/saria/README.md`](../mods-src/saria/README.md)（实现细节与踩坑记录）。
+其他文档：[README](../README.md)（项目总览）、[`agent-workflow.md`](../../docs/agent-workflow.md)（协作约定）、
+[`../mods-src/saria/README.md`](../mods-src/saria/README.md)（实现细节与踩坑记录）、
+[`onboarding-saria.md`](onboarding-saria.md)（日常开发入口）。
 
 ---
 
@@ -16,7 +17,7 @@
 | | `vendor/`、`.cache/`、`.tools/`、`.nuget/`、`GDRE_tools*/` 等工具链目录 |
 
 > 因为 `resources/` 不入库，**别人克隆后能编译出 `saria.dll`，但打不出带立绘的完整 zip**。
-> 这是有意的：发型包里包含同人美术，但源文件不进公开仓库。
+> 这是有意的：发行包里包含同人美术，但源文件不进公开仓库。
 
 ---
 
@@ -66,11 +67,16 @@ D:\STS2\.python312\python.exe ..\..\..\tools\cardspec.py -c saria --pending  # �
 ## 3. 推送
 
 ```powershell
-cd D:\STS2
+cd D:\STS2\saria
 git add -A
 git commit -m "vX.Y.Z: <一句话说明>"
-git push
+git tag -f -a vX.Y.Z -m 'vX.Y.Z'      # annotated tag 必须指向 HEAD
+git push origin main
+git push origin vX.Y.Z
 ```
+
+> 联网（push / GitHub API）前先按 [`agent-workflow.md`](../../docs/agent-workflow.md) §12 设代理，
+> 端口以工作区 `.dsh/proxy.json` 为准（当前 `127.0.0.1:6696`）。
 
 首次配置（本机已配好，换机器时才需要）：
 
@@ -162,9 +168,26 @@ Invoke-RestMethod -Method Post -Uri "$($rel.upload_url -replace '\{\?name,label\
 - [ ] Release 页面能下到 zip，大小合理（约 11.8 MB）
 - [ ] 解压后是 `saria\` 目录，内含 `saria.dll`、`saria.pck`、`mod_manifest.json`、`images\`、`spine\`
 - [ ] 把该目录放进 `mods\` 启动游戏：日志里出现
-      `Loading assembly DLL ...\mods\saria\saria.dll` 与 `[saria] harmony patches: 13 applied`
+      `Loading assembly DLL ...\mods\saria\saria.dll` 与 `[saria] harmony patches: N applied`
+      （N 随补丁数变化，见 [`patches.md`](patches.md)）
 - [ ] 角色选择界面能看到并用「塞雷娅」开一局
 - [ ] 撤销临时令牌
+
+---
+
+## 5.5 工坊 content（本地同步，**上传必须点名**）
+
+`dist/workshop/saria/content/` 是工坊条目实际会上传的目录，`package.ps1` **不会**自动刷新它。
+发版前后各跑一次：
+
+```powershell
+python tools\sync_workshop.py -c saria --content      # 把 dist\saria\ 同步进工坊 content/
+python tools\release_check.py -c saria --expect vX.Y.Z # 这项警告应消失
+```
+
+- 只同步本地产物；**上传 / 改 visibility / 改线上文案必须等用户明确指令**（见 `agent-workflow.md` §14）；
+- 工坊条目的封面、预览图与多语言文案在 `dist/workshop/saria/steam/`，由
+  `python tools\sync_workshop.py -c saria`（不带 `--content`）从 `steam/<lang>/` 重建 `workshop.json`。
 
 ---
 
