@@ -45,9 +45,10 @@ internal static class ProbeEnergyPathRewrite
 
         // 对局里本地角色是塞雷娅时，所有卡牌（含其它角色/无色的牌）的能量图标都跟随玩家能量色；
         // 不在对局里（牌库/图鉴）只改我们自己的卡，避免污染其它角色的展示。
-        string next = localSaria
-            ? AnyEnergyIcon.Replace(result, To)
-            : result.Replace(From, To, StringComparison.Ordinal);
+        //
+        // 注意：非对局时 `EnergyIconsFormatter` 拿不到本地角色，会退回 "colorless" 前缀，
+        // 所以这里不能只替换 ironclad —— 我们的卡在牌库里也要统一成 saria 图标。
+        string next = AnyEnergyIcon.Replace(result, To);
         if (next == result)
             return;
 

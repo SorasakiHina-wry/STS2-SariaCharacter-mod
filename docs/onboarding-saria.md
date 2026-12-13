@@ -100,7 +100,13 @@ saria/
 - `ResourceFormatLoader` 只接管 `saria_energy_icon.png`；**不要**重新引入全局 `EnergyVar.ColorPrefix`
   补丁——那会让铁甲战士的卡也变成塞雷娅能量球；
 - 原版遗物/药水的能量前缀由 `ProbeVanillaEnergyPrefixPatch` 处理；
-- 内联渲染（`AppendText`+`AddImage`）始终开启，不要改回只依赖 ResourceLoader。
+- 内联渲染（`AppendText`+`AddImage`）始终开启，不要改回只依赖 ResourceLoader；
+- **能量悬浮提示**（卡面费用图标 / 正文能量图标 / 牌库与图鉴）口径与正文一致：
+  对局中跟随本地角色，非对局只换我们自己的卡。判定走
+  `ProbeEnergyPrefix.IsOurs(model) || IsLocalSaria()`，由 `ProbeEnergyHoverTip` 打在
+  `HoverTipFactory.ForEnergy` 的 5 个重载上（卡/药水/能力/遗物/玩家）。
+  **不要再依赖战斗状态**（`CombatManager.DebugOnlyGetState()`）——牌库、地图、卡组界面
+  没有战斗状态，会整片跳过并显示铁甲战士能量球（2026-12-13 修的就是这个）。
 
 ### 3.6 遗物图标
 
