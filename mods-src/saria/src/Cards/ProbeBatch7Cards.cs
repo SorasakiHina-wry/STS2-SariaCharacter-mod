@@ -250,7 +250,7 @@ public sealed class ProbeTangle : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "缠斗"),
-        ("description", "造成{Damage:diff()}点伤害。你每在一回合内获得6层[gold]钙铠[/gold]，就将这张牌放入你的[gold]手牌[/gold]。"),
+        ("description", "造成{Damage:diff()}点伤害。\n你每在一回合内获得6层[gold]钙铠[/gold]，就将这张牌放入你的[gold]手牌[/gold]。"),
     };
 }
 

@@ -47,10 +47,14 @@ public sealed class ProbeCausticize : SariaCardModel
     }
 
     protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(2m);
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
+    {
+        HoverTipFactory.Static(StaticHoverTip.Block),
+    };
     public override List<(string, string)>? Localization => new()
     {
         ("title", "苛化"),
-        ("description", "对所有敌人造成{Damage:diff()}点伤害{Repeat:diff()}次。\n每造成一次未被格挡的伤害，就抽1张牌。"),
+        ("description", "对所有敌人造成{Damage:diff()}点伤害{Repeat:diff()}次。\n每造成一次未被[gold]格挡[/gold]的伤害，就抽1张牌。"),
     };
 }
 
