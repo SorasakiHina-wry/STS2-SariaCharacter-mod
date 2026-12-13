@@ -167,13 +167,13 @@ public sealed class ProbeCondense : SariaCardModel
 [Pool(typeof(ProbeCardPool))]
 public sealed class ProbeThermalRecovery : SariaCardModel
 {
-    public ProbeThermalRecovery() : base(1, CardType.Skill, CardRarity.Rare, TargetType.Self) { }
+    public ProbeThermalRecovery() : base(2, CardType.Skill, CardRarity.Rare, TargetType.Self) { }
 
     public override IEnumerable<CardKeyword> CanonicalKeywords => new[] { CardKeyword.Exhaust };
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new PowerVar<CalciumArmorPower>(2m),
+        new PowerVar<CalciumArmorPower>(3m),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)

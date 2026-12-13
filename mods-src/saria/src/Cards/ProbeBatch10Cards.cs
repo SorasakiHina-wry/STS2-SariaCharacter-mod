@@ -103,6 +103,9 @@ public sealed class ProbeLowStance : SariaCardModel
         new RepeatVar(6),
     };
 
+    /// <summary>打出后要把段数重置回这张牌的「初始段数」：基础 6，升级 8。</summary>
+    private int ResetHits => IsUpgraded ? 8 : 6;
+
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         ArgumentNullException.ThrowIfNull(play.Target, "cardPlay.Target");
@@ -119,8 +122,9 @@ public sealed class ProbeLowStance : SariaCardModel
         }
 
         // 打出后重置段数（耗能由 AddUntilPlayed 自动重置）；否则下一轮抽到时会继承上一轮的衰减。
-        DynamicVars.Repeat.BaseValue = 6;
-        DynamicVars.Repeat.PreviewValue = 6;
+        // 升级版初始段数是 8，不能写死 6，否则升级牌第二张抽到就掉回 6 段。
+        DynamicVars.Repeat.BaseValue = ResetHits;
+        DynamicVars.Repeat.PreviewValue = ResetHits;
     }
 
     /// <summary>每次被保留：耗能 -1（不低于 0），伤害段数 -2。</summary>
@@ -141,7 +145,7 @@ public sealed class ProbeLowStance : SariaCardModel
         return Task.CompletedTask;
     }
 
-    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(2m);
+    protected override void OnUpgrade() => DynamicVars.Repeat.UpgradeValueBy(2m);
 
     public override List<(string, string)>? Localization => new()
     {
@@ -330,8 +334,8 @@ public sealed class ProbeEdge : SariaCardModel
             .WithHitFx("vfx/vfx_attack_slash")
             .Execute(ctx);
 
-        // 本场战斗内自身伤害 -2（不低于 0）
-        decimal next = Math.Max(0m, DynamicVars.Damage.BaseValue - 2m);
+        // 本场战斗内自身伤害 -3（不低于 0）
+        decimal next = Math.Max(0m, DynamicVars.Damage.BaseValue - 3m);
         DynamicVars.Damage.BaseValue = next;
         DynamicVars.Damage.PreviewValue = next;
     }
@@ -350,13 +354,13 @@ public sealed class ProbeEdge : SariaCardModel
 
     protected override void OnUpgrade()
     {
-        DynamicVars.Damage.UpgradeValueBy(1m);
+        DynamicVars.Damage.UpgradeValueBy(3m);
         AddKeyword(CardKeyword.Retain);
     }
     public override List<(string, string)>? Localization => new()
     {
         ("title", "锋刃"),
-        ("description", "造成{Damage:diff()}点伤害{Repeat:diff()}次。\n将这张牌在本场战斗中的伤害降低2。\n这张牌被[gold]消耗[/gold]时，将一张{IfUpgraded:show:锋刃+|锋刃}加入你的[gold]手牌[/gold]。"),
+        ("description", "造成{Damage:diff()}点伤害{Repeat:diff()}次。\n将这张牌在本场战斗中的伤害降低3。\n这张牌被[gold]消耗[/gold]时，将一张{IfUpgraded:show:锋刃+|锋刃}加入你的[gold]手牌[/gold]。"),
     };
 }
 

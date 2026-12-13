@@ -161,7 +161,7 @@ public sealed class ProbeDisorder : SariaCardModel
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
         new DamageVar(7m, ValueProp.Move),
-        new PowerVar<ProbeDisorderPower>(8m),
+        new PowerVar<ProbeDisorderPower>(10m),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
@@ -176,8 +176,8 @@ public sealed class ProbeDisorder : SariaCardModel
 
     protected override void OnUpgrade()
     {
-        DynamicVars.Damage.UpgradeValueBy(3m);
-        DynamicVars["ProbeDisorderPower"].UpgradeValueBy(2m);
+        DynamicVars.Damage.UpgradeValueBy(2m);
+        DynamicVars["ProbeDisorderPower"].UpgradeValueBy(5m);
     }
     public override List<(string, string)>? Localization => new()
     {

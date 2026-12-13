@@ -104,13 +104,13 @@ public sealed class ProbePuffUp : SariaCardModel
 [Pool(typeof(ProbeCardPool))]
 public sealed class ProbeEncircle : SariaCardModel
 {
-    public ProbeEncircle() : base(1, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy) { }
+    public ProbeEncircle() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy) { }
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new DamageVar(3m, ValueProp.Move),
-        new PowerVar<SetupStrikePower>(2m),
-        new DynamicVar("ArmorCost", 3m),
+        new DamageVar(4m, ValueProp.Move),
+        new PowerVar<SetupStrikePower>(3m),
+        new DynamicVar("ArmorCost", 4m),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
@@ -138,7 +138,7 @@ public sealed class ProbeEncircle : SariaCardModel
 
     protected override void OnUpgrade()
     {
-        DynamicVars.Damage.UpgradeValueBy(1m);
+        DynamicVars.Damage.UpgradeValueBy(2m);
         DynamicVars["SetupStrikePower"].UpgradeValueBy(1m);
     }
 
@@ -290,11 +290,11 @@ public sealed class ProbeArmguard : SariaCardModel
 [Pool(typeof(ProbeCardPool))]
 public sealed class ProbeOsmosis : SariaCardModel
 {
-    public ProbeOsmosis() : base(1, CardType.Skill, CardRarity.Ancient, TargetType.AnyEnemy) { }
+    public ProbeOsmosis() : base(0, CardType.Skill, CardRarity.Ancient, TargetType.AnyEnemy) { }
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new DamageVar(18m, ValueProp.Move),
+        new DamageVar(9m, ValueProp.Move),
         new PowerVar<VulnerablePower>(2m),
         new PowerVar<WeakPower>(1m),
     };
@@ -322,7 +322,7 @@ public sealed class ProbeOsmosis : SariaCardModel
 
     protected override void OnUpgrade()
     {
-        DynamicVars.Damage.UpgradeValueBy(5m);
+        DynamicVars.Damage.UpgradeValueBy(4m);
         DynamicVars.Weak.UpgradeValueBy(1m);
     }
 
@@ -411,11 +411,13 @@ public sealed class ProbeResonance : SariaCardModel
 [Pool(typeof(ProbeCardPool))]
 public sealed class ProbeDefenseExperience : SariaCardModel
 {
-    public ProbeDefenseExperience() : base(1, CardType.Power, CardRarity.Uncommon, TargetType.Self) { }
+    public ProbeDefenseExperience() : base(2, CardType.Power, CardRarity.Uncommon, TargetType.Self) { }
+
+    public override IEnumerable<CardKeyword> CanonicalKeywords => new[] { CardKeyword.Ethereal };
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new PowerVar<ProbeDefenseExperiencePower>(1m),
+        new PowerVar<ProbeDefenseExperiencePower>(2m),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
@@ -425,7 +427,7 @@ public sealed class ProbeDefenseExperience : SariaCardModel
             ctx, Owner.Creature, DynamicVars["ProbeDefenseExperiencePower"].BaseValue, Owner.Creature, this);
     }
 
-    protected override void OnUpgrade() => DynamicVars["ProbeDefenseExperiencePower"].UpgradeValueBy(1m);
+    protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {

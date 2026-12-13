@@ -260,7 +260,7 @@ public sealed class ProbeSpiritRecovery : SariaCardModel
             ctx, Owner.Creature, 1m, Owner.Creature, this);   // 1 层 = 每次触发 1 点能量
     }
 
-    protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);
+    protected override void OnUpgrade() => AddKeyword(CardKeyword.Innate);
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
@@ -269,7 +269,7 @@ public sealed class ProbeSpiritRecovery : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "精神回复"),
-        ("description", "你每获得9层[gold]钙铠[/gold]，获得{Energy:energyIcons()}。"),
+        ("description", "你每获得10层[gold]钙铠[/gold]，获得{Energy:energyIcons()}。"),
     };
 }
 

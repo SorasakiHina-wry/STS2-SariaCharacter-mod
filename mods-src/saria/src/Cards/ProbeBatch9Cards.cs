@@ -109,11 +109,9 @@ public sealed class ProbeClarify : SariaCardModel
 [Pool(typeof(ProbeCardPool))]
 public sealed class ProbeAcidResist : SariaCardModel
 {
-    public ProbeAcidResist() : base(1, CardType.Skill, CardRarity.Rare, TargetType.Self) { }
+    public ProbeAcidResist() : base(1, CardType.Power, CardRarity.Rare, TargetType.Self) { }
 
     public override bool GainsBlock => true;
-
-    public override IEnumerable<CardKeyword> CanonicalKeywords => new[] { CardKeyword.Exhaust };
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {

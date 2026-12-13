@@ -86,16 +86,17 @@ public sealed class ProbeLimit : SariaCardModel
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
+        // 先封锁格挡，再造成伤害（与卡面顺序一致）
+        foreach (var enemy in CombatState.HittableEnemies)
+        {
+            await PowerCmd.Apply<ProbeLimitPower>(ctx, enemy, DynamicVars["ProbeLimitPower"].BaseValue, Owner.Creature, this);
+        }
+
         await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
             .FromCard(this, play)
             .TargetingAllOpponents(CombatState)
             .WithHitFx("vfx/vfx_attack_blunt")
             .Execute(ctx);
-
-        foreach (var enemy in CombatState.HittableEnemies)
-        {
-            await PowerCmd.Apply<ProbeLimitPower>(ctx, enemy, DynamicVars["ProbeLimitPower"].BaseValue, Owner.Creature, this);
-        }
     }
 
     protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(3m);
@@ -107,7 +108,7 @@ public sealed class ProbeLimit : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "限位"),
-        ("description", "对所有敌人造成{Damage:diff()}点伤害。\n阻止所有敌人下一次获得[gold]格挡[/gold]。"),
+        ("description", "阻止所有敌人下一次获得[gold]格挡[/gold]。\n对所有敌人造成{Damage:diff()}点伤害。"),
     };
 }
 
@@ -210,7 +211,7 @@ public sealed class ProbePortableSeal : SariaCardModel
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new PowerVar<CalciumArmorPower>(12m),
+        new PowerVar<CalciumArmorPower>(14m),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
@@ -219,7 +220,7 @@ public sealed class ProbePortableSeal : SariaCardModel
         await PowerCmd.Apply<CalciumArmorPower>(ctx, Owner.Creature, DynamicVars["CalciumArmorPower"].BaseValue, Owner.Creature, this);
     }
 
-    protected override void OnUpgrade() => DynamicVars["CalciumArmorPower"].UpgradeValueBy(4m);
+    protected override void OnUpgrade() => DynamicVars["CalciumArmorPower"].UpgradeValueBy(6m);
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
