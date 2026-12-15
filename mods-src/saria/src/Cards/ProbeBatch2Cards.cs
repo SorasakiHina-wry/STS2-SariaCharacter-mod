@@ -256,8 +256,8 @@ public sealed class ProbeFocusMind : SariaCardModel
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        // 每张「凝神」让每次能力牌多给 3 点格挡；叠层时 Amount 相加
-        new PowerVar<ProbeFocusMindPower>(3m),
+        // 每张「凝神」让每次能力牌多给 5 层钙铠；叠层时 Amount 相加
+        new PowerVar<ProbeFocusMindPower>(5m),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
@@ -272,11 +272,11 @@ public sealed class ProbeFocusMind : SariaCardModel
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
         HoverTipFactory.FromPower<ProbeFocusMindPower>(),
-        HoverTipFactory.Static(StaticHoverTip.Block),
+        HoverTipFactory.FromPower<CalciumArmorPower>(),
     };
     public override List<(string, string)>? Localization => new()
     {
         ("title", "凝神"),
-        ("description", "每当你打出一张[gold]能力牌[/gold]时，获得3点[gold]格挡[/gold]。"),
+        ("description", "每当你打出一张[gold]能力牌[/gold]时，获得{ProbeFocusMindPower:diff()}层[gold]钙铠[/gold]。"),
     };
 }

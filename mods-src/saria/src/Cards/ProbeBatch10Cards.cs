@@ -234,8 +234,8 @@ public sealed class ProbeSuppression : SariaCardModel
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new CalculationBaseVar(10m),
-        new ExtraDamageVar(3m),
+        new CalculationBaseVar(12m),
+        new ExtraDamageVar(2m),
         new CalculatedDamageVar(ValueProp.Move).WithMultiplier(
             (card, _) => card.Owner.Creature.GetPowerAmount<CalciumArmorPower>()),
     };
@@ -251,11 +251,7 @@ public sealed class ProbeSuppression : SariaCardModel
             .Execute(ctx);
     }
 
-    protected override void OnUpgrade()
-    {
-        DynamicVars["CalculationBase"].UpgradeValueBy(3m);
-        DynamicVars.ExtraDamage.UpgradeValueBy(1m);
-    }
+    protected override void OnUpgrade() => DynamicVars.ExtraDamage.UpgradeValueBy(1m);
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
@@ -372,13 +368,13 @@ public sealed class ProbeEdge : SariaCardModel
 [Pool(typeof(ProbeCardPool))]
 public sealed class ProbeAnnihilation : SariaCardModel
 {
-    public ProbeAnnihilation() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AllEnemies) { }
+    public ProbeAnnihilation() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AllEnemies) { }
 
     public override IEnumerable<CardKeyword> CanonicalKeywords => new[] { CardKeyword.Exhaust };
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new DamageVar(6m, ValueProp.Move),
+        new DamageVar(8m, ValueProp.Move),
         new RepeatVar(2),
     };
 

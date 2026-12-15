@@ -263,7 +263,7 @@ public sealed class ProbeSwift : SariaCardModel
     };
 }
 
-/// <summary>覆还 — 本回合失去的钙铠，在下回合开始时还回来。</summary>
+/// <summary>覆还 — 本回合失去的钙铠，立即还回来。</summary>
 [Pool(typeof(ProbeCardPool))]
 public sealed class ProbeReturn : SariaCardModel
 {
@@ -279,14 +279,14 @@ public sealed class ProbeReturn : SariaCardModel
         if (x <= 0)
             return;
 
-        // 本回合**已经**失去过的钙铠层数 × X，直接转成「下回合钙铠」
+        // 本回合**已经**失去过的钙铠层数 × X，立即还回来
         var armour = Owner.Creature.GetPower<CalciumArmorPower>();
         int lost = armour?.LostThisTurn ?? 0;
         int carry = lost * (IsUpgraded ? x + 1 : x);
         if (carry <= 0)
             return;
 
-        await PowerCmd.Apply<ProbeNextTurnArmorPower>(ctx, Owner.Creature, carry, Owner.Creature, this);
+        await PowerCmd.Apply<CalciumArmorPower>(ctx, Owner.Creature, carry, Owner.Creature, this);
     }
 
     protected override void OnUpgrade() { }
@@ -294,38 +294,11 @@ public sealed class ProbeReturn : SariaCardModel
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
         HoverTipFactory.FromPower<CalciumArmorPower>(),
-        HoverTipFactory.FromPower<ProbeNextTurnArmorPower>(),
     };
-
-    /// <summary>
-    /// 描述末尾的「（下回合获得 n 层钙铠）」：n = 本回合已失去层数 × 当前能量。
-    /// 只在战斗中追加，非战斗时给空字符串（描述里那行就变成空白）。
-    /// </summary>
-    protected override void AddExtraArgsToDescription(LocString description)
-    {
-        base.AddExtraArgsToDescription(description);
-
-        string note = string.Empty;
-        if (CombatManager.Instance.IsInProgress && Owner != null)
-        {
-            var armour = Owner.Creature.GetPower<CalciumArmorPower>();
-            int lost = armour?.LostThisTurn ?? 0;
-
-            // 预览用的 X：当前能量再走一次游戏的 ModifyXValue 钩子，
-            // 这样「化合物X」之类修改 X 的效果也会体现在提示里（和真实结算同一套算法）。
-            int baseX = Owner.PlayerCombatState?.Energy ?? 0;
-            int x = CombatState != null ? Hook.ModifyXValue(CombatState, this, baseX) : baseX;
-
-            if (lost > 0 && x > 0)
-                note = $"\n（下回合获得[blue]{lost * (IsUpgraded ? x + 1 : x)}[/blue]层钙铠）";
-        }
-
-        description.Add("ReturnNote", note);
-    }
 
     public override List<(string, string)>? Localization => new()
     {
         ("title", "覆还"),
-        ("description", "在本回合，你每失去过1层[gold]钙铠[/gold]，就在下回合开始时获得{IfUpgraded:show:X+1|X}层[gold]钙铠[/gold]。{ReturnNote}"),
+        ("description", "在本回合，你每失去过1层[gold]钙铠[/gold]，就获得{IfUpgraded:show:X+1|X}层[gold]钙铠[/gold]。"),
     };
 }

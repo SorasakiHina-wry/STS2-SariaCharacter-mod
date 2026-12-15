@@ -53,55 +53,54 @@ public sealed class ProbeAmmoniaRecovery : SariaCardModel
     };
 }
 
-/// <summary>澄清 — 加钙铠、从抽牌堆消耗一张，然后自己回到抽牌堆顶。</summary>
+/// <summary>澄清 — 消耗一张牌，然后把一张随机能力牌（升级版则随机已升级的能力牌）加入手牌，并让它永久保留。</summary>
 [Pool(typeof(ProbeCardPool))]
 public sealed class ProbeClarify : SariaCardModel
 {
     public ProbeClarify() : base(1, CardType.Skill, CardRarity.Rare, TargetType.Self) { }
 
-    protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
-    {
-        new PowerVar<CalciumArmorPower>(3m),
-    };
-
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
-        await PowerCmd.Apply<CalciumArmorPower>(ctx, Owner.Creature, DynamicVars["CalciumArmorPower"].BaseValue, Owner.Creature, this);
+        // 从手牌中选择 1 张消耗
+        var picked = await CardSelectCmd.FromHand(
+            prefs: new CardSelectorPrefs(CardSelectorPrefs.ExhaustSelectionPrompt, 1),
+            context: ctx, player: Owner, filter: null, source: this);
+        var chosen = picked.FirstOrDefault();
+        if (chosen != null)
+            await CardCmd.Exhaust(ctx, chosen);
 
-        var drawPile = PileType.Draw.GetPile(Owner);
-        if (drawPile.Cards.Count > 0)
-        {
-            var picked = await CardSelectCmd.FromCombatPile(
-                ctx, drawPile, Owner, new CardSelectorPrefs(CardSelectorPrefs.ExhaustSelectionPrompt, 1));
-            var card = picked.FirstOrDefault();
-            if (card != null)
-                await CardCmd.Exhaust(ctx, card);
-        }
-    }
+        // 从塞雷娅的能力牌中随机抽 1 张（排除不可在战斗内生成/基础/先古/事件）
+        var options = Owner.Character.CardPool
+            .GetUnlockedCards(Owner.UnlockState, Owner.RunState.CardMultiplayerConstraint)
+            .Where(c => c.Type == CardType.Power
+                        && c.CanBeGeneratedInCombat
+                        && c.Rarity != CardRarity.Basic
+                        && c.Rarity != CardRarity.Ancient
+                        && c.Rarity != CardRarity.Event)
+            .ToList();
+        if (options.Count == 0)
+            return;
 
-    protected override void OnUpgrade() => DynamicVars["CalciumArmorPower"].UpgradeValueBy(2m);
+        var canonical = Owner.RunState.Rng.CombatCardSelection.NextItem(options);
+        if (canonical == null)
+            return;
 
-    /// <summary>打出后回到抽牌堆顶部（和「缠斗」同样的处理）。</summary>
-    protected override CardLocation GetResultLocationForCardPlay()
-    {
-        var location = base.GetResultLocationForCardPlay();
-        if (location.pileType == PileType.Discard)
-        {
-            location.pileType = PileType.Draw;
-            location.position = CardPilePosition.Top;
-        }
-        return location;
+        var card = CombatState.CreateCard(canonical, Owner);
+        if (IsUpgraded)
+            CardCmd.Upgrade(card);
+        card.AddKeyword(CardKeyword.Retain);
+        await CardPileCmd.AddGeneratedCardToCombat(card, PileType.Hand, Owner);
     }
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
-        HoverTipFactory.FromPower<CalciumArmorPower>(),
         HoverTipFactory.FromKeyword(CardKeyword.Exhaust),
+        HoverTipFactory.FromKeyword(CardKeyword.Retain),
     };
     public override List<(string, string)>? Localization => new()
     {
         ("title", "澄清"),
-        ("description", "获得{CalciumArmorPower:diff()}层[gold]钙铠[/gold]。\n从你的[gold]抽牌堆[/gold]中选择一张牌将其[gold]消耗[/gold]。\n将这张牌放置于你的[gold]抽牌堆[/gold]顶部。"),
+        ("description", "[gold]消耗[/gold]一张牌。\n将一张随机{IfUpgraded:show:已升级的|}能力牌加入你的[gold]手牌[/gold]，这张牌获得[gold]保留[/gold]。"),
     };
 }
 
@@ -115,7 +114,7 @@ public sealed class ProbeAcidResist : SariaCardModel
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new BlockVar(4m, ValueProp.Move),
+        new BlockVar(8m, ValueProp.Move),
         new PowerVar<ArtifactPower>(1m),
     };
 

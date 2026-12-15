@@ -86,7 +86,7 @@ public sealed class ProbeBurnPower : CustomPowerModel
 /// </summary>
 public sealed class ProbeFirstAidPower : CustomPowerModel
 {
-    private const int ArmorCap = 12;
+    private const int ArmorCap = 7;
     private const int HpThreshold = 25;
 
     public override PowerType Type => PowerType.Buff;
@@ -117,8 +117,8 @@ public sealed class ProbeFirstAidPower : CustomPowerModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "急救"),
-        ("description", "回合开始时，若生命小于等于[blue]25[/blue]，则仅一次失去至多[blue]12[/blue]层[gold]钙铠[/gold]，并回复等量于其数值两倍的生命。"),
-        ("smartDescription", "回合开始时，若生命小于等于[blue]25[/blue]，则仅[blue]{Amount}[/blue]次失去至多[blue]12[/blue]层[gold]钙铠[/gold]，并回复等量于其数值两倍的生命。"),
+        ("description", "回合开始时，若生命小于等于[blue]25[/blue]，则仅一次失去至多[blue]7[/blue]层[gold]钙铠[/gold]，并回复等量于其数值两倍的生命。"),
+        ("smartDescription", "回合开始时，若生命小于等于[blue]25[/blue]，则仅[blue]{Amount}[/blue]次失去至多[blue]7[/blue]层[gold]钙铠[/gold]，并回复等量于其数值两倍的生命。"),
     };
 }
 

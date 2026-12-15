@@ -258,11 +258,11 @@ public sealed class ProbeTangle : SariaCardModel
 [Pool(typeof(ProbeCardPool))]
 public sealed class ProbeArmguard : SariaCardModel
 {
-    public ProbeArmguard() : base(1, CardType.Skill, CardRarity.Rare, TargetType.Self) { }
+    public ProbeArmguard() : base(0, CardType.Skill, CardRarity.Rare, TargetType.Self) { }
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new PowerVar<VigorPower>(5m),
+        new PowerVar<VigorPower>(3m),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)

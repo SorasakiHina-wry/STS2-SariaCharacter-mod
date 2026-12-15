@@ -169,9 +169,9 @@ public sealed class ProbeDisorder : SariaCardModel
 
         ArgumentNullException.ThrowIfNull(play.Target, "cardPlay.Target");
 
-        await ProbeCardKit.Hit(ctx, play, this, "vfx/vfx_attack_slash");
         await PowerCmd.Apply<ProbeDisorderPower>(
             ctx, play.Target, DynamicVars["ProbeDisorderPower"].BaseValue, Owner.Creature, this);
+        await ProbeCardKit.Hit(ctx, play, this, "vfx/vfx_attack_slash");
     }
 
     protected override void OnUpgrade()
@@ -182,7 +182,7 @@ public sealed class ProbeDisorder : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "紊乱"),
-        ("description", "造成{Damage:diff()}点伤害。\n当该敌人生命小于等于50%时，仅一次使你获得{ProbeDisorderPower:diff()}层[gold]钙铠[/gold]。"),
+        ("description", "当该敌人生命小于等于50%时，仅一次使你获得{ProbeDisorderPower:diff()}层[gold]钙铠[/gold]。\n造成{Damage:diff()}点伤害。"),
     };
 }
 

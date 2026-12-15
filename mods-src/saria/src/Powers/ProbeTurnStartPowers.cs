@@ -77,11 +77,7 @@ public sealed class ProbeDistractPower : CustomPowerModel
 }
 
 /// <summary>
-/// 凝神 — vanilla-style single power (see docs 9.3 / 9.4).
-///
-///   Amount     = 回合开始时获得的活力（图标显示；每次「凝神」+4，「凝神+」+6）
-///   ArmorLose  = 打出次数（内部计数器，每次打出 +1，不显示在图标上）
-///   Turn start : 失去 min(ArmorLose, 当前钙铠) 层钙铠，获得 Amount 点活力
+/// 凝神 — 每当你打出一张能力牌，获得 Amount 层钙铠（每张卡叠加 Amount）。
 /// </summary>
 public sealed class ProbeFocusMindPower : CustomPowerModel
 {
@@ -93,23 +89,39 @@ public sealed class ProbeFocusMindPower : CustomPowerModel
     public override string? CustomBigIconPath => "res://images/powers/thorns_power.png";
 
     /// <summary>
-    /// 每打出一张能力牌获得 Amount 点格挡。
-    /// cardSource 传 null —— 钙铠的"卡牌给格挡扣层"只对卡牌直接给的格挡生效，
-    /// 这条由 power 产出的格挡不应该再吃一次衰减。
+    /// 每打出一张能力牌获得 Amount 层钙铠。
+    /// 先记录、在 AfterCardPlayed 统一结算（照原版「余像」的做法）：这样打出的若是「凝神」自身，
+    /// 结算时它才刚被挂上，不会给自己加层；同时也能拿到 PlayerChoiceContext，让「获得钙铠」类联动正常触发。
     /// </summary>
+    private sealed class Data
+    {
+        public readonly Dictionary<CardModel, int> amountsForPlayedCards = new();
+    }
+
+    protected override object? InitInternalData() => new Data();
+
     public override async Task BeforeCardPlayed(CardPlay cardPlay)
     {
         if (Amount <= 0 || cardPlay.Card.Owner != Owner.Player || cardPlay.Card.Type != CardType.Power)
             return;
 
+        GetInternalData<Data>().amountsForPlayedCards.Add(cardPlay.Card, Amount);
+        await Task.CompletedTask;
+    }
+
+    public override async Task AfterCardPlayed(PlayerChoiceContext choiceContext, CardPlay cardPlay)
+    {
+        if (!GetInternalData<Data>().amountsForPlayedCards.Remove(cardPlay.Card, out int value) || value <= 0)
+            return;
+
         Flash();
-        await CreatureCmd.GainBlock(Owner, Amount, ValueProp.Unpowered, null);
+        await PowerCmd.Apply<CalciumArmorPower>(choiceContext, Owner, value, Owner, null);
     }
 
     public override List<(string, string)>? Localization => new()
     {
         ("title", "凝神"),
-        ("description", "你每打出一张[gold]能力牌[/gold]，获得[gold]格挡[/gold]。"),
-        ("smartDescription", "你每打出一张[gold]能力牌[/gold]，获得[blue]{Amount}[/blue]点[gold]格挡[/gold]。"),
+        ("description", "你每打出一张[gold]能力牌[/gold]，获得[gold]钙铠[/gold]。"),
+        ("smartDescription", "你每打出一张[gold]能力牌[/gold]，获得[blue]{Amount}[/blue]层[gold]钙铠[/gold]。"),
     };
 }
