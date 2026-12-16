@@ -365,7 +365,6 @@ public sealed class ProbeEdge : SariaCardModel
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
         HoverTipFactory.FromKeyword(CardKeyword.Exhaust),
-        HoverTipFactory.FromCard<ProbeEdge>(IsUpgraded),
     };
     public override List<(string, string)>? Localization => new()
     {
