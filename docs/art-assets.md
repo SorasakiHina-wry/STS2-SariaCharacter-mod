@@ -19,9 +19,9 @@
 | 角色选择栏头像 | `resources/png/sundry/char_select_saria.png` | 固定文件名 | `mods/saria/images/char_select_saria.png` | ❌ |
 | 顶部栏 / 先古头像 | `resources/png/sundry/character_icon_saria.png` | 固定文件名 | `mods/saria/images/character_icon_saria.png`（派生 170×170） | ❌ |
 | 地图标记 | `resources/png/sundry/map_marker_saria.png` | 固定文件名 | `mods/saria/images/map_marker_saria.png`（98×128） | ❌ |
-| 派生图生成 | `../tools/prepare_icons.py`（头像/地图标记）、`prepare_vfx.py`（特效贴图改回原版名）、`prepare_relic_outlines.py`（遗物剪影） | — | 输出 `resources/png/derived/`（不入库） | ❌ |
-| 卡图合成 | `../tools/prepare_final_cards.py`（同名取 `new-cards`，缺失回退 `cards`，按规格裁切压缩） | — | 输出 `resources/png/final-cards/`（入库） | ✅ |
-| 资产总清单 | `../tools/assets_sync.py`（哈希检测 resources/ 全部素材；按需重跑派生脚本并同步到游戏目录） | — | 输出 `resources/assets_manifest.json`（入库、不打包） | ✅ |
+| 派生图生成 | `../../../tools/prepare_icons.py`（头像/地图标记）、`prepare_vfx.py`（特效贴图改回原版名）、`prepare_relic_outlines.py`（遗物剪影） | — | 输出 `resources/png/derived/`（不入库） | ❌ |
+| 卡图合成 | `../../../tools/prepare_final_cards.py`（同名取 `new-cards`，缺失回退 `cards`，按规格裁切压缩） | — | 输出 `resources/png/final-cards/`（入库） | ✅ |
+| 资产总清单 | `../../../tools/assets_sync.py`（哈希检测 resources/ 全部素材；按需重跑派生脚本并同步到游戏目录） | — | 输出 `resources/assets_manifest.json`（入库、不打包） | ✅ |
 | 战斗立绘（Spine） | `resources/spine/fight/4.2/char_202_demkni.{atlas,png,skel}` | 固定文件名 | `mods/saria/spine/` | ❌ |
 | 商店 / 火堆立绘（Spine） | `resources/spine/4.2/build_char_202_demkni.{atlas,png,skel}` | 固定文件名 | `mods/saria/spine/` | ❌ |
 | 能量球图层 | `resources/png/orb/`（`saria_orb_layer_1..5.png`，各 256×256） | `<角色>_orb_layer_<n>.png` | `mods/saria/images/orb/` | ❌ |
@@ -45,11 +45,11 @@
 | 项 | 值 |
 |---|---|
 | 原图来源 | 旧版 `cards/` + 新绘 `new-cards/`；同名以 `new-cards` 为准，缺失回退 `cards/` |
-| 合成脚本 | `../tools/prepare_final_cards.py` → 输出 `final-cards/`（打包实际使用的目录） |
+| 合成脚本 | `../../../tools/prepare_final_cards.py` → 输出 `final-cards/`（打包实际使用的目录） |
 | 原图尺寸 | 一般卡 **1536×1024**（87 张）、先古卡 **1024×1536**（2 张：渗透、极限功率） |
 | 发布用尺寸 | 一般卡 **500×380**、先古卡 **820×1146**（按显示比例居中裁切 + 256 色抖动） |
 | 游戏内显示区 | 一般卡 250×190、先古卡 410×573 |
-| 命名 | 与 [`mods-src/saria/design/card-ids.md`](mods-src/saria/design/card-ids.md) 的英文别名一致 |
+| 命名 | 与 [`mods-src/saria/design/card-ids.md`](../mods-src/saria/design/card-ids.md) 的英文别名一致 |
 | 数量 | 89 张 |
 
 ### 状态图标
@@ -57,7 +57,7 @@
 | 项 | 值 |
 |---|---|
 | 尺寸 | **64×64**（源图即显示用图，不做多档） |
-| 命名 | 与 [`mods-src/saria/design/power-ids.md`](mods-src/saria/design/power-ids.md) 的英文别名一致 |
+| 命名 | 与 [`mods-src/saria/design/power-ids.md`](../mods-src/saria/design/power-ids.md) 的英文别名一致 |
 | 数量 | **30 个**（`ProbeFullArmamentPlusPower` 复用 `ProbeFullArmamentPower.png`，加载器有回退） |
 
 ### 角色三张图
@@ -83,12 +83,12 @@
 
 | 项 | 值 | 代码位置 |
 |---|---|---|
-| 角色名颜色 | `#7FD4FF` | [`Saria.cs`](../../mods-src/probe/src/Characters/Saria.cs) → `NameColor` |
-| 能量数字描边（能量球上的 3/3） | `#0b3692` | [`Saria.cs`](../../mods-src/probe/src/Characters/Saria.cs) → `EnergyLabelOutlineColor` |
-| 卡背色（牌组/历史） | `#7FD4FF` | [`ProbePools.cs`](../../mods-src/probe/src/Pools/ProbePools.cs) → `DeckEntryCardColor` |
+| 角色名颜色 | `#7FD4FF` | [`Saria.cs`](../../mods-src/saria/src/Characters/Saria.cs) → `NameColor` |
+| 能量数字描边（能量球上的 3/3） | `#0b3692` | [`Saria.cs`](../../mods-src/saria/src/Characters/Saria.cs) → `EnergyLabelOutlineColor` |
+| 卡背色（牌组/历史） | `#7FD4FF` | [`ProbePools.cs`](../../mods-src/saria/src/Pools/ProbePools.cs) → `DeckEntryCardColor` |
 | 卡框着色 | `#7FD4FF` | 同上 → `ShaderColor`（BaseLib HSV 着色，底材质仍是红色框） |
 | 地图画线 / 联机瞄准线 | 原版默认（黑） | 未覆写 |
-| 能量图标配色池 | `saria`（自制） | `ProbePools.cs` → `EnergyColorName`；图标由 `ProbeEnergyIcons` 用 `TakeOverPath` 注册虚拟 res:// 路径 |
+| 能量图标配色池 | `EnergyColorName = "ironclad"`（保持原版可预加载）；**文本前缀**单独用 `saria` | `ProbePools.cs` → `EnergyColorName`；`ProbeEnergyPrefix` 的 `GetPrefix` 补丁提供 `saria` 前缀，`ProbeEnergyIcons` 用 `TakeOverPath` 注册虚拟 res:// 路径 |
 
 改色只需要改这三处常量，**不用动素材**。
 
@@ -96,7 +96,7 @@
 
 ## 4. 打包时怎么走
 
-`../tools/package.ps1` 会把源目录映射到 `dist/saria/`：
+`../../../tools/package.ps1` 会把源目录映射到 `dist/saria/`：
 
 | 源 | 目标 |
 |---|---|
@@ -118,6 +118,8 @@
 >
 > `--apply` 只重跑输入有变化的派生规则；`--deploy` 只复制哈希不一致的文件。
 > 清单与派生产物一起入库。
+> 派生脚本需要 Pillow：用 `D:\STS2\.python312\python.exe`（2026-12 起已装 Pillow 12.3）；
+> 素材漂移会阻止 `apply.ps1`（素材门禁）与 `package.ps1`；`--source-only` 是打包门禁。
 
 > 图片不进 PCK：mod PCK 里的贴图 `ResourceLoader.Load` 会返回 null（import remap 指向游戏目录），
 > 所以卡图/图标/立绘全部走散文件，运行时用 `Image.LoadPngFromBuffer` 解码。

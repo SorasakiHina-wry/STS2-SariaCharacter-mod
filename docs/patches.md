@@ -10,7 +10,7 @@
 启动日志（`%APPDATA%\SlayTheSpire2\logs\godot.log`）里有且只有一行：
 
 ```
-[saria] harmony patches: 43 applied, 0 skipped
+[saria] harmony patches: 54 applied, 0 skipped
 ```
 
 - **数量不对**（比如少了一个） → 说明某个类没被 `PatchAll` 扫到，或目标方法改名（游戏更新）；
@@ -41,6 +41,7 @@
 | `ProbeCardEnergyIconPatch` | `NCard.Reload` | Postfix | 卡面费用图标换成 `energy_saria.png` | 无（失败才 warn） |
 | `ProbeRelicReloadPatch` | `NRelic.Reload` | Postfix | 遗物栏图标（按 Small/Large 选 80 或 256） | `[saria][relic]` |
 | `ProbeRelicFlashPatch` | `NRelicInventoryHolder.DoFlash` | Postfix | 获得/触发遗物时顶栏闪光粒子的贴图 | `[saria][relic]` |
+| `ProbeRelicFlashVfxPatch` | `NRelicFlashVfx.StartVfx` | Postfix | 遗物触发时的闪电特效贴图 | `[saria][relic]` |
 | `ProbeRelicCharacterSelectPatch` | `NCharacterSelectScreen.SelectCharacter` | Postfix | 选人界面右下角初始遗物图标 + 影子 | 同上 |
 | `ProbeRelicInspectPatch` | `NInspectRelicScreen.UpdateRelicDisplay` | Postfix | 遗物检视界面大图 | 同上 |
 | `ProbeRelicRewardPatch` | `RelicReward.CreateIcon` | Postfix | 遗物奖励弹窗图标 | 同上 |
@@ -55,21 +56,24 @@
 | `ProbeEnergyPrefixPatch` | `EnergyIconHelper.GetPrefix(AbstractModel)` | Postfix | 文本里的 `{Energy}` 用 `saria` 前缀（**只有这里**用虚拟路径） | 无 |
 | `ProbeEnergyGetPathPatch` | `EnergyIconHelper.GetPath(AbstractModel)` | Postfix | 取路径时回退铁甲战士真实路径，避免同步加载失败 | 无 |
 | `ProbeEnergyGetPathStringPatch` | `EnergyIconHelper.GetPath(string)` | Postfix | 同上（字符串重载），命中时打 warn | `[saria][energy-icon] GetPath(...) fell back` |
-| `ProbeEnergyHoverTipPatch` | `HoverTipFactory.ForEnergyWithIconPath` | Postfix | **能量悬停提示框图标**（原版按 res:// 路径取图，mod 加载不了） | `[saria][orb] energy hover tip icon replaced` |
+| `ProbeEnergyHoverTip*Patch`（卡 / 药水 / 能力 / 遗物 / 玩家 5 个） | `HoverTipFactory.ForEnergy(...)` 的 5 个重载 | Postfix | **能量悬停提示框图标**：`IsOurs(model) \|\| IsLocalSaria()` 时换成 `energy_saria.png`（不依赖战斗状态，牌库/图鉴也生效） | `[saria][orb] energy hover tip icon -> saria` |
 | `ProbeCardInlineEnergyIconPatch` | `NCard.UpdateVisuals` | Postfix | 卡面描述里的 `[img]` 能量图标改为 `AppendText`+`AddImage` 自绘（不依赖 ResourceLoader） | `[saria][energy-icon] inline icon inserted` |
 | `ProbeTooltipEnergyIconPatch` | `NHoverTipSet.Init` | Postfix | 遗物/状态悬停提示里的能量图标自绘 + 能量词条图标换图 | `[saria][orb] energy keyword tip icon replaced` |
-| `ProbeEnergyVarPrefixPatch` | `EnergyVar.set_ColorPrefix` | Postfix | 药水/遗物描述里的能量前缀 ironclad → saria（卡牌走下面的路径替换） | `[saria][energy-icon] EnergyVar prefix ironclad -> saria` |
+| `ProbeRelicEnergyPrefixPatch` / `ProbeRelicEventEnergyPrefixPatch` / `ProbePotionEnergyPrefixPatch` | `RelicModel.DynamicDescription` / `DynamicEventDescription`、`PotionModel.DynamicDescription`（getter） | Postfix | 对局中本地角色是塞雷娅时，把原版遗物/药水描述里的 `energyPrefix` 与 `EnergyVar.ColorPrefix` 改成 saria（卡牌另走描述路径替换） | `[saria][energy-icon] EnergyVar prefix ironclad -> saria` |
 | `ProbeCardDescriptionEnergyPathPatch` `…PreviewPatch` `…UpgradePatch` | `CardModel.GetDescriptionForPile`（两个重载）、`GetDescriptionForUpgradePreview` | Postfix | 正文里的 `ironclad_energy_icon` 换成 `saria_energy_icon`（前缀取法被内联，拦不到 `GetPrefix`） | `[saria][energy-icon] card description path -> saria` |
 | `ProbeEnergyIconFormatLoader`（非 Harmony） | 注册 `ResourceFormatLoader` | — | 只认 `sprite_fonts/*_energy_icon.png`，返回运行时 24×24 贴图，让 `[img]` 原生可用 | `[saria][energy-icon] format loader registered` |
 | `ProbeCharacterSelectBgPatch` | `NCharacterSelectScreen.SelectCharacter` | Postfix | 选人界面背景换成自制图 | `[saria] character select background replaced` |
-| `ProbeCharacterIconPatch` | `CharacterModel.get_Icon` / `get_IconTexture` / `get_IconOutlineTexture`、`NCharacterSelectButton.Init` | Postfix | 顶部栏/选人栏头像 | `[saria] character select portrait applied` |
+| `ProbeIconTexturePatch` / `ProbeIconOutlineTexturePatch` / `ProbeTopBarIconPatch` / `ProbeCharacterSelectButtonPatch` | `CharacterModel.get_IconTexture` / `get_Icon` / `get_IconOutlineTexture`、`NCharacterSelectButton.Init`（及顶栏） | Postfix | 顶部栏/选人栏头像 | `[saria] character select portrait applied` |
 | `ProbeVisualsPatch` | `CharacterModel.CreateVisuals` | Prefix | 程序化构建战斗 Spine 视觉 | `[saria][spine] creature visuals built` |
-| `ProbeRestSiteSpinePatch` | `NRestSiteCharacter._Ready` | Postfix | 火堆骨骼换塞雷娅 + `Sit` + 缩放 1.6 | `[saria][spine] rest site: swapping…` |
-| `ProbeMerchantSpinePatch` | `NMerchantRoom.AfterRoomIsLoaded` | Postfix | 商店骨骼换塞雷娅 + `Relax` + 缩放 1.15 | `[saria][spine] merchant: swapping…` |
+| `SariaRestSiteSpinePatch` | `NRestSiteCharacter._Ready` | Postfix | 火堆骨骼换塞雷娅 + `Sit` + 缩放 1.6 | `[saria][spine] rest site: swapping…` |
+| `SariaMerchantSpinePatch` | `NMerchantRoom.AfterRoomIsLoaded` | Postfix | 商店骨骼换塞雷娅 + `Relax` + 缩放 1.15 | `[saria][spine] merchant: swapping…` |
 | `ProbeSelectSfxPatch` | `NCharacterSelectScreen.SelectCharacter` | Postfix | 选中音效播本地 ogg（+0.2 s 空档） | `[saria] character select sfx scheduled` |
+| `ProbeMapMarkerPatch` | `NMapMarker.Initialize` | Postfix | 地图节点标记换成自制图 `map_marker_saria.png` | `[saria] map marker applied` |
 
-> `ProbeEnergyHoverTipPatch` 的判定是「当前角色是塞雷娅 **且** 提示图标路径含 `energy_ironclad`」，
-> 后者用来避免把无色/其他卡池的提示也换掉。若某天能量图标换了配色池名，这里要同步改。
+> `ProbeEnergyHoverTip*Patch` 的判定是「**这张模型是我们的** 或 **当前对局本地角色是塞雷娅**」，
+> 直接取 `HoverTipFactory.ForEnergy` 的模型参数判定（不再用 `CombatManager.DebugOnlyGetState()` 的战斗状态——
+> 牌库/地图/卡组界面没有战斗状态，旧写法会让它们全部跳过、显示铁甲战士能量球）。
+> 非对局（牌库/图鉴）只换我们自己的卡，其它角色的卡保持原样。
 
 ---
 
@@ -77,7 +81,8 @@
 
 | 补丁类 | 目标 | 类型 | 作用 |
 |---|---|---|---|
-| `CalciumArmorPersistPatch` | `PowerModel.ShouldRemoveDueToAmount`、`PowerModel.SetAmount` | Prefix | 钙铠永不移除、层数不为负（这两个方法非 virtual，只能打补丁） |
+| `CalciumArmorPersistPatch` | `PowerModel.ShouldRemoveDueToAmount` | Prefix | 钙铠永不移除 |
+| `CalciumArmorClampPatch` | `PowerModel.SetAmount` | Prefix | 钙铠层数不为负（这两个方法非 virtual，只能打补丁） |
 | `CalcifyDamagePatch` | `Hook.ModifyDamage` | Postfix | 钙质化 / 脆化技艺的「易伤倍率之后」加伤（钩子层无法表达顺序） |
 | `ProbeHemostasisTickPatch` | `Hook.BeforeDamageReceived` | Postfix | 止血的「受击次数」计数（power 自身的钩子在这条链路上不触发） |
 | `MadSciencePowerAnimPatch` | `MadScience` 的 `ExecutePower` 状态机 `MoveNext` | Transpiler | 把 `"Cast"` 换成 `"PowerUp"`，让能力型疯狂科学播能力动画 |

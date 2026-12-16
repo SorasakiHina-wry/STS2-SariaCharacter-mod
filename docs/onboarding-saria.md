@@ -10,7 +10,7 @@
 - 你负责 `D:\STS2\saria\` 这个仓库；`D:\STS2\tools\`、`D:\STS2\docs\` 是框架仓库，**只读**。
 - 设计表在 `mods-src/saria/design/`，是**唯一事实来源**；先改表 → 改代码 → 校验 → 推标记。
 - 角色：塞雷娅，HP **75**，初始遗物「钙质技艺」（战斗开始 5 层钙铠）。
-- 当前规模：**89 张卡 / 31 个状态 / 8 个遗物 / 1 个机制**；版本 **0.12.12**（tag `v0.12.12` 指向 HEAD，工作区干净）。
+- 当前规模：**89 张卡 / 31 个状态 / 8 个遗物 / 1 个机制**；版本 **1.1.1**（tag `v1.1.1` 指向 HEAD，工作区干净）。
 - 招牌机制是 **钙铠**：回合开始换成格挡、然后减半；它同时是防御和「燃料」，很多卡围绕「获得/失去钙铠」联动。
 
 ---
@@ -59,6 +59,12 @@ saria/
 `design/character-writing.md` | 角色选择文案、先古对话源文本（改完跑 `import_writing.py`） |
 
 框架文档：`docs/onboarding.md`（总入口）、`docs/agent-workflow.md`（硬规则）、`docs/tool-json.md`（`--json`）、`docs/pitfalls.md`（通用坑）。
+实现细节与历史踩坑见 [`../mods-src/saria/README.md`](../mods-src/saria/README.md)。
+
+呈现层工具（2026-12 新增/重写）：
+- `preflight.py -c saria`：6 项只读检查（非末句换行 / 高亮词条 / 悬停链接 / 配比表 / 卡牌排序 / power 排序），默认只提示，`--strict` 才非 0 退出；
+- `gold_tags.py -c saria`（`--check` 只读）、`hover_tips.py -c saria`（`--check` 只读）：自动补 `[gold]` 与 `ExtraHoverTips`；
+- `sort_powers.py -c saria`（`--dry-run` / `--check`）：按 `cards.md` 首次引用顺序重排 `powers.md`，只动精确匹配卡名的 power，说明行原样保留。
 
 ---
 
@@ -113,6 +119,18 @@ saria/
 - `ProbeRelicArt` 优先读 `images/relics/<类名>.png`，缺失才回退 `IconBaseName` 的原版图集；
 - `design/relics.md` 的「图标」字段写**成品文件名**（如 `CalciumCraft.png`）。
 
+### 3.7 悬停链接（`[gold]` 词条 ↔ `ExtraHoverTips`）
+
+- 卡牌 / 状态 / 遗物描述里被 `[gold]…[/gold]` 包住、且在词表里的词，都必须有对应的
+  `ExtraHoverTips`（`gold_tags.py --check` 查高亮，`hover_tips.py --check` 查链接，都接进 `preflight`）；
+- **自链接要排除**：卡牌描述提到**这张卡自己或它的升级版**（如「锋刃」描述里的「锋刃+/锋刃」）时，
+  **不生成链接**（用户 2026-12-16 确认）。工具侧尚未自动排除，`hover_tips --check` 会把这类报成缺失
+  （见 `.tmp/toolchain-gaps-saria.md` P1-11）；
+- **允许有意多给的链接**：描述没提到、但为了展示派生卡而额外挂的 `ExtraHoverTips`（例如「循环」额外链接
+  「捕集」）是设计有意为之；工具只查缺失、不查多余，不会拦也不会删；
+- 升级版卡牌/状态对应的悬停目标要是**升级版**（`FromCard<T>(IsUpgraded)` / `FromCard<T>(true)`），
+  不能写死未升级版。
+
 ---
 
 ## 4. 素材 / PCK 流水线
@@ -143,7 +161,7 @@ resources/png/cards/ + resources/png/new-cards/
 powershell -ExecutionPolicy Bypass -File D:\STS2\tools\apply.ps1 -Character saria
 ```
 
-= 编译 → 按需重建 PCK →（关闭游戏进程）→ 部署 dll/manifest/pck + `assets_sync --deploy` 素材。
+= 素材门禁（源→派生，`assets_sync --source-only`）→ 编译 → 按需重建 PCK →（关闭游戏进程）→ 部署 dll/manifest/pck + `assets_sync --deploy` 素材。
 **会关掉正在运行的游戏**；启动游戏需要用户明确要求，不要主动 `-Launch`。
 
 ---
@@ -162,6 +180,17 @@ $py = 'D:\STS2\.python312\python.exe'
 # 结构校验 + 表↔代码一致性
 & $py tools\cardspec.py -c saria
 & $py tools\design_check.py -c saria --verbose
+
+# 呈现层 6 项只读检查（换行/高亮/悬停链接/配比表/卡牌排序/power 排序）
+& $py tools\preflight.py -c saria
+& $py tools\gold_tags.py -c saria --check
+& $py tools\hover_tips.py -c saria --check
+& $py tools\sort_powers.py -c saria --check
+
+# 补齐高亮/悬停/排序（直接写入，先看预览可加 --dry-run）
+& $py tools\gold_tags.py -c saria
+& $py tools\hover_tips.py -c saria
+& $py tools\sort_powers.py -c saria
 
 # 推进「待修改/待实装 → 已实装」
 & $py tools\tag_implemented.py -c saria --dry-run
@@ -186,7 +215,7 @@ powershell -ExecutionPolicy Bypass -File tools\apply.ps1 -Character saria
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File D:\STS2\tools\package.ps1 -Character saria
-& $py tools\release_check.py -c saria --expect v0.12.12
+& $py tools\release_check.py -c saria --expect v1.1.1
 ```
 
 > `release_check` 要求 **tag 指向 HEAD**；tag 要打在最后一个提交（含 chore）之后。
@@ -203,7 +232,7 @@ powershell -ExecutionPolicy Bypass -File D:\STS2\tools\package.ps1 -Character sa
 
 ---
 
-## 7. 当前状态快照（2026-12-13）
+## 7. 当前状态快照（2026-12-16）
 
 > 快照日期 2026-12-13。版本与 tag 随发版变化，以 `mods-src/saria/mod_manifest.json`
 > 与 `git describe --tags` 为准；下表只保证「当天看是这样」。
@@ -211,9 +240,9 @@ powershell -ExecutionPolicy Bypass -File D:\STS2\tools\package.ps1 -Character sa
 | 项 | 值 |
 |---|---|
 | saria HEAD | 以 `git log -1 --format=%h` 为准（本节不锁哈希，避免每次提交即过期） |
-| tag | `v0.12.12`（指向 HEAD；线上以推送为准） |
+| tag | `v1.1.1`（指向 HEAD；线上以推送为准） |
 | 工作区 | 干净 |
-| 版本 | `0.12.12`（`has_pck: true`） |
+| 版本 | `1.1.1`（`has_pck: true`） |
 | 卡/状态/遗物/机制 | 89 / 31 / 8 / 1 |
 | 待办 | `cardspec --pending` 为空 |
 | `build/probe.pck` | 旧的本地残留（已 gitignore），清理 `build/` 时可删 |
@@ -232,6 +261,7 @@ powershell -ExecutionPolicy Bypass -File D:\STS2\tools\package.ps1 -Character sa
 & $py tools\design_check.py -c saria
 & $py tools\tag_implemented.py -c saria --dry-run
 & $py tools\assets_sync.py -c saria --source-only
+& $py tools\preflight.py -c saria
 ```
 
 然后编译/部署（需要时）→ 本地 git 提交 → 汇报版本号 + 提交哈希 + 工作区状态 + 是否已推送。

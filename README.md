@@ -12,11 +12,13 @@
 
 ---
 
+当前版本：**1.1.1**（版本号在 `mods-src/saria/mod_manifest.json`）。
+
 ## 现在有什么
 
 | 内容 | 数量 / 说明 |
 |---|---|
-| 角色 | 塞雷娅（Mod ID `saria`，角色 ID `SARIA-SARIA`），HP 70，起手遗物「钙质技艺」 |
+| 角色 | 塞雷娅（Mod ID `saria`，角色 ID `SARIA-SARIA`），HP 75，起手遗物「钙质技艺」 |
 | 卡牌 | **89 张**（含基础牌、普通/罕见/稀有、先古牌、无色 token） |
 | 遗物 | **8 件**：初始 1、普通 1、罕见 2、稀有 2、商店 1、先古 1 |
 | 状态（power） | **31 个**，核心机制 **钙铠**：回合开始转化格挡、可被卡牌消耗以换取效果 |
@@ -46,8 +48,7 @@
 │  ├─ design/                  ★ 设计表（卡牌/状态/遗物/文案），开发以此为准
 │  ├─ mod_manifest.json        Mod 清单（id=saria，依赖 BaseLib）
 │  └─ README.md                开发细节：踩过的坑、必须满足的约束
-├─ docs/                       本角色专属文档（补丁清单、改数值、发版）
-├─ art-assets.md               美术素材索引
+├─ docs/                       本角色专属文档（补丁、改数值、发版、美术索引）
 ├─ resources/                  美术与 Spine 源文件（只入库自制派生素材；原图/PSD/Spine 仅本地）
 └─ .gitignore
 
@@ -61,7 +62,7 @@
 
 ## 构建 / 安装 / 打包
 
-环境要求：**.NET 9 SDK**、游戏 **v0.113.x**、Steam 工坊订阅 **BaseLib**（必需依赖）。
+环境要求：**.NET 9 SDK**、游戏 **最低 0.111.0**（实测 0.113.x）、Steam 工坊订阅 **BaseLib ≥ 3.4.5**（必需依赖）。
 
 ```powershell
 # 编译
@@ -79,7 +80,7 @@ powershell -ExecutionPolicy Bypass -File ..\..\..\tools\package.ps1 -Character s
 确认已订阅 BaseLib，启动游戏后在角色选择界面选「塞雷娅」。
 
 > 发版（版本号、打包、推送、Release）见 [docs/release.md](docs/release.md)。
-> 已完成的素材在哪个目录、怎么命名、打包去哪见 [art-assets.md](art-assets.md)。
+> 已完成的素材在哪个目录、怎么命名、打包去哪见 [docs/art-assets.md](docs/art-assets.md)。
 > 所有 Harmony 补丁的目标与调试方法见 [docs/patches.md](docs/patches.md)。
 > 改数值/改牌效的操作流程见 [docs/card-code-guide.md](docs/card-code-guide.md)、[docs/how-to-adjust.md](docs/how-to-adjust.md)。
 > 踩过的坑与开发小贴士（标签、内联、虚拟路径、工坊等）见 [`../docs/pitfalls.md`](../docs/pitfalls.md)。
@@ -101,7 +102,9 @@ powershell -ExecutionPolicy Bypass -File ..\..\..\tools\package.ps1 -Character s
 | `已实装` | 不再改动 |
 
 日常检查：`python ..\\..\\..\\tools\\cardspec.py -c saria --changed` / `--pending`；
-全量校验：`python ..\\..\\..\\tools\\cardspec.py -c saria`。协作细节见 [`../docs/agent-workflow.md`](../docs/agent-workflow.md)。
+全量校验：`python ..\\..\\..\\tools\\cardspec.py -c saria`；
+呈现层检查：`python ..\\..\\..\\tools\\preflight.py -c saria`（换行/高亮词条/悬停链接/配比表/卡牌排序/power 排序 6 项）。
+协作细节见 [`../docs/agent-workflow.md`](../docs/agent-workflow.md)。
 
 ---
 

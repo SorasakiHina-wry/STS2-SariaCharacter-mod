@@ -16,7 +16,7 @@ powershell -ExecutionPolicy Bypass -File D:\STS2\tools\apply.ps1 -Character sari
 powershell -ExecutionPolicy Bypass -File D:\STS2\tools\apply.ps1 -Character saria -Launch
 ```
 
-`apply.ps1` 干这些事：`编译 → 关闭正在运行的游戏（DLL 被占用）→ 复制到游戏 mods 目录`。
+`apply.ps1` 干这些事：`素材门禁（源→派生）→ 编译 → 按需重建 PCK → 关闭正在运行的游戏（DLL 被占用）→ 部署 dll/manifest/pck + 素材`。
 
 > 只想确认代码能编译、不动游戏：加 `-NoKill`（此时如果游戏开着，部署会失败，但编译结果能看）。
 
@@ -42,6 +42,9 @@ D:\STS2\saria\mods-src\saria\
   ..\..\..\tools\cardspec.py -c saria         设计表校验（变量/数字/能量图标/换行）
   ..\..\..\tools\design_check.py -c saria     设计表 ↔ 代码 文本一致性
   ..\..\..\tools\fix_sentence_breaks.py -c saria  非尾句缺 <br> 检查/修复
+  ..\..\..\tools\preflight.py -c saria        呈现层 6 项只读检查（换行/高亮/悬停/配比/卡牌排序/power 排序）
+  ..\..\..\tools\gold_tags.py -c saria --check   高亮词条缺失检查
+  ..\..\..\tools\hover_tips.py -c saria --check  悬停链接缺失检查
 ```
 
 游戏安装后 mod 的文件在：`D:\SteamLibrary\steamapps\common\Slay the Spire 2\mods\saria\`
@@ -135,7 +138,7 @@ X 费卡（全弹发射）写 `base(0, ...)` 并另加 `protected override bool 
 | 数值 +N | `DynamicVars.Damage.UpgradeValueBy(3m);` |
 | 费用 -1 | `EnergyCost.UpgradeBy(-1);` |
 | 多个数值一起变 | 在 `OnUpgrade()` 里写多行 |
-| 增加攻击段数 | 不改 `OnUpgrade`，改成 `IsUpgraded ? 3 : 2` 三目（见「拳击」） |
+| 增加攻击段数 | `DynamicVars.Repeat.UpgradeValueBy(1m);`（如「格斗」升级从 3 段变 4 段） |
 
 ### 3.4 改稀有度 / 类型 / 目标
 
@@ -257,6 +260,19 @@ D:\STS2\.python312\python.exe D:\STS2\tools\cardspec.py -c saria
 ```
 
 它检查：文字是否和代码一致、换行数量、词条、卡池稀有度分布、待办标记。
+
+呈现层自检（高亮词条 / 悬停链接 / 配比表 / 排序）：
+
+```powershell
+D:\STS2\.python312\python.exe D:\STS2\tools\preflight.py -c saria
+# 有漂移时的自动修复（先看 --dry-run 预览）
+D:\STS2\.python312\python.exe D:\STS2\tools\gold_tags.py -c saria
+D:\STS2\.python312\python.exe D:\STS2\tools\hover_tips.py -c saria
+D:\STS2\.python312\python.exe D:\STS2\tools\sort_powers.py -c saria
+```
+
+> 悬停链接规则：描述里 `[gold]…[/gold]` 的词要有对应 `ExtraHoverTips`；描述提到**卡牌自己/升级版**时不加自链接；
+> 升级版相关卡要用 `FromCard<T>(IsUpgraded)`。见 `onboarding-saria.md` §3.7。
 
 ---
 
