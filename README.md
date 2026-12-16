@@ -12,7 +12,7 @@
 
 ---
 
-当前版本：**1.1.5**（版本号在 `mods-src/saria/mod_manifest.json`）。
+当前版本：**1.1.6**（版本号在 `mods-src/saria/mod_manifest.json`）。
 
 ## 现在有什么
 

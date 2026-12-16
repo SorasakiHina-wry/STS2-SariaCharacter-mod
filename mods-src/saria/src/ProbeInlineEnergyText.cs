@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using Godot;
 using HarmonyLib;
@@ -169,19 +170,82 @@ public static class ProbeTooltipEnergyIconPatch
         return false;
     }
 
+    private static HashSet<string>? _ourTitles;
+
+    /// <summary>我们所有模型（卡牌/状态/遗物）的本地化标题集合，用于在「没有卡片悬停」的
+    /// 检查界面（牌库详情 NInspectCardScreen 只给卡牌 HoverTips 文本，不含 CardHoverTip）
+    /// 判断这个提示组合是否属于我们的内容。</summary>
+    private static HashSet<string> GetOurTitles()
+    {
+        if (_ourTitles != null)
+            return _ourTitles;
+        var set = new HashSet<string>(StringComparer.Ordinal);
+        try
+        {
+            foreach (var model in MegaCrit.Sts2.Core.Models.ModelDb.All)
+            {
+                if (!ProbeEnergyPrefix.IsOurs(model))
+                    continue;
+                string? title = model switch
+                {
+                    MegaCrit.Sts2.Core.Models.CardModel c => c.Title,
+                    MegaCrit.Sts2.Core.Models.PowerModel p => p.Title?.GetFormattedText(),
+                    MegaCrit.Sts2.Core.Models.RelicModel r => r.Title?.GetFormattedText(),
+                    _ => null,
+                };
+                if (!string.IsNullOrEmpty(title))
+                    set.Add(title!);
+            }
+        }
+        catch (Exception ex)
+        {
+            Log.Warn($"[saria][orb] collect our titles failed: {ex.Message}");
+        }
+        _ourTitles = set;
+        return set;
+    }
+
+    /// <summary>这个提示组合里是否有标题属于我们内容的文本提示。</summary>
+    private static bool HasOurTipTitle(Control container)
+    {
+        try
+        {
+            var titles = GetOurTitles();
+            if (titles.Count == 0)
+                return false;
+            foreach (Node child in container.GetChildren())
+            {
+                if (child is not Control control)
+                    continue;
+                var titleLabel = control.GetNodeOrNull<MegaLabel>("%Title");
+                if (titleLabel == null)
+                    continue;
+                var text = titleLabel.Text?.Trim();
+                if (!string.IsNullOrEmpty(text) && titles.Contains(text!))
+                    return true;
+            }
+        }
+        catch (Exception ex)
+        {
+            Log.Warn($"[saria][orb] hover title context check failed: {ex.Message}");
+        }
+        return false;
+    }
+
     [HarmonyPostfix]
     private static void Postfix(MegaCrit.Sts2.Core.Nodes.HoverTips.NHoverTipSet __instance)
     {
-        // 允许替换的两种上下文：
-        //   1) 对局中本地角色是塞雷娅（所有提示都跟随玩家能量色）；
-        //   2) 非对局（牌库/图鉴）时，这个提示组合里包含我们自己的卡牌（卡牌悬停的卡片容器里
-        //      能拿到 CardModel）——只改我们自己的卡，不污染原版卡。
-        bool localSaria = ProbeEnergyPrefix.IsLocalSaria();
-        bool oursContext = localSaria || HasOursCard(__instance);
-        if (!oursContext)
+        if (ContainerField?.GetValue(__instance) is not Control container)
             return;
 
-        if (ContainerField?.GetValue(__instance) is not Control container)
+        // 允许替换的上下文：
+        //   1) 对局中本地角色是塞雷娅（所有提示都跟随玩家能量色）；
+        //   2) 非对局（牌库/图鉴）时，这个提示组合属于我们自己的内容——
+        //      卡片悬停容器里有我们的卡（NCardHolder 路径），或文本提示里出现我们的卡/状态/遗物标题
+        //      （检查界面 NInspectCardScreen 只给文本 HoverTips，没有 CardHoverTip）。
+        bool localSaria = ProbeEnergyPrefix.IsLocalSaria();
+        bool oursContext = localSaria || HasOursCard(__instance) || HasOurTipTitle(container);
+        if (!oursContext)
             return;
 
         // 「能量」词义提示的图标：它的 HoverTip 由 ForEnergy 构建；可能被 JIT 内联导致
