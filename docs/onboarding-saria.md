@@ -10,7 +10,7 @@
 - 你负责 `D:\STS2\saria\` 这个仓库；`D:\STS2\tools\`、`D:\STS2\docs\` 是框架仓库，**只读**。
 - 设计表在 `mods-src/saria/design/`，是**唯一事实来源**；先改表 → 改代码 → 校验 → 推标记。
 - 角色：塞雷娅，HP **75**，初始遗物「钙质技艺」（战斗开始 5 层钙铠）。
-- 当前规模：**89 张卡 / 31 个状态 / 8 个遗物 / 1 个机制**；版本 **0.12.9**（tag `v0.12.9` 指向 HEAD，工作区干净）。
+- 当前规模：**89 张卡 / 31 个状态 / 8 个遗物 / 1 个机制**；版本 **0.12.10**（tag `v0.12.10` 指向 HEAD，工作区干净）。
 - 招牌机制是 **钙铠**：回合开始换成格挡、然后减半；它同时是防御和「燃料」，很多卡围绕「获得/失去钙铠」联动。
 
 ---
@@ -186,7 +186,7 @@ powershell -ExecutionPolicy Bypass -File tools\apply.ps1 -Character saria
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File D:\STS2\tools\package.ps1 -Character saria
-& $py tools\release_check.py -c saria --expect v0.12.9
+& $py tools\release_check.py -c saria --expect v0.12.10
 ```
 
 > `release_check` 要求 **tag 指向 HEAD**；tag 要打在最后一个提交（含 chore）之后。
@@ -211,9 +211,9 @@ powershell -ExecutionPolicy Bypass -File D:\STS2\tools\package.ps1 -Character sa
 | 项 | 值 |
 |---|---|
 | saria HEAD | 以 `git log -1 --format=%h` 为准（本节不锁哈希，避免每次提交即过期） |
-| tag | `v0.12.9`（指向 HEAD；线上以推送为准） |
+| tag | `v0.12.10`（指向 HEAD；线上以推送为准） |
 | 工作区 | 干净 |
-| 版本 | `0.12.9`（`has_pck: true`） |
+| 版本 | `0.12.10`（`has_pck: true`） |
 | 卡/状态/遗物/机制 | 89 / 31 / 8 / 1 |
 | 待办 | `cardspec --pending` 为空 |
 | `build/probe.pck` | 旧的本地残留（已 gitignore），清理 `build/` 时可删 |

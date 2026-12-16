@@ -195,7 +195,7 @@ class ProbeFullArmamentPlusPower : CustomPowerModel
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
-        HoverTipFactory.FromCard<ProbeBreach>(),
+        HoverTipFactory.FromCard<ProbeBreach>(true),
     };
     public override List<(string, string)>? Localization => new()
     {
