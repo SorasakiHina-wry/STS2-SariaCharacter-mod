@@ -339,9 +339,8 @@ public sealed class ProbeCapture : SariaCardModel
         new IHoverTip[]
         {
             HoverTipFactory.FromCard<ProbeWarmUp>(IsUpgraded),
-            HoverTipFactory.FromCard<ProbeCapture>(IsUpgraded),
-        HoverTipFactory.FromPower<CalciumArmorPower>(),
-    };
+            HoverTipFactory.FromPower<CalciumArmorPower>(),
+        };
 
     public override IEnumerable<CardKeyword> CanonicalKeywords => new[] { CardKeyword.Exhaust };
 
