@@ -170,8 +170,8 @@ public sealed class ProbeSpiritRecoveryPower : CustomPowerModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "精神回复"),
-        ("description", "你每获得[blue]10[/blue]层[gold]钙铠[/gold]时，获得1点[gold]能量[/gold]。"),
-        ("smartDescription", "你每获得[blue]{" + BASE_ARMOR_KEY + "}[/blue]层[gold]钙铠[/gold]时，获得{Amount:energyIcons()}点能量。"),
+        ("description", "你每获得[blue]10[/blue]层[gold]钙铠[/gold]时，获得{Amount:energyIcons()}。"),
+        ("smartDescription", "你每获得[blue]{" + BASE_ARMOR_KEY + "}[/blue]层[gold]钙铠[/gold]时，获得{Amount:energyIcons()}。"),
     };
 }
 /// <summary>“科技新星” — Amount = 额外获得的力量；排除所有同名 power 造成的获得，避免递归。</summary>
