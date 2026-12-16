@@ -127,6 +127,9 @@ public static class ProbeTooltipEnergyIconPatch
     private static readonly System.Reflection.FieldInfo? ContainerField =
         AccessTools.Field(typeof(MegaCrit.Sts2.Core.Nodes.HoverTips.NHoverTipSet), "_textHoverTipContainer");
 
+    private static readonly System.Reflection.FieldInfo? CardContainerField =
+        AccessTools.Field(typeof(MegaCrit.Sts2.Core.Nodes.HoverTips.NHoverTipSet), "_cardHoverTipContainer");
+
     private static string? _energyTitle;
     private static int _logged;
 
@@ -144,17 +147,45 @@ public static class ProbeTooltipEnergyIconPatch
         }
     }
 
+    /// <summary>这个悬停提示组合里是否包含我们自己卡牌的卡片悬停（牌库/图鉴里用来判断上下文）。</summary>
+    private static bool HasOursCard(MegaCrit.Sts2.Core.Nodes.HoverTips.NHoverTipSet set)
+    {
+        try
+        {
+            if (CardContainerField?.GetValue(set) is not Node cardContainer)
+                return false;
+            foreach (Node child in cardContainer.GetChildren())
+            {
+                var ncard = child.GetNodeOrNull<MegaCrit.Sts2.Core.Nodes.Cards.NCard>("%Card");
+                var model = ncard?.Model;
+                if (model != null && ProbeEnergyPrefix.IsOurs(model))
+                    return true;
+            }
+        }
+        catch (Exception ex)
+        {
+            Log.Warn($"[saria][orb] hover card context check failed: {ex.Message}");
+        }
+        return false;
+    }
+
     [HarmonyPostfix]
     private static void Postfix(MegaCrit.Sts2.Core.Nodes.HoverTips.NHoverTipSet __instance)
     {
-        if (!ProbeEnergyPrefix.IsLocalSaria())
+        // 允许替换的两种上下文：
+        //   1) 对局中本地角色是塞雷娅（所有提示都跟随玩家能量色）；
+        //   2) 非对局（牌库/图鉴）时，这个提示组合里包含我们自己的卡牌（卡牌悬停的卡片容器里
+        //      能拿到 CardModel）——只改我们自己的卡，不污染原版卡。
+        bool localSaria = ProbeEnergyPrefix.IsLocalSaria();
+        bool oursContext = localSaria || HasOursCard(__instance);
+        if (!oursContext)
             return;
 
         if (ContainerField?.GetValue(__instance) is not Control container)
             return;
 
-        // 「能量」词义提示的图标：它的 HoverTip 由 ForEnergyWithIconPath 构建，
-        // 而那个方法可能被内联导致补丁不触发；这里在节点层兜底按标题识别并换图。
+        // 「能量」词义提示的图标：它的 HoverTip 由 ForEnergy 构建；可能被 JIT 内联导致
+        // ProbeEnergyHoverTip 的 ForEnergy postfix 不触发；这里在节点层兜底按标题识别并换图。
         string? energyTitle = _energyTitle ??= TryGetEnergyTitle();
 
         foreach (Node child in container.GetChildren())
