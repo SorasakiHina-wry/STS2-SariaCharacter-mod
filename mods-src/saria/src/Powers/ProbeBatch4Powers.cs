@@ -165,7 +165,7 @@ public sealed class ProbeSpiritRecoveryPower : CustomPowerModel
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
         HoverTipFactory.FromPower<CalciumArmorPower>(),
-        HoverTipFactory.Static(StaticHoverTip.Energy),
+        HoverTipFactory.ForEnergy(this),
     };
     public override List<(string, string)>? Localization => new()
     {
