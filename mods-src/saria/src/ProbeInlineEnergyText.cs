@@ -22,10 +22,18 @@ internal static class ProbeInlineEnergyText
         @"\[img\]res://images/packed/sprite_fonts/saria_energy_icon\.png\[/img\]",
         RegexOptions.Compiled);
 
+    /// <summary>任意角色的能量图标标签（铁甲/无色/……）。悬停提示里由游戏格式化器按当前角色前缀生成，
+    /// JIT 内联可能让它退成 "ironclad" / 非对局退成 "colorless"，统一换成塞雷娅贴图。</summary>
+    internal static readonly Regex AnyIconTag = new(
+        @"\[img\]res://images/packed/sprite_fonts/[A-Za-z0-9_]+_energy_icon\.png\[/img\]",
+        RegexOptions.Compiled);
+
     private static int _logged;
+    private static int _tagLogged;
 
     /// <summary>就地重写 label 里的能量图标；返回是否发生了替换。</summary>
-    internal static bool Replace(RichTextLabel? label)
+    /// <param name="anyEnergyIcon">true 时把任意角色的能量图标标签都换成塞雷娅贴图（用于对局中本地是塞雷娅的悬停提示）。</param>
+    internal static bool Replace(RichTextLabel? label, bool anyEnergyIcon = false)
     {
         if (label == null)
             return false;
@@ -34,9 +42,20 @@ internal static class ProbeInlineEnergyText
 
         // [img] 走 ResourceLoader 的路线在「资源被 AssetCache 卸载」后会失效，
         // 所以这里**始终**用 AddImage 重画（占位测量完会把 Text 复位成不含占位符的纯文本）。
+        var tag = anyEnergyIcon ? AnyIconTag : IconTag;
 
-        if (string.IsNullOrEmpty(text) || !IconTag.IsMatch(text))
+        if (string.IsNullOrEmpty(text) || !tag.IsMatch(text))
             return false;
+
+        if (anyEnergyIcon && _tagLogged < 3)
+        {
+            var first = tag.Match(text);
+            if (first.Success && !first.Value.Contains("saria_energy_icon", StringComparison.Ordinal))
+            {
+                _tagLogged++;
+                Log.Info($"[saria][energy-icon] tooltip energy tag converted: {first.Value}");
+            }
+        }
 
         var texture = ProbeEnergyIcons.TextTexture;
         if (texture == null)
@@ -46,16 +65,16 @@ internal static class ProbeInlineEnergyText
         {
             // 先用「图标占两个字符」的占位文本量一次字号，再重建真实内容。
             var setAutoSize = AccessTools.Method(label.GetType(), "SetTextAutoSize", new[] { typeof(string) });
-            setAutoSize?.Invoke(label, new object[] { IconTag.Replace(text, "OO") });
+            setAutoSize?.Invoke(label, new object[] { tag.Replace(text, "OO") });
 
             // 关键：SetTextAutoSize 会把 label.Text 改成占位串（OO）。Text 属性不会随
             // Clear/AppendText 更新，牌堆/商店这类会复用或重建 NCard 的界面重新解析 Text 时
             // 就会把 "OO" 画出来。这里先把 Text 换成不含占位符的纯文本，再重建缓冲区。
-            label.Text = IconTag.Replace(text, "");
+            label.Text = tag.Replace(text, "");
 
             label.Clear();
             int last = 0;
-            foreach (Match match in IconTag.Matches(text))
+            foreach (Match match in tag.Matches(text))
             {
                 if (match.Index > last)
                     label.AppendText(text.Substring(last, match.Index - last));
@@ -144,7 +163,7 @@ public static class ProbeTooltipEnergyIconPatch
                 continue;
 
             if (control.GetNodeOrNull<RichTextLabel>("%Description") is { } label)
-                ProbeInlineEnergyText.Replace(label);
+                ProbeInlineEnergyText.Replace(label, anyEnergyIcon: true);
 
             if (energyTitle == null)
                 continue;

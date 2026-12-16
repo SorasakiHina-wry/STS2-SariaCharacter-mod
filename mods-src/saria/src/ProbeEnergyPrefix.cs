@@ -40,9 +40,16 @@ public static class ProbeEnergyPrefix
     {
         try
         {
-            // 没有对局时返回 null；本地角色是塞雷娅时 GetPrefix 已经被本补丁改成 "saria"。
-            string? prefix = MegaCrit.Sts2.Core.Runs.RunManager.Instance.GetLocalCharacterEnergyIconPrefix();
-            return string.Equals(prefix, Prefix, StringComparison.OrdinalIgnoreCase);
+            // ⚠️ 不要依赖 RunManager.GetLocalCharacterEnergyIconPrefix()：它内部调用
+            // EnergyIconHelper.GetPrefix(pool)，游戏 JIT 可能把那个一行方法内联掉，
+            // 绕过 Harmony postfix，拿到 CardPool.EnergyColorName 的 "ironclad"（预加载安全用的值）。
+            // 这里直接看本地玩家的 CardPool 是不是我们的。
+            var state = MegaCrit.Sts2.Core.Runs.RunManager.Instance.DebugOnlyGetState();
+            if (state == null)
+                return false;
+            var player = MegaCrit.Sts2.Core.Context.LocalContext.GetMe(state);
+            var pool = player?.Character?.CardPool;
+            return pool != null && IsOurs(pool);
         }
         catch
         {

@@ -1,4 +1,4 @@
-﻿# saria 开发入口（二级）
+# saria 开发入口（二级）
 
 > 先读框架的 [`docs/onboarding.md`](../../docs/onboarding.md) 和 [`docs/agent-workflow.md`](../../docs/agent-workflow.md)。
 > 本文只补 **saria 这个角色特有**的东西：仓库地图、当前状态、必须知道的机制坑、常用命令。
@@ -10,7 +10,7 @@
 - 你负责 `D:\STS2\saria\` 这个仓库；`D:\STS2\tools\`、`D:\STS2\docs\` 是框架仓库，**只读**。
 - 设计表在 `mods-src/saria/design/`，是**唯一事实来源**；先改表 → 改代码 → 校验 → 推标记。
 - 角色：塞雷娅，HP **75**，初始遗物「钙质技艺」（战斗开始 5 层钙铠）。
-- 当前规模：**89 张卡 / 31 个状态 / 8 个遗物 / 1 个机制**；版本 **1.1.2**（tag `v1.1.2` 指向 HEAD，工作区干净）。
+- 当前规模：**89 张卡 / 31 个状态 / 8 个遗物 / 1 个机制**；版本 **1.1.3**（tag `v1.1.3` 指向 HEAD，工作区干净）。
 - 招牌机制是 **钙铠**：回合开始换成格挡、然后减半；它同时是防御和「燃料」，很多卡围绕「获得/失去钙铠」联动。
 
 ---
@@ -113,6 +113,12 @@ saria/
   `HoverTipFactory.ForEnergy` 的 5 个重载上（卡/药水/能力/遗物/玩家）。
   **不要再依赖战斗状态**（`CombatManager.DebugOnlyGetState()`）——牌库、地图、卡组界面
   没有战斗状态，会整片跳过并显示铁甲战士能量球（2026-12-13 修的就是这个）。
+- **悬停提示正文里的内联能量图标**（`power.smartDescription` 的 `{Amount:energyIcons()}` 等）：
+  游戏格式化器 `EnergyIconsFormatter` 走 `RunManager.GetLocalCharacterEnergyIconPrefix()` → `GetPrefix(pool)`，
+  该调用可能被 JIT 内联而绕过 Harmony，前缀退成 `ironclad`（非对局为 `colorless`）。
+  所以 `ProbeInlineEnergyText.Replace(label, anyEnergyIcon: true)` 在悬停提示里把**任意**
+  `*_energy_icon.png` 标签都换成塞雷娅 24×24 贴图；`IsLocalSaria()` 直接检查本地玩家的
+  `CardPool` 是否我们的，**不依赖** `GetPrefix` 的补丁结果。
 
 ### 3.6 遗物图标
 
@@ -215,7 +221,7 @@ powershell -ExecutionPolicy Bypass -File tools\apply.ps1 -Character saria
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File D:\STS2\tools\package.ps1 -Character saria
-& $py tools\release_check.py -c saria --expect v1.1.2
+& $py tools\release_check.py -c saria --expect v1.1.3
 ```
 
 > `release_check` 要求 **tag 指向 HEAD**；tag 要打在最后一个提交（含 chore）之后。
@@ -240,9 +246,9 @@ powershell -ExecutionPolicy Bypass -File D:\STS2\tools\package.ps1 -Character sa
 | 项 | 值 |
 |---|---|
 | saria HEAD | 以 `git log -1 --format=%h` 为准（本节不锁哈希，避免每次提交即过期） |
-| tag | `v1.1.2`（指向 HEAD；线上以推送为准） |
+| tag | `v1.1.3`（指向 HEAD；线上以推送为准） |
 | 工作区 | 干净 |
-| 版本 | `1.1.2`（`has_pck: true`） |
+| 版本 | `1.1.3`（`has_pck: true`） |
 | 卡/状态/遗物/机制 | 89 / 31 / 8 / 1 |
 | 待办 | `cardspec --pending` 为空 |
 | `build/probe.pck` | 旧的本地残留（已 gitignore），清理 `build/` 时可删 |
