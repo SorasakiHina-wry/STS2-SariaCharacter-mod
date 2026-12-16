@@ -12,6 +12,8 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using Saria.Cards;
+using MegaCrit.Sts2.Core.HoverTips;
+using Saria.Powers;
 
 namespace Saria.Powers;
 
@@ -80,6 +82,10 @@ public sealed class ProbePracticePower : CustomPowerModel
         RefreshVars();
     }
 
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
+    {
+        HoverTipFactory.FromPower<CalciumArmorPower>(),
+    };
     public override List<(string, string)>? Localization => new()
     {
         ("title", "熟能生巧"),
@@ -112,6 +118,10 @@ public sealed class ProbeFullArmamentPower : CustomPowerModel
         await CardPileCmd.AddGeneratedCardsToCombat(cards, PileType.Hand, player);
     }
 
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
+    {
+        HoverTipFactory.FromCard<ProbeBreach>(),
+    };
     public override List<(string, string)>? Localization => new()
     {
         ("title", "全身武装"),
@@ -143,6 +153,10 @@ public sealed class ProbeDragonFormPower : CustomPowerModel
         await PowerCmd.Apply<CalciumArmorPower>(choiceContext, Owner, Amount, Owner, null);
     }
 
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
+    {
+        HoverTipFactory.FromPower<CalciumArmorPower>(),
+    };
     public override List<(string, string)>? Localization => new()
     {
         ("title", "飞龙形态"),
@@ -179,6 +193,10 @@ class ProbeFullArmamentPlusPower : CustomPowerModel
         await CardPileCmd.AddGeneratedCardsToCombat(cards, PileType.Hand, player);
     }
 
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
+    {
+        HoverTipFactory.FromCard<ProbeBreach>(),
+    };
     public override List<(string, string)>? Localization => new()
     {
         ("title", "全身武装+"),

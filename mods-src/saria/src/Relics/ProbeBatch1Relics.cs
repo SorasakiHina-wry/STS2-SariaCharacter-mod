@@ -15,6 +15,7 @@ using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.ValueProps;
 using Saria.Pools;
 using Saria.Powers;
+using MegaCrit.Sts2.Core.HoverTips;
 
 namespace Saria.Relics;
 
@@ -51,6 +52,11 @@ public sealed class CalibrationDevice : CustomRelicModel
         await PowerCmd.Apply<StrengthPower>(choiceContext, Owner.Creature, 2m, Owner.Creature, null);
     }
 
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
+    {
+        HoverTipFactory.FromPower<CalciumArmorPower>(),
+        HoverTipFactory.FromPower<StrengthPower>(),
+    };
     public override List<(string, string)>? Localization => new()
     {
         ("title", "调节仪"),
@@ -89,6 +95,10 @@ public sealed class EnrichmentVat : CustomRelicModel
         await PowerCmd.Apply<CalciumArmorPower>(choiceContext, Owner.Creature, 3m, Owner.Creature, null);
     }
 
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
+    {
+        HoverTipFactory.FromPower<CalciumArmorPower>(),
+    };
     public override List<(string, string)>? Localization => new()
     {
         ("title", "富集仓"),
@@ -130,6 +140,10 @@ public sealed class WorkBadge : CustomRelicModel
         await PlayerCmd.GainEnergy(DynamicVars.Energy.BaseValue, Owner);
     }
 
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
+    {
+        HoverTipFactory.FromPower<CalciumArmorPower>(),
+    };
     public override List<(string, string)>? Localization => new()
     {
         ("title", "工牌"),
@@ -160,6 +174,10 @@ public sealed class ResonanceCircuit : CustomRelicModel
             await CreatureCmd.Damage(choiceContext, enemy, 5m, ValueProp.Unpowered, Owner.Creature);
     }
 
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
+    {
+        HoverTipFactory.FromPower<CalciumArmorPower>(),
+    };
     public override List<(string, string)>? Localization => new()
     {
         ("title", "共振回路"),
@@ -182,6 +200,10 @@ public sealed class WristBandage : CustomRelicModel
             new ThrowingPlayerChoiceContext(), Owner.Creature, 2m, Owner.Creature, null);
     }
 
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
+    {
+        HoverTipFactory.FromPower<CalciumArmorPower>(),
+    };
     public override List<(string, string)>? Localization => new()
     {
         ("title", "绑手绷带"),
@@ -206,6 +228,11 @@ public sealed class OriginiumSample : CustomRelicModel
         await PowerCmd.Apply<CalciumArmorPower>(choiceContext, Owner.Creature, 3m, Owner.Creature, null);
     }
 
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
+    {
+        HoverTipFactory.Static(StaticHoverTip.Block),
+        HoverTipFactory.FromPower<CalciumArmorPower>(),
+    };
     public override List<(string, string)>? Localization => new()
     {
         ("title", "源石样本"),
@@ -251,6 +278,10 @@ public sealed class CalciumManipulation : CustomRelicModel
         await CreatureCmd.Damage(choiceContext, target, -amount, ValueProp.Unpowered, Owner.Creature);
     }
 
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
+    {
+        HoverTipFactory.FromPower<CalciumArmorPower>(),
+    };
     public override List<(string, string)>? Localization => new()
     {
         ("title", "钙质操纵"),

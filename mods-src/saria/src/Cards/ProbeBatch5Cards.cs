@@ -276,6 +276,12 @@ public sealed class ProbeInsight : SariaCardModel
     }
 
     protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
+    {
+        HoverTipFactory.FromPower<CalciumArmorPower>(),
+        HoverTipFactory.FromPower<VulnerablePower>(),
+        HoverTipFactory.FromPower<WeakPower>(),
+    };
     public override List<(string, string)>? Localization => new()
     {
         ("title", "洞察"),
@@ -334,7 +340,8 @@ public sealed class ProbeCapture : SariaCardModel
         {
             HoverTipFactory.FromCard<ProbeWarmUp>(IsUpgraded),
             HoverTipFactory.FromCard<ProbeCapture>(IsUpgraded),
-        };
+        HoverTipFactory.FromPower<CalciumArmorPower>(),
+    };
 
     public override IEnumerable<CardKeyword> CanonicalKeywords => new[] { CardKeyword.Exhaust };
 

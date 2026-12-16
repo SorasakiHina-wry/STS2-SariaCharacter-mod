@@ -14,6 +14,8 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.ValueProps;
+using MegaCrit.Sts2.Core.HoverTips;
+using Saria.Powers;
 
 namespace Saria.Powers;
 
@@ -62,6 +64,10 @@ public sealed class ProbeLimitPower : CustomPowerModel
         }
     }
 
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
+    {
+        HoverTipFactory.Static(StaticHoverTip.Block),
+    };
     public override List<(string, string)>? Localization => new()
     {
         ("title", "限位"),
@@ -148,6 +154,10 @@ public sealed class ProbeSwiftPower : CustomPowerModel
         new MultipliedAmountVar("ReadyCard", 3m),
     };
 
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
+    {
+        HoverTipFactory.FromPower<CalciumArmorPower>(),
+    };
     public override List<(string, string)>? Localization => new()
     {
         ("title", "迅捷"),

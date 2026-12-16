@@ -155,6 +155,7 @@ public sealed class ProbeEncircle : SariaCardModel
     {
         HoverTipFactory.FromPower<CalciumArmorPower>(),
         HoverTipFactory.FromPower<SetupStrikePower>(),
+        HoverTipFactory.FromPower<StrengthPower>(),
     };
     public override List<(string, string)>? Localization => new()
     {
@@ -360,6 +361,7 @@ public sealed class ProbeOverclock : SariaCardModel
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
         HoverTipFactory.FromPower<CalciumArmorPower>(),
+        HoverTipFactory.Static(StaticHoverTip.Block),
     };
     public override List<(string, string)>? Localization => new()
     {
@@ -432,10 +434,11 @@ public sealed class ProbeDefenseExperience : SariaCardModel
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
         HoverTipFactory.FromPower<CalciumArmorPower>(),
+        HoverTipFactory.FromPower<StrengthPower>(),
     };
     public override List<(string, string)>? Localization => new()
     {
         ("title", "防卫经验"),
-        ("description", "你在每回合第一次累计失去9层[gold]钙铠[/gold]时，获得{ProbeDefenseExperiencePower:diff()}点[gold]力量[/gold]。"),
+        ("description", "每回合你第一次累计失去9层[gold]钙铠[/gold]时，获得{ProbeDefenseExperiencePower:diff()}点[gold]力量[/gold]。"),
     };
 }

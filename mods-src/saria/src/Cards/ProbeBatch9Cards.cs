@@ -100,7 +100,7 @@ public sealed class ProbeClarify : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "澄清"),
-        ("description", "[gold]消耗[/gold]一张牌。\n将一张随机{IfUpgraded:show:已升级的|}能力牌加入你的[gold]手牌[/gold]，这张牌获得[gold]保留[/gold]。"),
+        ("description", "[gold]消耗[/gold]一张牌。\n将一张随机[gold]{IfUpgraded:show:已升级的|}[/gold][gold]能力[/gold]牌加入你的[gold]手牌[/gold]，这张牌获得[gold]保留[/gold]。"),
     };
 }
 

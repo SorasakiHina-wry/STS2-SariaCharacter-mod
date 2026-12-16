@@ -116,6 +116,7 @@ public sealed class ProbeCoverGen : SariaCardModel
     {
         HoverTipFactory.Static(StaticHoverTip.Block),
         HoverTipFactory.FromPower<ProbeTechniqueOverloadPower>(),
+        HoverTipFactory.FromPower<CalciumArmorPower>(),
     };
     public override List<(string, string)>? Localization => new()
     {
@@ -197,7 +198,7 @@ public sealed class ProbeThermalRecovery : SariaCardModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "钙热还原"),
-        ("description", "消耗所有[gold]手牌[/gold]，每张获得{CalciumArmorPower:diff()}层[gold]钙铠[/gold]。"),
+        ("description", "[gold]消耗[/gold]所有[gold]手牌[/gold]，每张获得{CalciumArmorPower:diff()}层[gold]钙铠[/gold]。"),
     };
 }
 

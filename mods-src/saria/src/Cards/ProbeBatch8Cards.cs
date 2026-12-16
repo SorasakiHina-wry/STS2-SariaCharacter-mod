@@ -104,6 +104,7 @@ public sealed class ProbeLimit : SariaCardModel
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
         HoverTipFactory.FromPower<ProbeLimitPower>(),
+        HoverTipFactory.Static(StaticHoverTip.Block),
     };
     public override List<(string, string)>? Localization => new()
     {

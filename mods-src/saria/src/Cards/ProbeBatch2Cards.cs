@@ -256,8 +256,8 @@ public sealed class ProbeFocusMind : SariaCardModel
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        // 每张「凝神」让每次能力牌多给 5 层钙铠；叠层时 Amount 相加
-        new PowerVar<ProbeFocusMindPower>(5m),
+        // 每张「凝神」让每次能力牌多给 4 层钙铠；叠层时 Amount 相加
+        new PowerVar<ProbeFocusMindPower>(4m),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)

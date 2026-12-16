@@ -13,6 +13,8 @@ using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.ValueProps;
+using MegaCrit.Sts2.Core.HoverTips;
+using Saria.Powers;
 
 namespace Saria.Powers;
 
@@ -73,6 +75,10 @@ public sealed class ProbeBurnPower : CustomPowerModel
         await CreatureCmd.Damage(choiceContext, combatState.HittableEnemies, Amount, ValueProp.Unpowered, Owner);
     }
 
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
+    {
+        HoverTipFactory.FromPower<CalciumArmorPower>(),
+    };
     public override List<(string, string)>? Localization => new()
     {
         ("title", "煅烧"),
@@ -114,6 +120,10 @@ public sealed class ProbeFirstAidPower : CustomPowerModel
         await PowerCmd.Decrement(this);
     }
 
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
+    {
+        HoverTipFactory.FromPower<CalciumArmorPower>(),
+    };
     public override List<(string, string)>? Localization => new()
     {
         ("title", "急救"),
@@ -132,6 +142,10 @@ public sealed class ProbeVulnerableBonusPower : CustomPowerModel
     public override string? CustomPackedIconPath => "res://images/atlases/power_atlas.sprites/thorns_power.tres";
     public override string? CustomBigIconPath => "res://images/powers/thorns_power.png";
 
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
+    {
+        HoverTipFactory.FromPower<VulnerablePower>(),
+    };
     public override List<(string, string)>? Localization => new()
     {
         ("title", "钙质化"),
@@ -160,6 +174,11 @@ public sealed class ProbeTractionPower : CustomPowerModel
         await CreatureCmd.GainBlock(Owner, Amount, ValueProp.Unpowered, null);
     }
 
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
+    {
+        HoverTipFactory.FromPower<CalciumArmorPower>(),
+        HoverTipFactory.Static(StaticHoverTip.Block),
+    };
     public override List<(string, string)>? Localization => new()
     {
         ("title", "牵引"),
@@ -237,6 +256,11 @@ public sealed class ProbeChargeSuitPower : CustomPowerModel
             SyncDisplay();
     }
 
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
+    {
+        HoverTipFactory.FromPower<StrengthPower>(),
+        HoverTipFactory.FromPower<DexterityPower>(),
+    };
     public override List<(string, string)>? Localization => new()
     {
         ("title", "充能护服"),

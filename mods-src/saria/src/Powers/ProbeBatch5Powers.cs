@@ -11,6 +11,8 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Powers;
+using MegaCrit.Sts2.Core.HoverTips;
+using Saria.Powers;
 
 namespace Saria.Powers;
 
@@ -47,6 +49,10 @@ public sealed class ProbeReshapePower : CustomPowerModel
         await PowerCmd.Remove(this);
     }
 
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
+    {
+        HoverTipFactory.FromPower<DexterityPower>(),
+    };
     public override List<(string, string)>? Localization => new()
     {
         ("title", "再塑型"),
@@ -98,6 +104,12 @@ public sealed class ProbeInsightPower : CustomPowerModel
         }
     }
 
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
+    {
+        HoverTipFactory.FromPower<CalciumArmorPower>(),
+        HoverTipFactory.FromPower<VulnerablePower>(),
+        HoverTipFactory.FromPower<WeakPower>(),
+    };
     public override List<(string, string)>? Localization => new()
     {
         ("title", "洞察"),

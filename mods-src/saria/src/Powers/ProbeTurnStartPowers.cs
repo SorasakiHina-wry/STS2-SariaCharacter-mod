@@ -13,6 +13,8 @@ using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.ValueProps;
+using MegaCrit.Sts2.Core.HoverTips;
+using Saria.Powers;
 
 namespace Saria.Powers;
 
@@ -68,6 +70,11 @@ public sealed class ProbeDistractPower : CustomPowerModel
         await PowerCmd.Apply<CalciumArmorPower>(choiceContext, Owner, Amount, Owner, null);
     }
 
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
+    {
+        HoverTipFactory.Static(StaticHoverTip.Block),
+        HoverTipFactory.FromPower<CalciumArmorPower>(),
+    };
     public override List<(string, string)>? Localization => new()
     {
         ("title", "分神"),
@@ -118,10 +125,14 @@ public sealed class ProbeFocusMindPower : CustomPowerModel
         await PowerCmd.Apply<CalciumArmorPower>(choiceContext, Owner, value, Owner, null);
     }
 
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
+    {
+        HoverTipFactory.FromPower<CalciumArmorPower>(),
+    };
     public override List<(string, string)>? Localization => new()
     {
         ("title", "凝神"),
-        ("description", "你每打出一张[gold]能力牌[/gold]，获得[gold]钙铠[/gold]。"),
-        ("smartDescription", "你每打出一张[gold]能力牌[/gold]，获得[blue]{Amount}[/blue]层[gold]钙铠[/gold]。"),
+        ("description", "你每打出一张[gold]能力牌[/gold]，就获得[gold]钙铠[/gold]。"),
+        ("smartDescription", "你每打出一张[gold]能力牌[/gold]，就获得[blue]{Amount}[/blue]层[gold]钙铠[/gold]。"),
     };
 }

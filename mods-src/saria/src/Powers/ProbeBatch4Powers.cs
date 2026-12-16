@@ -12,6 +12,8 @@ using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.ValueProps;
+using MegaCrit.Sts2.Core.HoverTips;
+using Saria.Powers;
 
 namespace Saria.Powers;
 
@@ -56,6 +58,11 @@ public sealed class ProbeBoneMineralizePower : CustomPowerModel
     public override string? CustomPackedIconPath => "res://images/atlases/power_atlas.sprites/thorns_power.tres";
     public override string? CustomBigIconPath => "res://images/powers/thorns_power.png";
 
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
+    {
+        HoverTipFactory.Static(StaticHoverTip.Block),
+        HoverTipFactory.FromPower<CalciumArmorPower>(),
+    };
     public override List<(string, string)>? Localization => new()
     {
         ("title", "骨矿化"),
@@ -90,6 +97,10 @@ public sealed class ProbeTechniqueOverloadPower : CustomPowerModel
         await PowerCmd.Remove(this);
     }
 
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
+    {
+        HoverTipFactory.FromPower<CalciumArmorPower>(),
+    };
     public override List<(string, string)>? Localization => new()
     {
         ("title", "掩体生成"),
@@ -151,11 +162,16 @@ public sealed class ProbeSpiritRecoveryPower : CustomPowerModel
         }
     }
 
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
+    {
+        HoverTipFactory.FromPower<CalciumArmorPower>(),
+        HoverTipFactory.Static(StaticHoverTip.Energy),
+    };
     public override List<(string, string)>? Localization => new()
     {
         ("title", "精神回复"),
-        ("description", "你每获得[blue]10[/blue]层[gold]钙铠[/gold]时，获得[gold]能量[/gold]。"),
-        ("smartDescription", "你每获得[blue]{" + BASE_ARMOR_KEY + "}[/blue]层[gold]钙铠[/gold]时，获得{Amount:energyIcons()}。"),
+        ("description", "你每获得[blue]10[/blue]层[gold]钙铠[/gold]时，获得1点[gold]能量[/gold]。"),
+        ("smartDescription", "你每获得[blue]{" + BASE_ARMOR_KEY + "}[/blue]层[gold]钙铠[/gold]时，获得{Amount:energyIcons()}点能量。"),
     };
 }
 /// <summary>“科技新星” — Amount = 额外获得的力量；排除所有同名 power 造成的获得，避免递归。</summary>
@@ -192,6 +208,10 @@ public sealed class ProbeTechNovaPower : CustomPowerModel
         }
     }
 
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
+    {
+        HoverTipFactory.FromPower<StrengthPower>(),
+    };
     public override List<(string, string)>? Localization => new()
     {
         ("title", "“科技新星”"),
@@ -215,6 +235,10 @@ public sealed class ProbeTightGuardPower : CustomPowerModel
     /// 这样「下个回合开始时不会自然衰减」的语义才准确。
     /// </summary>
 
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
+    {
+        HoverTipFactory.FromPower<CalciumArmorPower>(),
+    };
     public override List<(string, string)>? Localization => new()
     {
         ("title", "紧密防护"),

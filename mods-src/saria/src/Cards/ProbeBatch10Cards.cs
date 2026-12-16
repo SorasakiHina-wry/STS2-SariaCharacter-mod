@@ -17,6 +17,7 @@ using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.ValueProps;
 using Saria.Pools;
 using Saria.Powers;
+using Saria.Cards;
 
 namespace Saria.Cards;
 
@@ -219,10 +220,14 @@ public sealed class ProbeDecomposition : SariaCardModel
 
     protected override void OnUpgrade() { }
 
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
+    {
+        HoverTipFactory.Static(StaticHoverTip.Transform),
+    };
     public override List<(string, string)>? Localization => new()
     {
         ("title", "复分解"),
-        ("description", "从[gold]手牌[/gold]中选择最多{Cards:diff()}张牌{IfUpgraded:show:变化并升级。|变化。}"),
+        ("description", "从[gold]手牌[/gold]中选择最多{Cards:diff()}张牌[gold]{IfUpgraded:show:变化并升级。|变化。}[/gold]"),
     };
 }
 
@@ -357,10 +362,15 @@ public sealed class ProbeEdge : SariaCardModel
         DynamicVars.Damage.UpgradeValueBy(3m);
         AddKeyword(CardKeyword.Retain);
     }
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
+    {
+        HoverTipFactory.FromKeyword(CardKeyword.Exhaust),
+        HoverTipFactory.FromCard<ProbeEdge>(),
+    };
     public override List<(string, string)>? Localization => new()
     {
         ("title", "锋刃"),
-        ("description", "造成{Damage:diff()}点伤害{Repeat:diff()}次。\n将这张牌在本场战斗中的伤害降低3。\n这张牌被[gold]消耗[/gold]时，将一张{IfUpgraded:show:锋刃+|锋刃}加入你的[gold]手牌[/gold]。"),
+        ("description", "造成{Damage:diff()}点伤害{Repeat:diff()}次。\n将这张牌在本场战斗中的伤害降低3。\n这张牌被[gold]消耗[/gold]时，将一张[gold]{IfUpgraded:show:锋刃+|锋刃}[/gold]加入你的[gold]手牌[/gold]。"),
     };
 }
 
@@ -393,7 +403,7 @@ public sealed class ProbeAnnihilation : SariaCardModel
             .Execute(ctx);
     }
 
-    protected override void OnUpgrade() => DynamicVars.Repeat.UpgradeValueBy(1m);
+    protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
@@ -437,6 +447,7 @@ public sealed class ProbeHeavyPunch : SariaCardModel
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
         StunIntentHelpTip,
+        HoverTipFactory.Static(StaticHoverTip.Stun),
     };
 
     private static IHoverTip StunIntentHelpTip => MegaCrit.Sts2.Core.MonsterMoves.Intents.StunIntent.GetStaticHoverTip();

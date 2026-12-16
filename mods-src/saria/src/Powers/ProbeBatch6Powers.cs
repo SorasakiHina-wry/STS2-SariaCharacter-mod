@@ -14,6 +14,8 @@ using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Runs;
 using MegaCrit.Sts2.Core.ValueProps;
+using MegaCrit.Sts2.Core.HoverTips;
+using Saria.Powers;
 
 namespace Saria.Powers;
 
@@ -39,6 +41,10 @@ public sealed class ProbeNextTurnArmorPower : CustomPowerModel
         await PowerCmd.Remove(this);
     }
 
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
+    {
+        HoverTipFactory.FromPower<CalciumArmorPower>(),
+    };
     public override List<(string, string)>? Localization => new()
     {
         ("title", "下回合钙铠"),
@@ -88,8 +94,8 @@ public sealed class ProbeImprintPower : CustomPowerModel
     public override List<(string, string)>? Localization => new()
     {
         ("title", "拓印"),
-        ("description", "将你在本回合打出的下一张攻击牌的复制品加入到你的手牌。"),
-        ("smartDescription", "将你在本回合打出的下一张攻击牌的[blue]{Amount}[/blue]张复制品加入到你的手牌。"),
+        ("description", "将你在本回合打出的下一张[gold]攻击牌[/gold]的复制品加入到你的[gold]手牌[/gold]。"),
+        ("smartDescription", "将你在本回合打出的下一张[gold]攻击牌[/gold]的[blue]{Amount}[/blue]张复制品加入到你的[gold]手牌[/gold]。"),
     };
 }
 
@@ -164,11 +170,15 @@ public sealed class ProbeDisorderPower : CustomPowerModel
         await PowerCmd.Remove(this);
     }
 
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
+    {
+        HoverTipFactory.FromPower<CalciumArmorPower>(),
+    };
     public override List<(string, string)>? Localization => new()
     {
         ("title", "紊乱"),
-        ("description", "若生命值小于等于最大生命值的[blue]50[/blue]%，使给予者获得[gold]钙铠[/gold]。"),
-        ("smartDescription", "若生命值小于等于最大生命值的[blue]50[/blue]%，使给予者获得[blue]{Amount}[/blue]层[gold]钙铠[/gold]。"),
+        ("description", "若生命值小于等于[gold]最大生命值[/gold]的[blue]50[/blue]%，使给予者获得[gold]钙铠[/gold]。"),
+        ("smartDescription", "若生命值小于等于[gold]最大生命值[/gold]的[blue]50[/blue]%，使给予者获得[blue]{Amount}[/blue]层[gold]钙铠[/gold]。"),
     };
 }
 
@@ -206,6 +216,11 @@ public sealed class ProbePrecisionPower : CustomPowerModel
         }
     }
 
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
+    {
+        HoverTipFactory.FromPower<CalciumArmorPower>(),
+        HoverTipFactory.Static(StaticHoverTip.Energy),
+    };
     public override List<(string, string)>? Localization => new()
     {
         ("title", "精密操作"),
@@ -214,7 +229,7 @@ public sealed class ProbePrecisionPower : CustomPowerModel
     };
 }
 
-/// <summary>创始人 — 每次造成 ≥22 点伤害获得钙铠（按最终伤害计算，无视格挡）。</summary>
+/// <summary>创始人 — 每次造成 ≥18 点伤害获得钙铠（按最终伤害计算，无视格挡）。</summary>
 public sealed class ProbeFounderPower : CustomPowerModel
 {
     private const int THRESHOLD = 18;
@@ -238,6 +253,10 @@ public sealed class ProbeFounderPower : CustomPowerModel
         await PowerCmd.Apply<CalciumArmorPower>(choiceContext, Owner, Amount, Owner, cardSource);
     }
 
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
+    {
+        HoverTipFactory.FromPower<CalciumArmorPower>(),
+    };
     public override List<(string, string)>? Localization => new()
     {
         ("title", "创始人"),

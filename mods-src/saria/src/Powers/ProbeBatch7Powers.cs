@@ -13,6 +13,8 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.ValueProps;
+using MegaCrit.Sts2.Core.HoverTips;
+using Saria.Powers;
 
 namespace Saria.Powers;
 
@@ -90,6 +92,11 @@ public sealed class ProbeOverclockPower : CustomPowerModel
         await PowerCmd.Apply<CalciumArmorPower>(choiceContext, Owner, block, Owner, null);
     }
 
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
+    {
+        HoverTipFactory.Static(StaticHoverTip.Block),
+        HoverTipFactory.FromPower<CalciumArmorPower>(),
+    };
     public override List<(string, string)>? Localization => new()
     {
         ("title", "极限功率"),
@@ -140,9 +147,14 @@ public sealed class ProbeDefenseExperiencePower : CustomPowerModel
         await PowerCmd.Apply<StrengthPower>(choiceContext, Owner, Amount, Owner, null);
     }
 
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
+    {
+        HoverTipFactory.FromPower<CalciumArmorPower>(),
+        HoverTipFactory.FromPower<StrengthPower>(),
+    };
     public override List<(string, string)>? Localization => new()
     {
         ("title", "防卫经验"),
-        ("description", "本回合首次失去[blue]9[/blue]层[gold]钙铠[/gold]后，获得[blue]{Amount}[/blue]点[gold]力量[/gold]。"),
+        ("description", "每回合你第一次累计失去[blue]9[/blue]层[gold]钙铠[/gold]时，获得[blue]{Amount}[/blue]点[gold]力量[/gold]。"),
     };
 }

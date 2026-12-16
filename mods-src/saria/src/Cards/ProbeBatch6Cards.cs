@@ -77,6 +77,7 @@ public sealed class ProbeForcedWake : SariaCardModel
     {
         HoverTipFactory.FromPower<CalciumArmorPower>(),
         HoverTipFactory.FromPower<BlockNextTurnPower>(),
+        HoverTipFactory.Static(StaticHoverTip.Block),
     };
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
@@ -108,7 +109,7 @@ public sealed class ProbeForcedWake : SariaCardModel
 [Pool(typeof(ProbeCardPool))]
 public sealed class ProbeImprint : SariaCardModel
 {
-    public ProbeImprint() : base(1, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy) { }
+    public ProbeImprint() : base(0, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy) { }
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {
@@ -117,7 +118,7 @@ public sealed class ProbeImprint : SariaCardModel
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new DamageVar(9m, ValueProp.Move),
+        new DamageVar(4m, ValueProp.Move),
         new PowerVar<ProbeImprintPower>(1m),
     };
 
@@ -135,7 +136,7 @@ public sealed class ProbeImprint : SariaCardModel
             ctx, Owner.Creature, DynamicVars["ProbeImprintPower"].BaseValue, Owner.Creature, this);
     }
 
-    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(3m);
+    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(2m);
 
     public override List<(string, string)>? Localization => new()
     {
@@ -200,8 +201,9 @@ public sealed class ProbePrecision : SariaCardModel
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new DamageVar(17m, ValueProp.Move),
+        new DamageVar(13m, ValueProp.Move),
         new EnergyVar(1),
+        new EnergyVar("NextTurnEnergy", 1),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
@@ -212,17 +214,19 @@ public sealed class ProbePrecision : SariaCardModel
         await PowerCmd.Apply<ProbePrecisionPower>(
             ctx, Owner.Creature, DynamicVars.Energy.BaseValue, Owner.Creature, this);
         await ProbeCardKit.Hit(ctx, play, this, "vfx/vfx_attack_blunt");
+        await PowerCmd.Apply<EnergyNextTurnPower>(
+            ctx, Owner.Creature, DynamicVars["NextTurnEnergy"].BaseValue, Owner.Creature, this);
     }
 
     protected override void OnUpgrade()
     {
-        DynamicVars.Energy.UpgradeValueBy(1m);
+        DynamicVars["NextTurnEnergy"].UpgradeValueBy(1m);
         DynamicVars.Damage.UpgradeValueBy(2m);
     }
     public override List<(string, string)>? Localization => new()
     {
         ("title", "精密操作"),
-        ("description", "在本回合你下一次获得[gold]钙铠[/gold]时，获得{Energy:energyIcons()}。\n造成{Damage:diff()}点伤害。"),
+        ("description", "在本回合你下一次获得[gold]钙铠[/gold]时，获得{Energy:energyIcons()}。\n造成{Damage:diff()}点伤害。\n下回合，获得{NextTurnEnergy:energyIcons()}。"),
     };
 }
 
@@ -323,7 +327,7 @@ public sealed class ProbeFounder : SariaCardModel
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new PowerVar<ProbeFounderPower>(1m),
+        new PowerVar<ProbeFounderPower>(2m),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
@@ -334,7 +338,7 @@ public sealed class ProbeFounder : SariaCardModel
             ctx, Owner.Creature, DynamicVars["ProbeFounderPower"].BaseValue, Owner.Creature, this);
     }
 
-    protected override void OnUpgrade() => DynamicVars["ProbeFounderPower"].UpgradeValueBy(1m);
+    protected override void OnUpgrade() => DynamicVars["ProbeFounderPower"].UpgradeValueBy(2m);
     public override List<(string, string)>? Localization => new()
     {
         ("title", "创始人"),
