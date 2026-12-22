@@ -257,7 +257,7 @@ public sealed class ProbeBurn : SariaCardModel
 
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
-        new PowerVar<ProbeBurnPower>(4m),
+        new PowerVar<ProbeBurnPower>(2m),
     };
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
@@ -269,7 +269,7 @@ public sealed class ProbeBurn : SariaCardModel
         power?.IncrementArmorLose();
     }
 
-    protected override void OnUpgrade() => DynamicVars["ProbeBurnPower"].UpgradeValueBy(2m);
+    protected override void OnUpgrade() => DynamicVars["ProbeBurnPower"].UpgradeValueBy(1m);
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[]
     {

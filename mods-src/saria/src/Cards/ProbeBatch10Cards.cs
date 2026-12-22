@@ -269,11 +269,11 @@ public sealed class ProbeSuppression : SariaCardModel
     };
 }
 
-/// <summary>护身打击 — 全体伤害、按总伤害获得格挡，并反弹本回合被格挡的伤害。</summary>
+/// <summary>护身打击 — 单体伤害：按钙铠层数获得格挡并衰减，然后造成当前格挡值的伤害。</summary>
 [Pool(typeof(ProbeCardPool))]
 public sealed class ProbeGuardStrike : SariaCardModel
 {
-    public ProbeGuardStrike() : base(1, CardType.Attack, CardRarity.Uncommon, TargetType.AllEnemies) { }
+    public ProbeGuardStrike() : base(1, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy) { }
 
     public override bool GainsBlock => true;
 
@@ -282,13 +282,17 @@ public sealed class ProbeGuardStrike : SariaCardModel
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
-        var power = Owner.Creature.GetPower<CalciumArmorPower>();
-        if (power == null || power.Amount <= 0)
-            return;
+        ArgumentNullException.ThrowIfNull(play.Target, "cardPlay.Target");
 
-        // 与回合开始的钙铠被动共用同一段结算（获得格挡 + 自然衰减）；
-        // 护身打击是主动触发，所以不让「紧密防护」挡掉这次衰减。
-        await power.ResolvePayout(ctx, respectTightGuard: false, cardSource: this);
+        // 钙铠为 0 时也继续结算伤害（伤害取当前格挡值，可能来自其它来源）；
+        // ResolvePayout 内部对 Amount<=0 会直接返回，不会产生副作用。
+        var power = Owner.Creature.GetPower<CalciumArmorPower>();
+        if (power != null && power.Amount > 0)
+        {
+            // 与回合开始的钙铠被动共用同一段结算（获得格挡 + 自然衰减）；
+            // 护身打击是主动触发，所以不让「紧密防护」挡掉这次衰减。
+            await power.ResolvePayout(ctx, respectTightGuard: false, cardSource: this);
+        }
 
         // 造成当前格挡值的伤害
         int damage = (int)Owner.Creature.Block;
@@ -297,7 +301,7 @@ public sealed class ProbeGuardStrike : SariaCardModel
 
         await DamageCmd.Attack(damage)
             .FromCard(this, play)
-            .TargetingAllOpponents(CombatState)
+            .Targeting(play.Target)
             .WithHitFx("vfx/vfx_attack_blunt")
             .Execute(ctx);
     }
