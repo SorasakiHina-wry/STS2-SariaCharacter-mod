@@ -10,7 +10,7 @@
 启动日志（`%APPDATA%\SlayTheSpire2\logs\godot.log`）里有且只有一行：
 
 ```
-[saria] harmony patches: 54 applied, 0 skipped
+[saria] harmony patches: 57 applied, 0 skipped
 ```
 
 - **数量不对**（比如少了一个） → 说明某个类没被 `PatchAll` 扫到，或目标方法改名（游戏更新）；
@@ -89,6 +89,13 @@
 | `ProbeAncientDialoguePatch` | `AncientDialogueSet.GetValidDialogues` | Postfix | 塞雷娅的先古对话按原版优先级参与抽取 |
 | `ArchitectWinRunPatch` | `TheArchitect.WinRun` | Prefix | 自定义角色缺少终局对话时补占位对话（否则 NRE、无法通关） |
 | `ProbeNextButtonLabelPatch` | `NAncientEventLayout.UpdateFakeNextButton` | Postfix | 先古对话「继续」按钮文字 |
+| `SariaArchaicToothStarterPatch` | `ArchaicTooth.GetTranscendenceStarterCard` | Postfix | 没有原版起始牌时，把牌组里的「激发」认作可转化起始牌（欧洛巴斯事件出现古老牙齿选项） |
+| `SariaArchaicToothTransformPatch` | `ArchaicTooth.GetTranscendenceTransformedCard` | Prefix | 「激发」→「渗透」，保留升级/附魔（与原版映射规则一致） |
+| `SariaDustyTomeFallbackPatch` | `DustyTome.SetupForPlayer` | Postfix | 抽到「渗透」时改发「极限功率」（等价于把渗透列入 `TranscendenceCards` 排除） |
+
+> **v1.1.8 修正**：`ArchaicTooth.TranscendenceUpgrades` 不是字段，而是每次访问都 new 一个字典的静态属性；
+> v1.1.7 用反射找同名字段得到 null，注册静默失败（`SetupForPlayer` 返回 false → 欧洛巴斯不给古老牙齿；尘封魔典仍给渗透）。
+> 现在改为直接给上表三个真正消费映射的方法打补丁，不再依赖该属性。
 
 > `MadSciencePowerAnimPatch` 是 **async 方法**：IL 在编译器生成的状态机里，
 > 所以目标写成 `TargetMethod()` 动态定位 `<ExecutePower>d__N.MoveNext`；直接打 `ExecutePower` 会找不到 `"Cast"` 字面量。
@@ -99,6 +106,7 @@
 
 | 项 | 说明 |
 |---|---|
+| `SariaArchaicToothSetupPatch` / `SariaDustyTomeSetupPatch`（v1.1.7） | 误以为 `ArchaicTooth.TranscendenceUpgrades` 是字段 → 反射取不到，Ensure 失败后没有注册任何映射。已删除，见 §2 的三个新补丁 |
 | `get_Portrait` 补丁 | 早期尝试，属性 getter 可能被内联，已删除；改用 `NCard.UpdatePortrait` |
 | `SfxCmd.Play` 补丁 | 早期尝试，日志显示未触发；改用 `NCharacterSelectScreen.SelectCharacter` |
 | 文本内联能量图标（卡面描述里的 `{Energy}`） | **已实装**（v0.4.12–14）：不走补丁，见 §5「虚拟 res:// 路径」 |
